@@ -254,6 +254,25 @@ describe('card_value', () => {
     expect(many.data).toEqual(expect.arrayContaining([{ card_id: card, value: 6 }, { card_id: empty, value: 16 }]))
   })
 
+  it('ignores sales from before the card changed rarity', async () => {
+    const { client } = await newPlayer()
+    const card = await cardOf('rare', 25)
+    const { error } = await admin.from('market_sales').insert([
+      { card_id: card, price: 3, source: 'listing', sold_at: new Date(Date.now() - 60_000).toISOString() },
+    ])
+    expect(error).toBeNull()
+    expect((await client.rpc('card_value', { p_card_id: card })).data).toBe(3)
+    const { data: before } = await admin.from('cards').select('favourites').eq('id', card).single()
+    try {
+      await admin.from('cards').update({ rarity: 'epic', favourites: null }).eq('id', card)
+      expect((await client.rpc('card_value', { p_card_id: card })).data).toBe(16) // epic default
+      const many = await client.rpc('card_values', { p_card_ids: [card] })
+      expect(many.data).toEqual([{ card_id: card, value: 16 }])
+    } finally {
+      await admin.from('cards').update({ rarity: 'rare', favourites: before!.favourites }).eq('id', card)
+    }
+  })
+
   it('scales the default by favourites within the rarity', async () => {
     const { client } = await newPlayer()
     // cards that never sold, so the default applies
