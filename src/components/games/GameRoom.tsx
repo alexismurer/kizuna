@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { GameRoomStatus } from "@/lib/actions/games";
 import { GAMES, type GameEntry } from "@/lib/games/registry";
+import { TUNE } from "@/lib/arcade/poker/engine";
 import { BossCard, SecretBossCard } from "./BossCard";
 import { TicketsBar } from "./TicketsBar";
 
@@ -127,7 +128,7 @@ function Modes({ solo, multi }: { solo: boolean; multi: boolean }) {
 const ICONS: Record<GameEntry["icon"], LucideIcon> = { swords: Swords, spade: Spade, face: ScanFace, tv: Tv, heart: Heart, grid: Grid2x2, calendar: CalendarDays, shuffle: Shuffle, sword: Swords, link: Link2, compass: Compass, merge: Merge, layers: Layers };
 
 // values for game texts with a placeholder (Memory shows its first level)
-const TILE_VALUES = { n: 8 };
+const TILE_VALUES = { n: 8, rounds: TUNE.rounds };
 
 type Size = "day" | "flag" | "wide" | "mid" | "mid2";
 
