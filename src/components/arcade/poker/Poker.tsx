@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { COLOR as RARITY_COLOR } from "@/components/card/rarityColor";
 import { Link, useRouter } from "@/i18n/navigation";
 import { pokerAct, pokerPick, pokerStart, type FinishResult, type PokerHelp, type PokerMode } from "@/lib/actions/arcade";
-import { evaluate, type PkCard, type PkView } from "@/lib/arcade/poker/engine";
+import { evaluate, TUNE, type PkCard, type PkView } from "@/lib/arcade/poker/engine";
 import { PERKS, type PerkId } from "@/lib/arcade/poker/perks";
 import type { Genre } from "@/lib/arcade/server";
 import { arcadeSfx } from "@/lib/arcade/sfx";
@@ -165,6 +165,12 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
       setHelp(r.data.help);
       setPicked([]);
       arcadeSfx("deal", prefs.sound);
+      const res = r.data.result;
+      if (res) {
+        setCoach(null);
+        setTicketsNow(res.tickets);
+        later(() => setResult(res), calm ? 0 : 900);
+      }
     });
 
   const replayCoach = () => {
@@ -206,8 +212,8 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
 
   const stats = [
     { label: t("score"), value: view ? format.number(view.score) : 0 },
-    { label: tp("hands"), value: view?.handsLeft ?? 4 },
-    { label: tp("discards"), value: view?.discardsLeft ?? 3 },
+    { label: tp("hands"), value: view?.handsLeft ?? TUNE.plays },
+    { label: tp("discards"), value: view?.discardsLeft ?? TUNE.swaps },
   ];
 
   const rounds = view ? [...new Set(view.played.map((p) => p.round))] : [];
@@ -216,7 +222,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
     <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
       <button
         type="button"
-        disabled={locked || picked.length === 0 || view.discardsLeft === 0}
+        disabled={locked || picked.length === 0 || view.discardsLeft === 0 || view.deckLeft === 0}
         onClick={() => act("discard")}
         className="h-12 flex-1 rounded-full border border-white/20 font-bold disabled:opacity-40 sm:w-32 sm:flex-none"
       >
@@ -254,7 +260,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
           {error}
         </p>
       )}
-      {!view && <StartScreen icon={Icon} color={color} title={tg("name")} pitch={tg("pitch")} chips={[tg("chip"), ...(best !== null ? [`${t("best")} ${format.number(best)}`] : [])]} busy={pending} onPlay={play} />}
+      {!view && <StartScreen icon={Icon} color={color} title={tg("name")} pitch={tg("pitch", { rounds: TUNE.rounds })} chips={[tg("chip"), ...(best !== null ? [`${t("best")} ${format.number(best)}`] : [])]} busy={pending} onPlay={play} />}
 
       {view && done && (
         <div className="flex min-h-[34rem] flex-col items-center justify-center gap-3 p-6 text-center">
@@ -309,7 +315,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
             {compact && <ComboLadder active={preview?.hand ?? null} perks={perks} compact />}
 
             <div className={`relative rounded-2xl ${coach === 2 ? "z-30 ring-2 ring-legendary ring-offset-4 ring-offset-panel" : ""}`}>
-              <TargetBar round={view.round} rounds={view.rounds} roundScore={view.roundScore} target={view.target} />
+              <TargetBar round={view.round} rounds={view.rounds} roundScore={view.roundScore} target={view.target} deckLeft={view.deckLeft} />
               {coach === 2 && <Coach step={2} onNext={endCoach} onSkip={endCoach} />}
             </div>
 
@@ -493,9 +499,9 @@ function Rules({ onReplay }: { onReplay: () => void }) {
   const tp = useTranslations("arcade.poker");
   return (
     <>
-      <p>{tp("rules.goal")}</p>
+      <p>{tp("rules.goal", { rounds: TUNE.rounds, plays: TUNE.plays })}</p>
       <p>{tp("rules.match")}</p>
-      <p>{tp("rules.swap")}</p>
+      <p>{tp("rules.swap", { swaps: TUNE.swaps })}</p>
       <p>{tp("rules.bonus")}</p>
       <p>{tp("rules.perk")}</p>
       <button type="button" onClick={onReplay} className="w-fit rounded-full border border-white/20 px-4 py-1.5 text-xs font-bold text-white hover:border-white/50">

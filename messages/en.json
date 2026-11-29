@@ -2499,9 +2499,9 @@
       "sameSeries": "cards of this series in your hand",
       "formula": "A play scores the combo's points plus a bonus for the cards in it. Rarer cards give a bigger bonus.",
       "rules": {
-        "goal": "There are 3 rounds. In each one, reach the target score before your 4 plays run out.",
+        "goal": "There are {rounds} rounds. In each one, reach the target score before your {plays} plays run out.",
         "match": "Pick up to 5 cards and press Play. Cards from the same series match (the name is at the bottom of the card). 5 cards with the same genre seal match too.",
-        "swap": "Select cards you don't want and press Swap to get new ones. You can do it 3 times a round.",
+        "swap": "Select cards you don't want and press Swap to get new ones. You can do it {swaps} times a round.",
         "bonus": "Only the cards in the combo score, and rarer cards add more. The combo list on screen shows what each one is worth.",
         "perk": "Clear a round to pick a perk that lasts the whole game. Plays you didn't need give a small bonus."
       },
@@ -2537,6 +2537,7 @@
       "pickPerkText": "It stays with you until the end of the game.",
       "roundsCleared": "Rounds cleared: {n} / {total}",
       "coachAgain": "Show me again",
+      "deckLeft": "Deck {n}",
       "perk": {
         "extra_play": {
           "name": "One more play",
@@ -2548,7 +2549,7 @@
         },
         "big_hand": {
           "name": "Bigger hand",
-          "text": "You hold {n} cards instead of 8."
+          "text": "You hold {n} cards instead of {base}."
         },
         "genre_boost": {
           "name": "{genre} fan",
@@ -2577,7 +2578,7 @@
     "dailyHand": {
       "name": "Daily hand",
       "chip": "Ranked",
-      "pitch": "The same cards for everyone, new every day at midnight (Paris). Reach the target in each of the 3 rounds. Your first score of the day goes in the ranking.",
+      "pitch": "The same cards for everyone, new every day at midnight (Paris). Reach the target in each of the {rounds} rounds. Your first score of the day goes in the ranking.",
       "already": "You already played today's hand:",
       "comeBack": "A new hand at midnight (Paris). Meanwhile, practise with Kizuna Hand.",
       "practice": "Play Kizuna Hand",
@@ -2586,7 +2587,7 @@
     "kizunaHand": {
       "name": "Kizuna Hand",
       "chip": "Practice",
-      "pitch": "Practise on a random deck: 3 rounds, a target to reach in each, and a perk every time you clear one. Help is there if you want it.",
+      "pitch": "Practise on a random deck: {rounds} rounds, a target to reach in each, and a perk every time you clear one. Help is there if you want it.",
       "share": "I scored {score} at Kizuna Hand!"
     },
     "genres": {

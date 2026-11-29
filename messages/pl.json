@@ -2499,9 +2499,9 @@
       "sameSeries": "kart tej serii w ręce",
       "formula": "Zagranie daje punkty kombinacji plus bonus za karty w niej. Rzadsze karty dają większy bonus.",
       "rules": {
-        "goal": "Gra ma 3 rundy. W każdej zdobądź wymagany wynik, zanim skończą ci się 4 zagrania.",
+        "goal": "Gra ma {rounds} rundy. W każdej zdobądź wymagany wynik, zanim skończą ci się {plays} zagrania.",
         "match": "Wybierz do 5 kart i naciśnij Zagraj. Karty z tej samej serii pasują do siebie (nazwa jest na dole karty), tak samo 5 kart z tą samą pieczęcią gatunku.",
-        "swap": "Zaznacz karty, których nie chcesz, i naciśnij Wymień, żeby dostać nowe. Możesz to zrobić 3 razy na rundę.",
+        "swap": "Zaznacz karty, których nie chcesz, i naciśnij Wymień, żeby dostać nowe. Możesz to zrobić {swaps} razy na rundę.",
         "bonus": "Punkty dają tylko karty z kombinacji, a rzadsze dają więcej. Lista kombinacji na ekranie pokazuje, ile każda jest warta.",
         "perk": "Za wygraną rundę wybierasz atut na resztę gry. Niewykorzystane zagrania dają mały bonus."
       },
@@ -2537,6 +2537,7 @@
       "pickPerkText": "Zostaje z tobą do końca gry.",
       "roundsCleared": "Wygrane rundy: {n} / {total}",
       "coachAgain": "Pokaż jeszcze raz",
+      "deckLeft": "Talia {n}",
       "perk": {
         "extra_play": {
           "name": "Dodatkowe zagranie",
@@ -2548,7 +2549,7 @@
         },
         "big_hand": {
           "name": "Większa ręka",
-          "text": "Trzymasz {n} kart zamiast 8."
+          "text": "Trzymasz {n} kart zamiast {base}."
         },
         "genre_boost": {
           "name": "Fan: {genre}",
@@ -2577,7 +2578,7 @@
     "dailyHand": {
       "name": "Ręka dnia",
       "chip": "Rankingowa",
-      "pitch": "Te same karty dla wszystkich, nowe codziennie o północy (Paryż). Osiągnij cel w każdej z 3 rund. Twój pierwszy wynik dnia trafia do rankingu.",
+      "pitch": "Te same karty dla wszystkich, nowe codziennie o północy (Paryż). Osiągnij cel w każdej z {rounds} rund. Twój pierwszy wynik dnia trafia do rankingu.",
       "already": "Dzisiejszą rękę już zagrałeś:",
       "comeBack": "Nowa ręka o północy (Paryż). Do tego czasu ćwicz z Ręką Kizuna.",
       "practice": "Zagraj w Rękę Kizuna",
@@ -2586,7 +2587,7 @@
     "kizunaHand": {
       "name": "Ręka Kizuna",
       "chip": "Trening",
-      "pitch": "Ćwicz na losowej talii: 3 rundy, w każdej cel do osiągnięcia, a za każdą wygraną rundę atut. Pomoc jest pod ręką, jeśli chcesz.",
+      "pitch": "Ćwicz na losowej talii: {rounds} rundy, w każdej cel do osiągnięcia, a za każdą wygraną rundę atut. Pomoc jest pod ręką, jeśli chcesz.",
       "share": "Zdobyłem {score} w Ręce Kizuna!"
     },
     "genres": {

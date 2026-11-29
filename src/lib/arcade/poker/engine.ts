@@ -35,12 +35,11 @@ export const HAND_ORDER = Object.keys(HANDS) as HandName[];
 export const TUNE = { rounds: 3, handSize: 8, plays: 4, swaps: 3, targets: [260, 440, 560] as [number, number, number], leftoverPerPlay: 12 };
 
 export type Eval = { hand: HandName; points: number; bonus: number; scoring: PkCard[]; score: number };
-export type Played = { round: number; hand: HandName; score: number; cards: PkCard[] };
+export type Played = { round: number; hand: HandName; score: number; cardIds: number[] };
 export type PkState = {
   v: 2;
   seed: number;
   base: PkCard[];
-  pile: PkCard[];
   next: number;
   hand: PkCard[];
   round: number;
@@ -116,8 +115,11 @@ export function evaluate(cards: PkCard[], perks: Perk[] = []): Eval {
 
 const handSize = (perks: Perk[]) => (has(perks, "big_hand") ? PERKS.big_hand.value : TUNE.handSize);
 
+// the round's shuffled deck: rebuilt from the seed instead of stored in the run
+const pile = (s: Pick<PkState, "base" | "seed" | "round">) => shuffle(s.base, rng(s.seed + s.round));
+
 function refill(s: PkState, hand: PkCard[]): Pick<PkState, "hand" | "next"> {
-  const more = s.pile.slice(s.next, s.next + Math.max(0, handSize(s.perks) - hand.length));
+  const more = pile(s).slice(s.next, s.next + Math.max(0, handSize(s.perks) - hand.length));
   return { hand: [...hand, ...more], next: s.next + more.length };
 }
 
@@ -125,7 +127,6 @@ function refill(s: PkState, hand: PkCard[]): Pick<PkState, "hand" | "next"> {
 function startRound(s: PkState, round: number): PkState {
   const next: PkState = {
     ...s,
-    pile: shuffle(s.base, rng(s.seed + round)),
     next: 0,
     hand: [],
     round,
@@ -139,7 +140,7 @@ function startRound(s: PkState, round: number): PkState {
 }
 
 export function startPoker(base: PkCard[], seed: number): PkState {
-  const s: PkState = { v: 2, seed, base, pile: [], next: 0, hand: [], round: 1, target: 0, roundScore: 0, handsLeft: 0, discardsLeft: 0, score: 0, played: [], perks: [], offer: null, cleared: 0, over: false };
+  const s: PkState = { v: 2, seed, base, next: 0, hand: [], round: 1, target: 0, roundScore: 0, handsLeft: 0, discardsLeft: 0, score: 0, played: [], perks: [], offer: null, cleared: 0, over: false };
   return startRound(s, 1);
 }
 
@@ -156,7 +157,7 @@ export function play(s: PkState, idx: number[]): PkState {
   const rest = s.hand.filter((_, i) => !idx.includes(i));
   const handsLeft = s.handsLeft - 1;
   const roundScore = s.roundScore + e.score;
-  const next: PkState = { ...s, ...refill(s, rest), handsLeft, roundScore, score: s.score + e.score, played: [...s.played, { round: s.round, hand: e.hand, score: e.score, cards }] };
+  const next: PkState = { ...s, ...refill(s, rest), handsLeft, roundScore, score: s.score + e.score, played: [...s.played, { round: s.round, hand: e.hand, score: e.score, cardIds: cards.map((c) => c.id) }] };
   if (roundScore >= s.target) {
     const done = { ...next, score: next.score + handsLeft * TUNE.leftoverPerPlay, cleared: s.cleared + 1 };
     if (s.round >= TUNE.rounds) return { ...done, over: true };
@@ -216,7 +217,7 @@ export function pokerView(s: PkState | LegacyState): PkView {
     offer: s.offer,
     cleared: s.cleared,
     over: s.over,
-    deckLeft: s.pile.length - s.next,
+    deckLeft: s.base.length - s.next,
   };
 }
 

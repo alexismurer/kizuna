@@ -9,7 +9,7 @@ import { useFormatter, useTranslations } from "next-intl";
 gsap.registerPlugin(useGSAP);
 
 // "Round 2 · 640 / 900" over a bar that fills as the round's score grows.
-export function TargetBar({ round, rounds, roundScore, target }: { round: number; rounds: number; roundScore: number; target: number }) {
+export function TargetBar({ round, rounds, roundScore, target, deckLeft }: { round: number; rounds: number; roundScore: number; target: number; deckLeft: number }) {
   const tp = useTranslations("arcade.poker");
   const format = useFormatter();
   const [shown, setShown] = useState(roundScore);
@@ -36,6 +36,7 @@ export function TargetBar({ round, rounds, roundScore, target }: { round: number
           {tp("round", { n: round })} <span className="text-common">·</span> <span className="font-mono text-legendary">{format.number(shown)}</span>
           {target > 0 && <span className="font-mono text-common"> / {format.number(target)}</span>}
         </p>
+        <span className="text-xs font-semibold text-common">{tp("deckLeft", { n: deckLeft })}</span>
         <span className="flex gap-1" aria-hidden>
           {Array.from({ length: rounds }, (_, i) => (
             <span key={i} className={`h-2 w-5 rounded-full ${i + 1 < round ? "bg-legendary" : i + 1 === round ? "bg-white/60" : "bg-white/15"}`} />

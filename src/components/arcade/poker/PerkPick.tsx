@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Copy, Gem, Hand, Layers, Repeat, type LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
+import { TUNE } from "@/lib/arcade/poker/engine";
 import { PERKS, type Perk, type PerkId } from "@/lib/arcade/poker/perks";
 import { usePrefs } from "@/lib/fx/prefs";
 import { SEAL } from "./Poker";
@@ -30,7 +31,7 @@ export function usePerkCopy() {
   return (p: Perk) => {
     const v = PERKS[p.id].value;
     const genre = p.genre ? tg(p.genre) : "";
-    return { name: tp(`${p.id}.name`, { genre }), text: tp(`${p.id}.text`, { n: v, genre, pct: Math.round((v - 1) * 100) }) };
+    return { name: tp(`${p.id}.name`, { genre }), text: tp(`${p.id}.text`, { n: v, base: TUNE.handSize, genre, pct: Math.round((v - 1) * 100) }) };
   };
 }
 

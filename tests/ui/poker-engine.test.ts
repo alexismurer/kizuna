@@ -167,6 +167,17 @@ describe("perks in evaluate", () => {
   });
 });
 
+describe("run size", () => {
+  it("stores neither the pile nor full played cards, and a run saved with a pile still plays the same", () => {
+    const s = startPoker(base(), 7);
+    expect(Object.keys(s)).not.toContain("pile");
+    const p = play(s, [0, 1]);
+    expect(p.played[0].cardIds).toEqual([s.hand[0].id, s.hand[1].id]);
+    const saved = JSON.parse(JSON.stringify({ ...s, pile: [] }));
+    expect(play(saved, [0, 1]).hand).toEqual(p.hand);
+  });
+});
+
 describe("pokerView", () => {
   it("hides seed, base and pile", () => {
     const view = pokerView(startPoker(base(), 7));

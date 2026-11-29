@@ -2499,9 +2499,9 @@
       "sameSeries": "cartas de esta serie en tu mano",
       "formula": "Una jugada suma los puntos del combo más un bonus por las cartas que lo forman. Las cartas más raras dan más bonus.",
       "rules": {
-        "goal": "Hay 3 rondas. En cada una, alcanza la puntuación objetivo antes de gastar tus 4 jugadas.",
+        "goal": "Hay {rounds} rondas. En cada una, alcanza la puntuación objetivo antes de gastar tus {plays} jugadas.",
         "match": "Elige hasta 5 cartas y pulsa Jugar. Las cartas de la misma serie combinan (el nombre está abajo en la carta), y 5 cartas con el mismo sello de género también.",
-        "swap": "Selecciona las cartas que no quieras y pulsa Cambiar para recibir otras. Puedes hacerlo 3 veces por ronda.",
+        "swap": "Selecciona las cartas que no quieras y pulsa Cambiar para recibir otras. Puedes hacerlo {swaps} veces por ronda.",
         "bonus": "Solo puntúan las cartas del combo, y las más raras dan más. La lista de combos en pantalla muestra cuánto vale cada uno.",
         "perk": "Al superar una ronda eliges una ventaja para el resto de la partida. Las jugadas que no uses dan un pequeño extra."
       },
@@ -2537,6 +2537,7 @@
       "pickPerkText": "Te acompaña hasta el final de la partida.",
       "roundsCleared": "Rondas superadas: {n} / {total}",
       "coachAgain": "Ver de nuevo",
+      "deckLeft": "Mazo {n}",
       "perk": {
         "extra_play": {
           "name": "Una jugada más",
@@ -2548,7 +2549,7 @@
         },
         "big_hand": {
           "name": "Mano más grande",
-          "text": "Tienes {n} cartas en la mano en vez de 8."
+          "text": "Tienes {n} cartas en la mano en vez de {base}."
         },
         "genre_boost": {
           "name": "Fan de {genre}",
@@ -2577,7 +2578,7 @@
     "dailyHand": {
       "name": "Mano del día",
       "chip": "Clasificatoria",
-      "pitch": "Las mismas cartas para todos, nuevas cada día a medianoche (París). Alcanza el objetivo en cada una de las 3 rondas. Tu primera puntuación del día cuenta para el ranking.",
+      "pitch": "Las mismas cartas para todos, nuevas cada día a medianoche (París). Alcanza el objetivo en cada una de las {rounds} rondas. Tu primera puntuación del día cuenta para el ranking.",
       "already": "Ya jugaste la mano de hoy:",
       "comeBack": "Nueva mano a medianoche (París). Mientras, practica con Mano Kizuna.",
       "practice": "Jugar a Mano Kizuna",
@@ -2586,7 +2587,7 @@
     "kizunaHand": {
       "name": "Mano Kizuna",
       "chip": "Práctica",
-      "pitch": "Practica con una baraja al azar: 3 rondas, un objetivo en cada una y una ventaja cada vez que superas una. Hay ayuda si la quieres.",
+      "pitch": "Practica con una baraja al azar: {rounds} rondas, un objetivo en cada una y una ventaja cada vez que superas una. Hay ayuda si la quieres.",
       "share": "¡Hice {score} en Mano Kizuna!"
     },
     "genres": {

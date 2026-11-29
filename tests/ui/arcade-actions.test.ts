@@ -8,6 +8,7 @@ const store = vi.hoisted(() => ({
   createRun: vi.fn(),
   randomCards: vi.fn(),
   dailyDeck: vi.fn(),
+  storedDeck: vi.fn(),
   cardsByIds: vi.fn(),
   handDeck: vi.fn(),
   getTable: vi.fn(),
@@ -98,6 +99,38 @@ describe("arcade actions", () => {
     store.dailyDeck.mockResolvedValue([]);
     store.cardsByIds.mockResolvedValue([]);
     expect(await pokerStart("daily")).toEqual({ ok: false, error: "not_enough_cards" });
+  });
+
+  describe("daily hand deck", () => {
+    const mk = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: "c", rarity: "rare", imageUrl: "x", series: "s", seriesId: (i % 8) + 1, genre: "battle", pow: 50 }));
+    const start = async (stored: number[] | null, fresh: number) => {
+      store.findRun.mockResolvedValue(null);
+      store.storedDeck.mockResolvedValue(stored);
+      store.handDeck.mockResolvedValue(mk(fresh).map((c) => c.id));
+      store.dailyDeck.mockImplementation(async (_g: string, _d: string, ids: number[]) => ids);
+      store.cardsByIds.mockImplementation(async (ids: number[]) => mk(ids.length));
+      store.createRun.mockImplementation(async (_p: string, game: string, mode: string, _s: number, state: unknown) => ({ id: RUN, game, mode, state, finished: false, startedAt: new Date().toISOString(), version: 0 }));
+      return pokerStart("daily");
+    };
+
+    it("uses a stored 40-card deck without building one", async () => {
+      expect((await start(mk(40).map((c) => c.id), 40)).ok).toBe(true);
+      expect(store.handDeck).not.toHaveBeenCalled();
+      expect(store.dailyDeck).not.toHaveBeenCalled();
+    });
+
+    it("plays an old stored deck of another size with a fresh Hand deck, and does not store it", async () => {
+      expect((await start(mk(52).map((c) => c.id), 40)).ok).toBe(true);
+      expect(store.handDeck).toHaveBeenCalledOnce();
+      expect(store.dailyDeck).not.toHaveBeenCalled();
+      expect(store.cardsByIds.mock.calls[0][0]).toHaveLength(40);
+    });
+
+    it("builds and stores the day's deck when none exists", async () => {
+      expect((await start(null, 40)).ok).toBe(true);
+      expect(store.handDeck).toHaveBeenCalledOnce();
+      expect(store.dailyDeck).toHaveBeenCalledOnce();
+    });
   });
 
   describe("hand rounds", () => {

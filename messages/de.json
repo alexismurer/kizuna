@@ -2499,9 +2499,9 @@
       "sameSeries": "Karten dieser Serie auf deiner Hand",
       "formula": "Ein Zug bringt die Punkte der Kombo plus einen Bonus für die Karten darin. Seltenere Karten geben mehr Bonus.",
       "rules": {
-        "goal": "Es gibt 3 Runden. Erreiche in jeder die Zielpunktzahl, bevor deine 4 Züge aufgebraucht sind.",
+        "goal": "Es gibt {rounds} Runden. Erreiche in jeder die Zielpunktzahl, bevor deine {plays} Züge aufgebraucht sind.",
         "match": "Wähle bis zu 5 Karten und drück auf Spielen. Karten aus derselben Serie passen zusammen (der Name steht unten auf der Karte), ebenso 5 Karten mit demselben Genre-Siegel.",
-        "swap": "Markiere Karten, die du nicht willst, und drück auf Tauschen, um neue zu bekommen. Das geht 3-mal pro Runde.",
+        "swap": "Markiere Karten, die du nicht willst, und drück auf Tauschen, um neue zu bekommen. Das geht {swaps}-mal pro Runde.",
         "bonus": "Nur die Karten der Kombo zählen, seltenere bringen mehr. Die Kombo-Liste auf dem Bildschirm zeigt, was jede wert ist.",
         "perk": "Schaffst du eine Runde, wählst du einen Vorteil für den Rest des Spiels. Nicht gebrauchte Züge geben einen kleinen Bonus."
       },
@@ -2537,6 +2537,7 @@
       "pickPerkText": "Er bleibt bis zum Ende des Spiels.",
       "roundsCleared": "Geschaffte Runden: {n} / {total}",
       "coachAgain": "Nochmal zeigen",
+      "deckLeft": "Stapel {n}",
       "perk": {
         "extra_play": {
           "name": "Ein Zug mehr",
@@ -2548,7 +2549,7 @@
         },
         "big_hand": {
           "name": "Größere Hand",
-          "text": "Du hältst {n} Karten statt 8."
+          "text": "Du hältst {n} Karten statt {base}."
         },
         "genre_boost": {
           "name": "{genre}-Fan",
@@ -2577,7 +2578,7 @@
     "dailyHand": {
       "name": "Tageshand",
       "chip": "Gewertet",
-      "pitch": "Die gleichen Karten für alle, jeden Tag um Mitternacht (Paris) neu. Erreiche das Ziel in jeder der 3 Runden. Dein erstes Ergebnis des Tages zählt für die Rangliste.",
+      "pitch": "Die gleichen Karten für alle, jeden Tag um Mitternacht (Paris) neu. Erreiche das Ziel in jeder der {rounds} Runden. Dein erstes Ergebnis des Tages zählt für die Rangliste.",
       "already": "Du hast die Tageshand schon gespielt:",
       "comeBack": "Neue Hand um Mitternacht (Paris). Übe bis dahin mit der Kizuna-Hand.",
       "practice": "Kizuna-Hand spielen",
@@ -2586,7 +2587,7 @@
     "kizunaHand": {
       "name": "Kizuna-Hand",
       "chip": "Übung",
-      "pitch": "Übe mit einem zufälligen Deck: 3 Runden, in jeder ein Ziel, und für jede geschaffte Runde ein Vorteil. Hilfe gibt es, wenn du sie willst.",
+      "pitch": "Übe mit einem zufälligen Deck: {rounds} Runden, in jeder ein Ziel, und für jede geschaffte Runde ein Vorteil. Hilfe gibt es, wenn du sie willst.",
       "share": "Ich habe {score} bei der Kizuna-Hand geschafft!"
     },
     "genres": {

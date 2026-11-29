@@ -284,6 +284,7 @@ export async function memoryFlip(id: string, pos: number): Promise<ArcadeResult<
 
 export type PokerMode = "daily" | "practice";
 export type PokerHelp = { hand: HandName; score: number; idx: number[] }[];
+const HAND_DECK_SIZE = 40; // 8 series x 5 cards, as handDeck builds it
 const POKER_GAME = { daily: "daily-hand", practice: "kizuna-hand" } as const;
 const pokerMode = (m: unknown): PokerMode => checkAction(m, ["daily", "practice"] as const);
 const toPk = (c: ArcadeCard): PkCard => ({ id: c.id, name: c.name, rarity: c.rarity, imageUrl: c.imageUrl, series: c.series, seriesId: c.seriesId, genre: c.genre, pow: c.pow });
@@ -305,7 +306,11 @@ export async function pokerStart(mode: PokerMode): Promise<ArcadeResult<{ run: s
       };
       const mine = await findRun<PkState>(player, game, day);
       if (mine) return resume(mine);
-      const deck = (await cardsByIds(await dailyDeck(game, day, await handDeck(rng(seed))))).map(toPk);
+      // today's stored deck wins when it is a Hand deck; one stored by the old 52-card game is
+      // replaced for this player by the seeded Hand deck (and left alone for the day)
+      const stored = await storedDeck(game, day);
+      const ids = stored?.length === HAND_DECK_SIZE ? stored : stored ? await handDeck(rng(seed)) : await dailyDeck(game, day, await handDeck(rng(seed)));
+      const deck = (await cardsByIds(ids)).map(toPk);
       if (deck.length < 20) throw new ArcadeError("not_enough_cards");
       try {
         const run = await createRun<PkState>(player, game, "daily", 0, startPoker(deck, seed));
@@ -351,11 +356,11 @@ export async function pokerAct(
 }
 
 // Takes one of the three perks offered after a cleared round.
-export async function pokerPick(mode: PokerMode, id: string, i: number): Promise<ArcadeResult<{ view: PkView; help: PokerHelp }>> {
+export async function pokerPick(mode: PokerMode, id: string, i: number): Promise<ArcadeResult<{ view: PkView; help: PokerHelp; result?: FinishResult }>> {
   return attempt(async () => {
     const m = pokerMode(mode);
     const r = await step<PkState, PkView>(id, POKER_GAME[m], (s) => pokerPickPerk(playable(s), Number(i)), (s) => s.score, pokerView);
-    return { view: r.view, help: pokerHelp(m, r.view) };
+    return { ...r, help: pokerHelp(m, r.view) };
   });
 }
 

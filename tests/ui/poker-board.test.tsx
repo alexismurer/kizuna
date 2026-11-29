@@ -96,6 +96,32 @@ describe("Poker board", () => {
     expect(screen.getByRole("button", { name: "Swap" })).toBeDisabled();
   });
 
+  it("disables Swap and shows the cards left once the deck is dry", async () => {
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, deckLeft: 0 }, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    fireEvent.click(screen.getByRole("button", { name: /Gojo/ }));
+    expect(screen.getByRole("button", { name: "Swap" })).toBeDisabled();
+    expect(screen.getByText("Deck 0")).toBeInTheDocument();
+  });
+
+  it("shows the result when picking a perk ends the run", async () => {
+    const offer: PkView["offer"] = [{ id: "extra_play" }, { id: "pairs_x2" }, { id: "big_hand" }];
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, roundScore: 300, cleared: 1, offer }, help: [] } });
+    vi.mocked(pokerPick).mockResolvedValue({ ok: true, data: { view: { ...view, over: true, score: 700 }, help: [], result: { earned: 3, tickets: 12, today: 3, week: 3, best: 700, rank: 1, players: 1, newBest: true, stars: 1 } } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    vi.useFakeTimers();
+    try {
+      await act(async () => fireEvent.click(within(screen.getByRole("dialog", { name: "Pick a perk" })).getAllByRole("button")[0]));
+      await act(async () => vi.advanceTimersByTime(2000));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(pokerPick).toHaveBeenCalled();
+    expect(screen.getAllByText("700").length).toBeGreaterThan(0);
+  });
+
   it("marks ladder points as a base the cards add to", async () => {
     vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view, help: [] } });
     show("daily");

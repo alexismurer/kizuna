@@ -2499,9 +2499,9 @@
       "sameSeries": "cartes de cette série dans ta main",
       "formula": "Un coup rapporte les points du combo plus un bonus pour les cartes qui le composent. Les cartes plus rares donnent un plus gros bonus.",
       "rules": {
-        "goal": "La partie se joue en 3 manches. Dans chacune, atteins le score demandé avant d'avoir utilisé tes 4 coups.",
+        "goal": "La partie se joue en {rounds} manches. Dans chacune, atteins le score demandé avant d'avoir utilisé tes {plays} coups.",
         "match": "Choisis jusqu'à 5 cartes et appuie sur Jouer. Les cartes d'une même série vont ensemble (son nom est en bas de la carte), tout comme 5 cartes avec le même sceau de genre.",
-        "swap": "Sélectionne les cartes dont tu ne veux pas et appuie sur Échanger pour en avoir d'autres. Tu peux le faire 3 fois par manche.",
+        "swap": "Sélectionne les cartes dont tu ne veux pas et appuie sur Échanger pour en avoir d'autres. Tu peux le faire {swaps} fois par manche.",
         "bonus": "Seules les cartes du combo comptent, et les plus rares rapportent plus. La liste des combos à l'écran montre ce que chacun vaut.",
         "perk": "Chaque manche gagnée te laisse choisir un bonus qui dure toute la partie. Les coups que tu n'as pas utilisés rapportent un petit plus."
       },
@@ -2537,6 +2537,7 @@
       "pickPerkText": "Il te suit jusqu'à la fin de la partie.",
       "roundsCleared": "Manches gagnées : {n} / {total}",
       "coachAgain": "Revoir le tuto",
+      "deckLeft": "Pioche {n}",
       "perk": {
         "extra_play": {
           "name": "Un coup de plus",
@@ -2548,7 +2549,7 @@
         },
         "big_hand": {
           "name": "Main plus grande",
-          "text": "Tu as {n} cartes en main au lieu de 8."
+          "text": "Tu as {n} cartes en main au lieu de {base}."
         },
         "genre_boost": {
           "name": "Fan de {genre}",
@@ -2577,7 +2578,7 @@
     "dailyHand": {
       "name": "Main du jour",
       "chip": "Classé",
-      "pitch": "Les mêmes cartes pour tout le monde, renouvelées chaque jour à minuit (Paris). Atteins l'objectif de chacune des 3 manches. Ton premier score du jour compte au classement.",
+      "pitch": "Les mêmes cartes pour tout le monde, renouvelées chaque jour à minuit (Paris). Atteins l'objectif de chacune des {rounds} manches. Ton premier score du jour compte au classement.",
       "already": "Tu as déjà joué la main du jour :",
       "comeBack": "Nouvelle main à minuit (Paris). En attendant, entraîne-toi avec Main Kizuna.",
       "practice": "Jouer à Main Kizuna",
@@ -2586,7 +2587,7 @@
     "kizunaHand": {
       "name": "Main Kizuna",
       "chip": "Entraînement",
-      "pitch": "Entraîne-toi sur un paquet au hasard : 3 manches, un objectif à atteindre dans chacune, et un bonus à choisir à chaque manche gagnée. De l'aide est là si tu veux.",
+      "pitch": "Entraîne-toi sur un paquet au hasard : {rounds} manches, un objectif à atteindre dans chacune, et un bonus à choisir à chaque manche gagnée. De l'aide est là si tu veux.",
       "share": "J’ai fait {score} à Main Kizuna !"
     },
     "genres": {
