@@ -9,6 +9,7 @@ const store = vi.hoisted(() => ({
   randomCards: vi.fn(),
   dailyDeck: vi.fn(),
   cardsByIds: vi.fn(),
+  handDeck: vi.fn(),
   getTable: vi.fn(),
   startTable: vi.fn(),
   openTable: vi.fn(),
@@ -27,7 +28,7 @@ vi.mock("@/lib/arcade/server", async () => {
 });
 vi.mock("@/lib/supabase/server", () => ({ createServerClient: vi.fn() }));
 
-import { bjAct, pokerStart, quizAnswer, quizPeek, quizStart, tableJoin, tableMatch, tableStart } from "@/lib/actions/arcade";
+import { bjAct, pokerAct, pokerPick, pokerStart, quizAnswer, quizPeek, quizStart, tableJoin, tableMatch, tableStart } from "@/lib/actions/arcade";
 
 const RUN = "8d5c2a2e-4a6f-4a43-9a51-1d7a0b0c1e2f";
 const overState = {
@@ -82,7 +83,7 @@ describe("arcade actions", () => {
   it("resumes the run that won the race when two daily starts happen at once", async () => {
     store.findRun.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: RUN, game: "daily-hand", mode: "daily", finished: false, startedAt: new Date().toISOString(), state: { hand: [], handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false, deck: [], next: 0 } });
     const cards = Array.from({ length: 52 }, (_, i) => ({ id: i + 1, name: "c", rarity: "rare", imageUrl: "x", series: "s", seriesId: 1, genre: "battle", pow: 50 }));
-    store.randomCards.mockResolvedValue(cards);
+    store.handDeck.mockResolvedValue(cards.map((c) => c.id));
     store.dailyDeck.mockResolvedValue(cards.map((c) => c.id));
     store.cardsByIds.mockResolvedValue(cards);
     const { ArcadeError } = await import("@/lib/arcade/server");
@@ -93,10 +94,43 @@ describe("arcade actions", () => {
 
   it("refuses a daily deck that is too small", async () => {
     store.findRun.mockResolvedValue(null);
-    store.randomCards.mockResolvedValue([]);
+    store.handDeck.mockResolvedValue([]);
     store.dailyDeck.mockResolvedValue([]);
     store.cardsByIds.mockResolvedValue([]);
     expect(await pokerStart("daily")).toEqual({ ok: false, error: "not_enough_cards" });
+  });
+
+  describe("hand rounds", () => {
+    const legacy = (over: boolean) => ({ id: RUN, game: "daily-hand", mode: "daily", finished: false, startedAt: new Date().toISOString(), state: { hand: [], handsLeft: 2, discardsLeft: 1, score: 340, played: [], over, deck: [], next: 0 } });
+
+    it("finishes an unfinished old-shape daily at its score and shows it as already played", async () => {
+      store.findRun.mockResolvedValue(legacy(false));
+      store.recordRun.mockResolvedValue(result);
+      const r = await pokerStart("daily");
+      expect(store.recordRun).toHaveBeenCalledOnce();
+      expect(store.recordRun.mock.calls[0][1]).toBe(340);
+      expect(r.ok && r.data.dailyDone).toBe(true);
+      expect(store.createRun).not.toHaveBeenCalled();
+    });
+
+    it("refuses a play, a swap or a pick on an old-shape run", async () => {
+      store.loadRun.mockResolvedValue({ ...legacy(false), mode: "practice", game: "kizuna-hand" });
+      expect(await pokerAct("practice", RUN, "play", [0])).toEqual({ ok: false, error: "invalid_action" });
+      expect(await pokerAct("practice", RUN, "discard", [0])).toEqual({ ok: false, error: "invalid_action" });
+      expect(await pokerPick("practice", RUN, 0)).toEqual({ ok: false, error: "invalid_action" });
+      expect(store.saveRun).not.toHaveBeenCalled();
+    });
+
+    it("refuses a pick when no offer is open", async () => {
+      const cards = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, name: "c", rarity: "rare", imageUrl: "x", series: "s", seriesId: (i % 8) + 1, genre: "battle", pow: 50 }));
+      store.handDeck.mockResolvedValue(cards.map((c) => c.id));
+      store.cardsByIds.mockResolvedValue(cards);
+      store.createRun.mockImplementation(async (_p: string, game: string, mode: string, _s: number, state: unknown) => ({ id: RUN, game, mode, state, finished: false, startedAt: new Date().toISOString(), version: 0 }));
+      const started = await pokerStart("practice");
+      expect(started.ok).toBe(true);
+      store.loadRun.mockResolvedValue(store.createRun.mock.results[0] ? await store.createRun.mock.results[0].value : null);
+      expect(await pokerPick("practice", RUN, 0)).toEqual({ ok: false, error: "invalid_action" });
+    });
   });
 
   describe("multiplayer tables", () => {

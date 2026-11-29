@@ -7,7 +7,7 @@ import { choose as raidEngineChoose, fight as raidEngineFight, pickTeam, raidVie
 import type { BCard } from "@/lib/arcade/battle/stats";
 import { replay as peaksReplay } from "@/lib/arcade/peaks/engine";
 import { connScore, connView, fromCards as connFromCards, fromGroups as connFromGroups, generate as connGenerate, groupOrder as connGroupOrder, guess as connEngineGuess, type CCard, type ConnState, type ConnView } from "@/lib/arcade/connections/engine";
-import { bestHands, discard as pokerDiscard, play as pokerPlay, pokerView, startPoker, type HandName, type PkCard, type PkState, type PkView } from "@/lib/arcade/poker/engine";
+import { bestHands, discard as pokerDiscard, isLegacyPoker, pickPerk as pokerPickPerk, play as pokerPlay, pokerView, startPoker, type HandName, type PkCard, type PkState, type PkView } from "@/lib/arcade/poker/engine";
 import {
   buy as expBuy,
   choose as expChoose,
@@ -25,7 +25,7 @@ import {
   type ExpState,
   type ExpView,
 } from "@/lib/arcade/expedition/engine";
-import { addExpeditionXp, ArcadeError, blindBank, cardsByIds, expeditionXp, findOpenTable, getTable, latestRun, openTable, startTable, payRun, progressRun, searchCards, createRun, dailyDeck, findRun, fusionSeries, storedDeck, loadOwnRun, parisDay, randomCards, recordRun, requirePlayer, saveRun, secondsSince, type ArcadeCard, type Run, type RunResult } from "@/lib/arcade/server";
+import { addExpeditionXp, ArcadeError, blindBank, cardsByIds, expeditionXp, findOpenTable, getTable, latestRun, openTable, startTable, payRun, progressRun, searchCards, createRun, dailyDeck, findRun, fusionSeries, handDeck, storedDeck, loadOwnRun, parisDay, randomCards, recordRun, requirePlayer, saveRun, secondsSince, type ArcadeCard, type Run, type RunResult } from "@/lib/arcade/server";
 import { flip as memoryEngineFlip, memoryView, startMemory, type MemState, type MemView } from "@/lib/arcade/memory/engine";
 import { act as bjEngineAct, startGame as bjStartGame, view as bjView, type BjCard, type BjState, type BjView } from "@/lib/arcade/twenty-one/engine";
 import { answer as quizEngineAnswer, ask as quizAsk, next as quizEngineNext, quizView, startQuiz, type QuizQuestion, type QuizRules, type QuizState, type QuizView } from "@/lib/arcade/quiz/engine";
@@ -296,18 +296,19 @@ export async function pokerStart(mode: PokerMode): Promise<ArcadeResult<{ run: s
     const game = POKER_GAME[m];
     if (m === "daily") {
       const day = parisDay();
+      const seed = Number(day.replaceAll("-", ""));
       const resume = async (mine: Run<PkState>) => {
-        // a daily that ended but failed to record is recorded now
-        if (mine.state.over && !mine.finished) await finish(mine, game, mine.state.score);
-        return { run: mine.id, view: pokerView(mine.state), help: [], dailyDone: mine.finished || mine.state.over };
+        // a daily that ended but failed to record is recorded now; so is one saved
+        // before rounds existed, at the score it has
+        if ((mine.state.over || isLegacyPoker(mine.state)) && !mine.finished) await finish(mine, game, mine.state.score);
+        return { run: mine.id, view: pokerView(mine.state), help: [], dailyDone: mine.finished || mine.state.over || isLegacyPoker(mine.state) };
       };
       const mine = await findRun<PkState>(player, game, day);
       if (mine) return resume(mine);
-      const offered = (await randomCards(52)).map((c) => c.id);
-      const deck = (await cardsByIds(await dailyDeck(game, day, offered))).map(toPk);
+      const deck = (await cardsByIds(await dailyDeck(game, day, await handDeck(rng(seed))))).map(toPk);
       if (deck.length < 20) throw new ArcadeError("not_enough_cards");
       try {
-        const run = await createRun<PkState>(player, game, "daily", 0, startPoker(deck, Number(day.replaceAll("-", ""))));
+        const run = await createRun<PkState>(player, game, "daily", 0, startPoker(deck, seed));
         return { run: run.id, view: pokerView(run.state), help: [] };
       } catch (e) {
         // another tab started today's hand at the same moment: continue that one
@@ -317,13 +318,22 @@ export async function pokerStart(mode: PokerMode): Promise<ArcadeResult<{ run: s
       }
     }
     const seed = newSeed();
-    const cards = await randomCards(52);
-    if (cards.length < 8) throw new ArcadeError("not_enough_cards");
-    const run = await createRun<PkState>(player, game, "practice", seed, startPoker(shuffle(cards, rng(seed)).map(toPk), seed));
+    const deck = (await cardsByIds(await handDeck(rng(seed)))).map(toPk);
+    if (deck.length < 20) throw new ArcadeError("not_enough_cards");
+    const run = await createRun<PkState>(player, game, "practice", seed, startPoker(deck, seed));
     const view = pokerView(run.state);
     return { run: run.id, view, help: bestHands(view.hand, view.perks) };
   });
 }
+
+// a run saved before rounds existed can be shown but not played
+const playable = (s: PkState): PkState => {
+  if (isLegacyPoker(s)) throw new ArcadeError("invalid_action");
+  return s;
+};
+
+// help is for practice only, and stays empty while a perk offer is open
+const pokerHelp = (m: PokerMode, v: PkView): PokerHelp => (m === "practice" && !v.over && !v.offer ? bestHands(v.hand, v.perks) : []);
 
 export async function pokerAct(
   mode: PokerMode,
@@ -335,8 +345,17 @@ export async function pokerAct(
     const m = pokerMode(mode);
     const move = checkAction(a, ["play", "discard"] as const);
     const pick = Array.isArray(idx) ? idx.map(Number) : [];
-    const r = await step<PkState, PkView>(id, POKER_GAME[m], (s) => (move === "play" ? pokerPlay(s, pick) : pokerDiscard(s, pick)), (s) => s.score, pokerView);
-    return { ...r, help: m === "practice" && !r.view.over ? bestHands(r.view.hand, r.view.perks) : [] };
+    const r = await step<PkState, PkView>(id, POKER_GAME[m], (s) => (move === "play" ? pokerPlay(playable(s), pick) : pokerDiscard(playable(s), pick)), (s) => s.score, pokerView);
+    return { ...r, help: pokerHelp(m, r.view) };
+  });
+}
+
+// Takes one of the three perks offered after a cleared round.
+export async function pokerPick(mode: PokerMode, id: string, i: number): Promise<ArcadeResult<{ view: PkView; help: PokerHelp }>> {
+  return attempt(async () => {
+    const m = pokerMode(mode);
+    const r = await step<PkState, PkView>(id, POKER_GAME[m], (s) => pokerPickPerk(playable(s), Number(i)), (s) => s.score, pokerView);
+    return { view: r.view, help: pokerHelp(m, r.view) };
   });
 }
 

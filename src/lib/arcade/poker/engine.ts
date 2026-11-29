@@ -178,6 +178,9 @@ export function pickPerk(s: PkState, i: number): PkState {
   return startRound({ ...s, perks: [...s.perks, s.offer[i]] }, s.round + 1);
 }
 
+// a run saved before rounds existed (no `v`): it can be shown, not played
+export const isLegacyPoker = (s: PkState | LegacyState): s is LegacyState => !("v" in s);
+
 export function pokerView(s: PkState | LegacyState): PkView {
   if (!("v" in s)) {
     return {

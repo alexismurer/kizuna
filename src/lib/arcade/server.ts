@@ -8,6 +8,7 @@ import type { Rarity } from "@/lib/game/types";
 import { buildSeriesList, type FusionSeries } from "./fusion/series";
 import type { BlindClip } from "./quiz/blindTest";
 import type { ArcadeGameId } from "./registry";
+import { shuffle } from "./rng";
 
 export type Run<S> = {
   id: string;
@@ -170,13 +171,13 @@ export async function searchCards(q: string, rarity: Rarity | null): Promise<Arc
   return data as ArcadeCard[];
 }
 
-// Fusion's anime list, from the most popular cards of the catalogue (the same for everyone)
-export async function fusionSeries(): Promise<FusionSeries[]> {
+type PopularRow = { id: number; name: string; image_url: string | null; popularity_rank: number; series_id: number; series: { title: string; cover_url: string | null } };
+
+// the 5000 most popular cards with art, a page of 1000 at a time (the same for everyone)
+async function popularCardRows(): Promise<PopularRow[]> {
   "use cache";
   cacheLife("hours");
-  type Row = { id: number; name: string; image_url: string | null; popularity_rank: number; series_id: number; series: { title: string; cover_url: string | null } };
-  // the 5000 most popular cards, a page of 1000 at a time
-  const rows: Row[] = [];
+  const rows: PopularRow[] = [];
   for (let from = 0; from < 5000; from += 1000) {
     const { data, error } = await service()
       .from("cards")
@@ -185,14 +186,59 @@ export async function fusionSeries(): Promise<FusionSeries[]> {
       .order("popularity_rank")
       .range(from, from + 999);
     if (error) throw new ArcadeError(error.message);
-    rows.push(...(data as unknown as Row[]));
+    rows.push(...(data as unknown as PopularRow[]));
     if (data.length < 1000) break;
   }
+  return rows;
+}
+
+// Fusion's anime list, from the most popular cards of the catalogue (the same for everyone)
+export async function fusionSeries(): Promise<FusionSeries[]> {
+  const rows = await popularCardRows();
   // 23 anime + the random mix = 24 tiles, full rows in the picker
   return buildSeriesList(
     rows.map((r) => ({ id: r.id, name: r.name, imageUrl: r.image_url, rank: r.popularity_rank, seriesId: r.series_id, title: r.series.title, cover: r.series.cover_url })),
     23,
   );
+}
+
+const HAND_SERIES = 8;
+const HAND_PER_SERIES = 5;
+
+// Hand's deck: 8 series x 5 cards, as many different genres as the pool allows.
+export function pickHandSeries(pool: { seriesId: number; genre?: Genre; ids: number[] }[], r: () => number): number[] {
+  const usable = pool.filter((s) => s.ids.length >= HAND_PER_SERIES);
+  if (usable.length < HAND_SERIES) throw new ArcadeError("not_enough_cards");
+  // one series per genre in turn (an unknown genre counts as its own), in a random order
+  const byGenre = new Map<string, typeof usable>();
+  for (const s of shuffle(usable, r)) {
+    const key = s.genre ?? `?${s.seriesId}`;
+    byGenre.set(key, [...(byGenre.get(key) ?? []), s]);
+  }
+  const queues = shuffle([...byGenre.values()], r);
+  const chosen: typeof usable = [];
+  while (chosen.length < HAND_SERIES) {
+    for (const q of queues) {
+      const s = q.shift();
+      if (s && chosen.length < HAND_SERIES) chosen.push(s);
+    }
+  }
+  return chosen.flatMap((s) => shuffle(s.ids, r).slice(0, HAND_PER_SERIES));
+}
+
+// 12 random popular series x 5 random cards, then the 8 series that spread the genres best
+export async function handDeck(r: () => number): Promise<number[]> {
+  const bySeries = new Map<number, number[]>();
+  for (const row of await popularCardRows()) bySeries.set(row.series_id, [...(bySeries.get(row.series_id) ?? []), row.id]);
+  const candidates = shuffle([...bySeries.values()].filter((ids) => ids.length >= HAND_PER_SERIES), r).slice(0, 12);
+  const cards = await cardsByIds(candidates.flatMap((ids) => shuffle(ids, r).slice(0, HAND_PER_SERIES)));
+  const grouped = new Map<number, { seriesId: number; genre: Genre; ids: number[] }>();
+  for (const c of cards) {
+    const g = grouped.get(c.seriesId) ?? { seriesId: c.seriesId, genre: c.genre, ids: [] };
+    g.ids.push(c.id);
+    grouped.set(c.seriesId, g);
+  }
+  return pickHandSeries([...grouped.values()], r);
 }
 
 // Blind test: the bank of a level (1 easy … 3 hard) and a clip's audio
