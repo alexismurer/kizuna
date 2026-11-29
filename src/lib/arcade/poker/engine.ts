@@ -20,19 +20,19 @@ export type HandName =
 
 // points: what the combo is worth; mult: how much the cards' power counts in it
 export const HANDS: Record<HandName, { points: number; mult: number }> = {
-  five_of_a_series: { points: 1440, mult: 12 },
-  four_of_a_kind: { points: 420, mult: 7 },
-  flush: { points: 225, mult: 5 },
-  full_house: { points: 160, mult: 4 },
-  three_of_a_kind: { points: 90, mult: 3 },
-  two_pairs: { points: 40, mult: 2 },
-  pair: { points: 20, mult: 2 },
-  high_card: { points: 5, mult: 1 },
+  five_of_a_series: { points: 520, mult: 5 },
+  four_of_a_kind: { points: 150, mult: 3 },
+  flush: { points: 80, mult: 2.5 },
+  full_house: { points: 56, mult: 2 },
+  three_of_a_kind: { points: 32, mult: 1.5 },
+  two_pairs: { points: 14, mult: 1.2 },
+  pair: { points: 7, mult: 1 },
+  high_card: { points: 2, mult: 1 },
 };
 export const HAND_ORDER = Object.keys(HANDS) as HandName[];
 
-// placeholder numbers: the tuning pass replaces them
-export const TUNE = { rounds: 3, handSize: 8, plays: 4, swaps: 3, targets: [300, 700, 1200] as [number, number, number], leftoverPerPlay: 40 };
+// tuned with scripts/hand-sim.ts: clear rates about 92% / 59% / 29% of all games
+export const TUNE = { rounds: 3, handSize: 8, plays: 4, swaps: 3, targets: [260, 440, 560] as [number, number, number], leftoverPerPlay: 12 };
 
 export type Eval = { hand: HandName; points: number; bonus: number; scoring: PkCard[]; score: number };
 export type Played = { round: number; hand: HandName; score: number; cards: PkCard[] };

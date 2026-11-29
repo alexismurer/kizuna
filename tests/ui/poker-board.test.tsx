@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Poker } from "@/components/arcade/poker/Poker";
 import { pokerAct, pokerStart } from "@/lib/actions/arcade";
-import type { PkCard, PkView } from "@/lib/arcade/poker/engine";
+import { HANDS, type PkCard, type PkView } from "@/lib/arcade/poker/engine";
 import messages from "../../messages/en.json";
 
 vi.mock("@/lib/actions/arcade", () => ({ pokerStart: vi.fn(), pokerAct: vi.fn(), arcadeRanking: vi.fn() }));
@@ -37,7 +37,7 @@ describe("Poker board", () => {
     fireEvent.click(screen.getByRole("button", { name: /Gojo/ }));
     fireEvent.click(screen.getByRole("button", { name: /Itadori/ }));
     expect(screen.getByText("2 of a series")).toBeInTheDocument();
-    expect(screen.getByText("= 40")).toBeInTheDocument();
+    expect(screen.getByText(`= ${HANDS.pair.points + Math.round(10 * HANDS.pair.mult)}`)).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play" })));
     expect(pokerAct).toHaveBeenCalledWith("practice", "r1", "play", [0, 1]);
   });

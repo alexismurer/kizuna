@@ -10,8 +10,10 @@ export const ARCADE: Record<ArcadeGameId, { minSeconds: number; stars: [number, 
   "memory-8": { minSeconds: 10, stars: [364, 500, 667], daily: false },
   "memory-12": { minSeconds: 10, stars: [364, 500, 667], daily: false },
   "memory-18": { minSeconds: 10, stars: [364, 500, 667], daily: false },
-  "daily-hand": { minSeconds: 45, stars: [600, 1200, 1800], daily: true },
-  "kizuna-hand": { minSeconds: 45, stars: [600, 1200, 1800], daily: false },
+  // Hand, from a bot that plays the best combo over 5000 games (npx tsx scripts/hand-sim.ts): rounds cleared 92% / 59% / 29%,
+  // score median 1249, 75th percentile 1434, 90th 1553; stars at about those
+  "daily-hand": { minSeconds: 45, stars: [1200, 1400, 1550], daily: true },
+  "kizuna-hand": { minSeconds: 45, stars: [1200, 1400, 1550], daily: false },
   // score = waves cleared
   raid: { minSeconds: 30, stars: [3, 6, 10], daily: false },
   "daily-raid": { minSeconds: 30, stars: [3, 6, 10], daily: true },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestHands, discard, evaluate, pickPerk, play, pokerView, startPoker, TUNE, type PkCard, type PkState } from "@/lib/arcade/poker/engine";
+import { bestHands, discard, evaluate, HANDS, pickPerk, play, pokerView, startPoker, TUNE, type PkCard, type PkState } from "@/lib/arcade/poker/engine";
 import { drawOffer } from "@/lib/arcade/poker/perks";
 import { rng } from "@/lib/arcade/rng";
 import type { Genre } from "@/lib/arcade/server";
@@ -25,12 +25,13 @@ describe("evaluate", () => {
   });
 
   it("scores the combo points plus the scoring cards power ÷ 10 × mult", () => {
-    // pair: 20 points, mult 2, two cards of power 50 → 20 + 10 × 2 = 40; the kicker doesn't count
+    // pair: two cards of power 50 → points + 10 × mult; the kicker doesn't count
+    const pairBonus = Math.round(10 * HANDS.pair.mult);
     const r = evaluate([c(1, "rare", "battle", 50), c(1, "rare", "battle", 50), c(9, "epic", "romance", 99)]);
-    expect(r).toMatchObject({ hand: "pair", points: 20, bonus: 20, score: 40 });
+    expect(r).toMatchObject({ hand: "pair", points: HANDS.pair.points, bonus: pairBonus, score: HANDS.pair.points + pairBonus });
     expect(r.scoring).toHaveLength(2);
     // high card takes the strongest card
-    expect(evaluate([c(1, "rare", "romance", 40), c(2, "rare", "thrills", 90)])).toMatchObject({ hand: "high_card", score: 14 });
+    expect(evaluate([c(1, "rare", "romance", 40), c(2, "rare", "thrills", 90)])).toMatchObject({ hand: "high_card", score: HANDS.high_card.points + Math.round(9 * HANDS.high_card.mult) });
   });
 });
 
@@ -154,13 +155,15 @@ describe("a game", () => {
 describe("perks in evaluate", () => {
   it("applies pairs_x2, genre_boost and rare_bonus", () => {
     const pair = () => [c(1, "rare", "battle", 50), c(1, "rare", "battle", 50)];
-    expect(evaluate(pair()).score).toBe(40);
-    expect(evaluate(pair(), [{ id: "pairs_x2" }]).score).toBe(60);
-    expect(evaluate(pair(), [{ id: "rare_bonus" }]).score).toBe(60);
-    expect(evaluate(pair(), [{ id: "genre_boost", genre: "battle" }]).score).toBe(60);
-    expect(evaluate(pair(), [{ id: "genre_boost", genre: "romance" }]).score).toBe(40);
+    const { points, mult } = HANDS.pair;
+    const plain = points + Math.round(10 * mult);
+    expect(evaluate(pair()).score).toBe(plain);
+    expect(evaluate(pair(), [{ id: "pairs_x2" }]).score).toBe(points * 2 + Math.round(10 * mult));
+    expect(evaluate(pair(), [{ id: "rare_bonus" }]).score).toBe(points + Math.round(20 * mult));
+    expect(evaluate(pair(), [{ id: "genre_boost", genre: "battle" }]).score).toBe(Math.round(plain * 1.5));
+    expect(evaluate(pair(), [{ id: "genre_boost", genre: "romance" }]).score).toBe(plain);
     // common cards get no rare bonus
-    expect(evaluate([c(1, "common", "battle", 50), c(1, "common", "battle", 50)], [{ id: "rare_bonus" }]).score).toBe(40);
+    expect(evaluate([c(1, "common", "battle", 50), c(1, "common", "battle", 50)], [{ id: "rare_bonus" }]).score).toBe(plain);
   });
 });
 
