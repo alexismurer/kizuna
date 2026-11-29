@@ -67,8 +67,16 @@ function wrap(ui: React.ReactNode) {
 }
 
 const filters = parseMarketParams({ tab: "auctions" });
-const tab = (initial: Auction[], currency = 1000) => (
-  <AuctionsTab filters={filters} initial={initial} initialMore={false} currency={currency} me="me" total={100} />
+const tab = (initial: Auction[], currency = 1000, isAdmin = false) => (
+  <AuctionsTab
+    filters={filters}
+    initial={initial}
+    initialMore={false}
+    currency={currency}
+    me="me"
+    total={100}
+    isAdmin={isAdmin}
+  />
 );
 
 afterEach(() => {
@@ -352,5 +360,28 @@ describe("useMarketLive", () => {
     renderHook(() => useMarketLive(["auctions"])).unmount();
     await act(async () => {});
     expect(channel).not.toHaveBeenCalled();
+  });
+});
+
+describe("admin cancel", () => {
+  it("is hidden from players", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    wrap(tab([auction(1)]));
+    fireEvent.click(screen.getByRole("button", { name: "Bid on Card 1" }));
+    expect(screen.queryByRole("button", { name: messages.market.auction.adminCancel })).toBeNull();
+  });
+
+  it("lets an admin cancel an auction with bids after confirming", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+    rpc.mockResolvedValue({ error: null });
+    wrap(tab([auction(1)], 1000, true));
+    fireEvent.click(screen.getByRole("button", { name: "Bid on Card 1" }));
+    fireEvent.click(screen.getByRole("button", { name: messages.market.auction.adminCancel }));
+    expect(rpc).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: messages.market.auction.adminYes }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("admin_cancel_auction", { p_id: 1 }));
+    expect(await screen.findByText(messages.market.auction.adminDone)).toBeInTheDocument();
+    expect(screen.queryByRole("listitem")).toBeNull();
+    expect(refresh).toHaveBeenCalled();
   });
 });

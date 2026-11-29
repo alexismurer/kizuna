@@ -993,7 +993,11 @@
         "confirm": "确认出价",
         "cancel": "取消"
       },
-      "placed": "你对 {name} 出价 {amount} 已提交。"
+      "placed": "你对 {name} 出价 {amount} 已提交。",
+      "adminCancel": "取消拍卖（管理员）",
+      "adminConfirm": "取消此拍卖？最高出价将退还，卡牌归还卖家。",
+      "adminYes": "确认取消",
+      "adminDone": "管理员已取消拍卖。"
     },
     "sell": {
       "empty": "没有可出售的卡。",
@@ -1102,6 +1106,7 @@
     "outbid": "你在 {name} 上的出价被超过：当前最高出价为 {amount}。",
     "auction_won": "你以 {price} 赢得了 {name} 的拍卖。",
     "auction_unsold": "你拍卖的 {name} 无人出价已结束；卡牌已返回你的收藏。",
+    "auction_cancelled": "{role, select, bidder {管理员取消了{name}的拍卖，你的出价{amount}已退还。} other {管理员取消了你的{name}拍卖，卡牌已回到你的收藏。}}",
     "order_filled": "你对 {name} 的求购单已以 {price} 成交。",
     "trade_received": "{user} 向你发送了交易报价。",
     "trade_accepted": "{user} 接受了你的交易报价。",

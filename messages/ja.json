@@ -993,7 +993,11 @@
         "confirm": "入札する",
         "cancel": "キャンセル"
       },
-      "placed": "{name}に{amount}で入札しました。"
+      "placed": "{name}に{amount}で入札しました。",
+      "adminCancel": "オークションをキャンセル（管理者）",
+      "adminConfirm": "このオークションをキャンセルしますか？最高入札は返金され、カードは出品者に戻ります。",
+      "adminYes": "はい、キャンセル",
+      "adminDone": "管理者がオークションをキャンセルしました。"
     },
     "sell": {
       "empty": "売れるカードがありません。",
@@ -1102,6 +1106,7 @@
     "outbid": "{name}の入札が上回られました。現在の最高入札は{amount}です。",
     "auction_won": "{name}のオークションを{price}で落札しました。",
     "auction_unsold": "{name}のオークションは入札なしで終了し、カードはコレクションに戻りました。",
+    "auction_cancelled": "{role, select, bidder {管理者が{name}のオークションをキャンセルしました。入札額{amount}は返金されました。} other {管理者があなたの{name}のオークションをキャンセルしました。カードはコレクションに戻りました。}}",
     "order_filled": "{name}の購入注文が{price}で約定しました。",
     "trade_received": "{user}さんからトレードオファーが届きました。",
     "trade_accepted": "{user}さんがトレードオファーを承認しました。",

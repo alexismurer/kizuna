@@ -536,3 +536,36 @@ describe('daily_bid mission', () => {
     expect(daily.find((x) => x.key === 'daily_bid')).toMatchObject({ progress: 1, target: 1, reward: 20 })
   })
 })
+
+describe('admin_cancel_auction', () => {
+  it('admins cancel an auction with bids: bid refunded, card unlocked, both notified', async () => {
+    const seller = await newPlayer()
+    const bidder = await newPlayer({ currency: 100 })
+    const boss = await newPlayer()
+    await admin.from('admins').insert({ player_id: boss.userId, role: 'admin' })
+    const card = await cardOf('epic', 2)
+    await giveCards(seller.userId, card, 1)
+    const id = await newAuction(seller.client, card, 20)
+    expect((await bidder.client.rpc('place_bid', { p_id: id, p_amount: 30 })).error).toBeNull()
+    expect(await currencyOf(bidder.userId)).toBe(70)
+
+    for (const c of [seller.client, bidder.client]) {
+      expect((await c.rpc('admin_cancel_auction', { p_id: id })).error?.message).toContain('not_admin')
+    }
+    expect((await boss.client.rpc('admin_cancel_auction', { p_id: id })).error).toBeNull()
+
+    expect((await auctionRow(id)).status).toBe('cancelled')
+    expect(await currencyOf(bidder.userId)).toBe(100)
+    expect((await inventoryOf(seller.userId)).get(card)).toEqual({ count: 1, locked: 0 })
+    expect((await ledgerOf(bidder.userId, 'bid_refund')).map((l) => l.currency_delta)).toEqual([30])
+    expect(await notesOf(seller.userId)).toContainEqual({
+      kind: 'auction_cancelled',
+      payload: { auction_id: id, card_id: card, role: 'seller' },
+    })
+    expect(await notesOf(bidder.userId)).toContainEqual({
+      kind: 'auction_cancelled',
+      payload: { auction_id: id, card_id: card, role: 'bidder', amount: 30 },
+    })
+    expect((await boss.client.rpc('admin_cancel_auction', { p_id: id })).error?.message).toContain('not_open')
+  })
+})

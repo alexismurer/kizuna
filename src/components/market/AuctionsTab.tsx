@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { rpcErrorKey } from "@/lib/game/errors";
 import { loadAuctions } from "@/lib/market/auctions";
 import { formatCountdown, valueDelta } from "@/lib/market/format";
 import type { Auction, MarketFilters } from "@/lib/market/types";
@@ -22,6 +23,7 @@ export function AuctionsTab({
   currency,
   me,
   total,
+  isAdmin,
 }: {
   filters: MarketFilters;
   initial: Auction[];
@@ -29,6 +31,7 @@ export function AuctionsTab({
   currency: number;
   me: string | null;
   total: number;
+  isAdmin: boolean;
 }) {
   const t = useTranslations("market");
   const te = useTranslations();
@@ -103,10 +106,17 @@ export function AuctionsTab({
           now={now}
           me={me}
           currency={currency}
+          isAdmin={isAdmin}
           onClose={() => setBidding(null)}
           onPlaced={(amount) => {
             setBidding(null);
             setToast(t("auction.placed", { amount: format.number(amount), name: target.card.name }));
+            router.refresh();
+          }}
+          onCancelled={() => {
+            setBidding(null);
+            setAuctions((l) => l.filter((x) => x.id !== target.id));
+            setToast(t("auction.adminDone"));
             router.refresh();
           }}
         />
@@ -166,16 +176,20 @@ function AuctionModal({
   now,
   me,
   currency,
+  isAdmin,
   onClose,
   onPlaced,
+  onCancelled,
 }: {
   auction: Auction;
   total: number;
   now: number;
   me: string | null;
   currency: number;
+  isAdmin: boolean;
   onClose: () => void;
   onPlaced: (amount: number) => void;
+  onCancelled: () => void;
 }) {
   const t = useTranslations("market");
   const left = Date.parse(auction.endsAt) - now;
@@ -211,6 +225,71 @@ function AuctionModal({
           <BidAction auction={auction} currency={currency} onPlaced={onPlaced} />
         </>
       )}
+      {isAdmin && countdown !== null && <AdminCancel auctionId={auction.id} onCancelled={onCancelled} />}
     </LotModal>
+  );
+}
+
+// Admins only: cancel any open auction (the top bid is refunded, the card goes back to the seller)
+function AdminCancel({ auctionId, onCancelled }: { auctionId: number; onCancelled: () => void }) {
+  const t = useTranslations("market.auction");
+  const te = useTranslations();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function cancel() {
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: rpcError } = await createBrowserClient().rpc("admin_cancel_auction", { p_id: auctionId });
+      if (rpcError) setError(rpcErrorKey(rpcError.message));
+      else onCancelled();
+    } catch {
+      setError("errors.unknown");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
+      {confirming ? (
+        <>
+          <p className="text-sm text-common">{t("adminConfirm")}</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={cancel}
+              disabled={busy}
+              className="h-10 flex-1 rounded-[10px] bg-red-500 px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+            >
+              {t("adminYes")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              disabled={busy}
+              className="h-10 rounded-[10px] border border-border px-4 text-sm font-bold hover:border-white/40"
+            >
+              {t("dialog.cancel")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="h-10 rounded-[10px] border border-red-500/60 px-4 text-sm font-bold text-red-400 transition-colors hover:bg-red-500/10"
+        >
+          {t("adminCancel")}
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="text-[13px] text-red-400">
+          {te(error)}
+        </p>
+      )}
+    </div>
   );
 }

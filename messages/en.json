@@ -993,7 +993,11 @@
         "confirm": "Place bid",
         "cancel": "Cancel"
       },
-      "placed": "Your bid of {amount} on {name} is in."
+      "placed": "Your bid of {amount} on {name} is in.",
+      "adminCancel": "Cancel auction (admin)",
+      "adminConfirm": "Cancel this auction? Any top bid is refunded and the card goes back to the seller.",
+      "adminYes": "Yes, cancel it",
+      "adminDone": "Auction cancelled by admin."
     },
     "sell": {
       "empty": "No cards to sell.",
@@ -1102,6 +1106,7 @@
     "outbid": "You were outbid on {name}: the top bid is now {amount}.",
     "auction_won": "You won the auction for {name} at {price}.",
     "auction_unsold": "Your auction of {name} ended without bids; the card is back in your collection.",
+    "auction_cancelled": "{role, select, bidder {An admin cancelled the auction of {name}; your bid of {amount} was refunded.} other {An admin cancelled your auction of {name}; the card is back in your collection.}}",
     "order_filled": "Your buy order for {name} was filled at {price}.",
     "trade_received": "{user} sent you a trade offer.",
     "trade_accepted": "{user} accepted your trade offer.",

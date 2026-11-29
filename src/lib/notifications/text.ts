@@ -5,6 +5,7 @@ const HREF: Record<string, string> = {
   sold: "/market?tab=activity",
   auction_won: "/market?tab=activity",
   auction_unsold: "/market?tab=activity",
+  auction_cancelled: "/market?tab=activity",
   order_filled: "/market?tab=activity",
   outbid: "/market?tab=auctions",
   trade_received: "/market",
@@ -49,5 +50,6 @@ export function notificationValues(
     boosters: REFERRAL_BOOSTERS,
     invites: num("invites"),
     rarity: String(payload.rarity ?? ""),
+    role: String(payload.role ?? "seller"),
   };
 }

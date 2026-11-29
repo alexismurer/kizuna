@@ -993,7 +993,11 @@
         "confirm": "Placer l'offre",
         "cancel": "Annuler"
       },
-      "placed": "Ton offre de {amount} sur {name} est enregistrée."
+      "placed": "Ton offre de {amount} sur {name} est enregistrée.",
+      "adminCancel": "Annuler l'enchère (admin)",
+      "adminConfirm": "Annuler cette enchère ? La meilleure offre est remboursée et la carte revient au vendeur.",
+      "adminYes": "Oui, annuler",
+      "adminDone": "Enchère annulée par un admin."
     },
     "sell": {
       "empty": "Aucune carte à vendre.",
@@ -1102,6 +1106,7 @@
     "outbid": "Ton offre sur {name} a été dépassée : la meilleure offre est maintenant de {amount}.",
     "auction_won": "Tu as remporté l'enchère pour {name} à {price}.",
     "auction_unsold": "Ton enchère pour {name} s'est terminée sans offre ; la carte est revenue dans ta collection.",
+    "auction_cancelled": "{role, select, bidder {Un admin a annulé l'enchère de {name} ; ton offre de {amount} t'a été remboursée.} other {Un admin a annulé ton enchère de {name} ; la carte est de retour dans ta collection.}}",
     "order_filled": "Ton ordre d'achat pour {name} a été exécuté à {price}.",
     "trade_received": "{user} t'a envoyé une offre d'échange.",
     "trade_accepted": "{user} a accepté ton offre d'échange.",

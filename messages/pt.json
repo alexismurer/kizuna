@@ -993,7 +993,11 @@
         "confirm": "Confirmar lance",
         "cancel": "Cancelar"
       },
-      "placed": "Seu lance de {amount} em {name} foi registrado."
+      "placed": "Seu lance de {amount} em {name} foi registrado.",
+      "adminCancel": "Cancelar leilão (admin)",
+      "adminConfirm": "Cancelar este leilão? O maior lance é reembolsado e a carta volta para o vendedor.",
+      "adminYes": "Sim, cancelar",
+      "adminDone": "Leilão cancelado por um admin."
     },
     "sell": {
       "empty": "Nenhuma carta para vender.",
@@ -1102,6 +1106,7 @@
     "outbid": "Seu lance em {name} foi superado: o maior lance agora é {amount}.",
     "auction_won": "Você venceu o leilão de {name} por {price}.",
     "auction_unsold": "Seu leilão de {name} terminou sem lances; a carta voltou para sua coleção.",
+    "auction_cancelled": "{role, select, bidder {Um admin cancelou o leilão de {name}; o seu lance de {amount} foi reembolsado.} other {Um admin cancelou o seu leilão de {name}; a carta voltou para a sua coleção.}}",
     "order_filled": "Sua ordem de compra de {name} foi executada a {price}.",
     "trade_received": "{user} enviou uma oferta de troca para você.",
     "trade_accepted": "{user} aceitou sua oferta de troca.",

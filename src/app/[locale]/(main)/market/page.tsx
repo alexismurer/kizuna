@@ -103,11 +103,12 @@ async function Sell({ filters }: { filters: Filters }) {
 
 async function Auctions({ filters }: { filters: Filters }) {
   const supabase = await createServerClient();
-  const [page, status, total, user] = await Promise.all([
+  const [page, status, total, user, admin] = await Promise.all([
     loadAuctions(supabase, filters, 0),
     loadStatus(),
     catalogTotal(),
     supabase.auth.getUser(),
+    supabase.rpc("is_admin"),
   ]);
   return (
     <AuctionsTab
@@ -118,6 +119,7 @@ async function Auctions({ filters }: { filters: Filters }) {
       currency={status?.currency ?? 0}
       me={user.data.user?.id ?? null}
       total={total}
+      isAdmin={admin.data === true}
     />
   );
 }

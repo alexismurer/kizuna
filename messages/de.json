@@ -993,7 +993,11 @@
         "confirm": "Gebot abgeben",
         "cancel": "Abbrechen"
       },
-      "placed": "Dein Gebot von {amount} auf {name} ist eingegangen."
+      "placed": "Dein Gebot von {amount} auf {name} ist eingegangen.",
+      "adminCancel": "Auktion abbrechen (Admin)",
+      "adminConfirm": "Diese Auktion abbrechen? Das Höchstgebot wird erstattet und die Karte geht an den Verkäufer zurück.",
+      "adminYes": "Ja, abbrechen",
+      "adminDone": "Auktion vom Admin abgebrochen."
     },
     "sell": {
       "empty": "Keine Karten zum Verkaufen.",
@@ -1102,6 +1106,7 @@
     "outbid": "Du wurdest bei {name} überboten: Das Höchstgebot liegt jetzt bei {amount}.",
     "auction_won": "Du hast die Auktion für {name} zu {price} gewonnen.",
     "auction_unsold": "Deine Auktion von {name} endete ohne Gebote; die Karte ist zurück in deiner Sammlung.",
+    "auction_cancelled": "{role, select, bidder {Ein Admin hat die Auktion von {name} abgebrochen; dein Gebot von {amount} wurde erstattet.} other {Ein Admin hat deine Auktion von {name} abgebrochen; die Karte ist zurück in deiner Sammlung.}}",
     "order_filled": "Dein Kaufauftrag für {name} wurde zu {price} ausgeführt.",
     "trade_received": "{user} hat dir ein Tauschangebot geschickt.",
     "trade_accepted": "{user} hat dein Tauschangebot angenommen.",
