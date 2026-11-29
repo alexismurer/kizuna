@@ -4,7 +4,7 @@ import { genreFor, rarityForRank, statsForRank, themesFor } from '../../scripts/
 describe('rarityForRank', () => {
   const T = 6736
   it.each([
-    [1, 'mythic'], [203, 'mythic'], [204, 'legendary'], [674, 'legendary'],
+    [1, 'mythic'], [205, 'mythic'], [206, 'legendary'], [674, 'legendary'],
     [675, 'epic'], [1684, 'epic'], [1685, 'rare'], [3368, 'rare'],
     [3369, 'uncommon'], [5052, 'uncommon'], [5053, 'common'],
   ])('rank %i -> %s', (rank, expected) => {

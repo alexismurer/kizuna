@@ -1,7 +1,9 @@
 import type { Rarity } from '@/lib/game/types'
 
+// the top MYTHIC_COUNT ranks are mythic; the other tiers are a share of the catalog
+export const MYTHIC_COUNT = 205
+
 const RARITY_STEPS: [number, Rarity][] = [
-  [0.03, 'mythic'],
   [0.1, 'legendary'],
   [0.25, 'epic'],
   [0.5, 'rare'],
@@ -9,6 +11,7 @@ const RARITY_STEPS: [number, Rarity][] = [
 ]
 
 export function rarityForRank(rank: number, total: number): Rarity {
+  if (rank <= MYTHIC_COUNT) return 'mythic'
   for (const [p, rarity] of RARITY_STEPS) {
     if (rank <= Math.ceil(total * p)) return rarity
   }
