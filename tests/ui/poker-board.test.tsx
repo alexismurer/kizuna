@@ -18,7 +18,7 @@ afterEach(cleanup);
 let n = 1;
 const c = (seriesId: number, name: string): PkCard => ({ id: n++, name, rarity: "rare", imageUrl: null, series: `Series ${seriesId}`, seriesId, genre: "battle", pow: 50 });
 const hand = [c(1, "Gojo"), c(1, "Itadori"), c(2, "Mai"), c(3, "Marin"), c(4, "Anya"), c(5, "Levi"), c(6, "Rem"), c(7, "Zoro")];
-const view: PkView = { hand, handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false, deckLeft: 44 };
+const view: PkView = { v: 2, round: 1, rounds: 3, target: 0, roundScore: 0, perks: [], offer: null, cleared: 0, hand, handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false, deckLeft: 44 };
 
 const show = (mode: "daily" | "practice") =>
   render(
@@ -30,7 +30,7 @@ const show = (mode: "daily" | "practice") =>
 describe("Poker board", () => {
   it("previews the hand you pick and plays it", async () => {
     vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view, help: [] } });
-    vi.mocked(pokerAct).mockResolvedValue({ ok: true, data: { view: { ...view, handsLeft: 3, score: 40, played: [{ hand: "pair", score: 40 }] }, help: [] } });
+    vi.mocked(pokerAct).mockResolvedValue({ ok: true, data: { view: { ...view, handsLeft: 3, score: 40, played: [{ round: 1, hand: "pair", score: 40 }] }, help: [] } });
     show("practice");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
     expect(screen.getAllByRole("button", { name: /Series \d/ })).toHaveLength(8);

@@ -307,7 +307,7 @@ export async function pokerStart(mode: PokerMode): Promise<ArcadeResult<{ run: s
       const deck = (await cardsByIds(await dailyDeck(game, day, offered))).map(toPk);
       if (deck.length < 20) throw new ArcadeError("not_enough_cards");
       try {
-        const run = await createRun<PkState>(player, game, "daily", 0, startPoker(deck));
+        const run = await createRun<PkState>(player, game, "daily", 0, startPoker(deck, Number(day.replaceAll("-", ""))));
         return { run: run.id, view: pokerView(run.state), help: [] };
       } catch (e) {
         // another tab started today's hand at the same moment: continue that one
@@ -319,9 +319,9 @@ export async function pokerStart(mode: PokerMode): Promise<ArcadeResult<{ run: s
     const seed = newSeed();
     const cards = await randomCards(52);
     if (cards.length < 8) throw new ArcadeError("not_enough_cards");
-    const run = await createRun<PkState>(player, game, "practice", seed, startPoker(shuffle(cards, rng(seed)).map(toPk)));
+    const run = await createRun<PkState>(player, game, "practice", seed, startPoker(shuffle(cards, rng(seed)).map(toPk), seed));
     const view = pokerView(run.state);
-    return { run: run.id, view, help: bestHands(view.hand) };
+    return { run: run.id, view, help: bestHands(view.hand, view.perks) };
   });
 }
 
@@ -336,7 +336,7 @@ export async function pokerAct(
     const move = checkAction(a, ["play", "discard"] as const);
     const pick = Array.isArray(idx) ? idx.map(Number) : [];
     const r = await step<PkState, PkView>(id, POKER_GAME[m], (s) => (move === "play" ? pokerPlay(s, pick) : pokerDiscard(s, pick)), (s) => s.score, pokerView);
-    return { ...r, help: m === "practice" && !r.view.over ? bestHands(r.view.hand) : [] };
+    return { ...r, help: m === "practice" && !r.view.over ? bestHands(r.view.hand, r.view.perks) : [] };
   });
 }
 

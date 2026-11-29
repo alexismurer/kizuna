@@ -1,8 +1,11 @@
-// Card poker: a hand of 8, play up to 5 cards that go together (same series or
-// same genre), 4 plays and 3 swaps. A play scores the combo's points plus a bonus
+// Card poker in rounds: a hand of 8, play up to 5 cards that go together (same
+// series or same genre). Each round has a target to reach before the plays run
+// out; clearing it earns a perk. A play scores the combo's points plus a bonus
 // from the power of the cards that make it (power ÷ 10 × the combo's mult).
 import type { Rarity } from "@/lib/game/types";
+import { rng, shuffle } from "../rng";
 import type { Genre } from "../server";
+import { drawOffer, PERKS, type Perk, type PerkId } from "./perks";
 
 export type PkCard = { id: number; name: string; rarity: Rarity; imageUrl: string | null; series: string; seriesId: number; genre: Genre; pow: number };
 export type HandName =
@@ -28,16 +31,56 @@ export const HANDS: Record<HandName, { points: number; mult: number }> = {
 };
 export const HAND_ORDER = Object.keys(HANDS) as HandName[];
 
-export type Eval = { hand: HandName; points: number; bonus: number; scoring: PkCard[]; score: number };
-export type Played = { hand: HandName; score: number; cards: PkCard[] };
-export type PkState = { deck: PkCard[]; next: number; hand: PkCard[]; handsLeft: number; discardsLeft: number; score: number; played: Played[]; over: boolean };
-export type PkView = { hand: PkCard[]; handsLeft: number; discardsLeft: number; score: number; played: { hand: HandName; score: number }[]; over: boolean; deckLeft: number };
+// placeholder numbers: the tuning pass replaces them
+export const TUNE = { rounds: 3, handSize: 8, plays: 4, swaps: 3, targets: [300, 700, 1200] as [number, number, number], leftoverPerPlay: 40 };
 
-const HAND_SIZE = 8;
+export type Eval = { hand: HandName; points: number; bonus: number; scoring: PkCard[]; score: number };
+export type Played = { round: number; hand: HandName; score: number; cards: PkCard[] };
+export type PkState = {
+  v: 2;
+  seed: number;
+  base: PkCard[];
+  pile: PkCard[];
+  next: number;
+  hand: PkCard[];
+  round: number;
+  target: number;
+  roundScore: number;
+  handsLeft: number;
+  discardsLeft: number;
+  score: number;
+  played: Played[];
+  perks: Perk[];
+  offer: Perk[] | null;
+  cleared: number;
+  over: boolean;
+};
+// the state of a run started before rounds existed
+export type LegacyState = { deck: PkCard[]; next: number; hand: PkCard[]; handsLeft: number; discardsLeft: number; score: number; played: { hand: HandName; score: number; cards: PkCard[] }[]; over: boolean };
+export type PkView = {
+  v: 2;
+  hand: PkCard[];
+  round: number;
+  rounds: number;
+  target: number;
+  roundScore: number;
+  handsLeft: number;
+  discardsLeft: number;
+  score: number;
+  played: { round: number; hand: HandName; score: number }[];
+  perks: Perk[];
+  offer: Perk[] | null;
+  cleared: number;
+  over: boolean;
+  deckLeft: number;
+};
 
 const fail = (): never => {
   throw new Error("invalid_action");
 };
+
+const has = (perks: Perk[], id: PerkId) => perks.some((p) => p.id === id);
+const RARE_UP = new Set<Rarity>(["rare", "epic", "legendary", "mythic"]);
 
 function groups(cards: PkCard[]): PkCard[][] {
   const by = new Map<number, PkCard[]>();
@@ -48,12 +91,17 @@ function groups(cards: PkCard[]): PkCard[][] {
 const isFlush = (cards: PkCard[]) => cards.length === 5 && cards.every((c) => c.genre === cards[0].genre);
 
 // the best hand the selected cards make
-export function evaluate(cards: PkCard[]): Eval {
+export function evaluate(cards: PkCard[], perks: Perk[] = []): Eval {
   const g = groups(cards);
   const pick = (hand: HandName, scoring: PkCard[]): Eval => {
-    const { points, mult } = HANDS[hand];
-    const bonus = Math.round((scoring.reduce((t, c) => t + c.pow, 0) / 10) * mult);
-    return { hand, points, bonus, scoring, score: points + bonus };
+    const { mult } = HANDS[hand];
+    const points = HANDS[hand].points * (has(perks, "pairs_x2") && (hand === "pair" || hand === "two_pairs") ? PERKS.pairs_x2.value : 1);
+    const rare = has(perks, "rare_bonus") ? PERKS.rare_bonus.value : 1;
+    const bonus = Math.round((scoring.reduce((t, c) => t + c.pow * (RARE_UP.has(c.rarity) ? rare : 1), 0) / 10) * mult);
+    let score = points + bonus;
+    const boost = perks.find((p) => p.id === "genre_boost");
+    if (boost && scoring.length > 0 && scoring.every((c) => c.genre === boost.genre)) score = Math.round(score * PERKS.genre_boost.value);
+    return { hand, points, bonus, scoring, score };
   };
   if (g[0]?.length === 5) return pick("five_of_a_series", cards);
   if (g[0]?.length === 4) return pick("four_of_a_kind", g[0]);
@@ -66,18 +114,37 @@ export function evaluate(cards: PkCard[]): Eval {
   return pick("high_card", strongest ? [strongest] : []);
 }
 
+const handSize = (perks: Perk[]) => (has(perks, "big_hand") ? PERKS.big_hand.value : TUNE.handSize);
+
 function refill(s: PkState, hand: PkCard[]): Pick<PkState, "hand" | "next"> {
-  const more = s.deck.slice(s.next, s.next + Math.max(0, HAND_SIZE - hand.length));
+  const more = s.pile.slice(s.next, s.next + Math.max(0, handSize(s.perks) - hand.length));
   return { hand: [...hand, ...more], next: s.next + more.length };
 }
 
-export function startPoker(deck: PkCard[]): PkState {
-  const s: PkState = { deck, next: 0, hand: [], handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false };
-  return { ...s, ...refill(s, []) };
+// reshuffle the whole deck and deal a fresh hand for the round
+function startRound(s: PkState, round: number): PkState {
+  const next: PkState = {
+    ...s,
+    pile: shuffle(s.base, rng(s.seed + round)),
+    next: 0,
+    hand: [],
+    round,
+    target: TUNE.targets[round - 1],
+    roundScore: 0,
+    handsLeft: TUNE.plays + (has(s.perks, "extra_play") ? PERKS.extra_play.value : 0),
+    discardsLeft: TUNE.swaps + (has(s.perks, "extra_swaps") ? PERKS.extra_swaps.value : 0),
+    offer: null,
+  };
+  return { ...next, ...refill(next, []) };
+}
+
+export function startPoker(base: PkCard[], seed: number): PkState {
+  const s: PkState = { v: 2, seed, base, pile: [], next: 0, hand: [], round: 1, target: 0, roundScore: 0, handsLeft: 0, discardsLeft: 0, score: 0, played: [], perks: [], offer: null, cleared: 0, over: false };
+  return startRound(s, 1);
 }
 
 function checkPick(s: PkState, idx: number[]) {
-  if (s.over || !Array.isArray(idx) || idx.length < 1 || idx.length > 5) return fail();
+  if (s.over || s.offer || !Array.isArray(idx) || idx.length < 1 || idx.length > 5) return fail();
   if (new Set(idx).size !== idx.length) return fail();
   if (!idx.every((i) => Number.isInteger(i) && i >= 0 && i < s.hand.length)) return fail();
 }
@@ -85,10 +152,16 @@ function checkPick(s: PkState, idx: number[]) {
 export function play(s: PkState, idx: number[]): PkState {
   checkPick(s, idx);
   const cards = idx.map((i) => s.hand[i]);
-  const e = evaluate(cards);
+  const e = evaluate(cards, s.perks);
   const rest = s.hand.filter((_, i) => !idx.includes(i));
   const handsLeft = s.handsLeft - 1;
-  const next = { ...s, ...refill(s, rest), handsLeft, score: s.score + e.score, played: [...s.played, { hand: e.hand, score: e.score, cards }] };
+  const roundScore = s.roundScore + e.score;
+  const next: PkState = { ...s, ...refill(s, rest), handsLeft, roundScore, score: s.score + e.score, played: [...s.played, { round: s.round, hand: e.hand, score: e.score, cards }] };
+  if (roundScore >= s.target) {
+    const done = { ...next, score: next.score + handsLeft * TUNE.leftoverPerPlay, cleared: s.cleared + 1 };
+    if (s.round >= TUNE.rounds) return { ...done, over: true };
+    return { ...done, offer: drawOffer(s.base, s.perks, rng(s.seed + 1000 + s.round)) };
+  }
   return { ...next, over: handsLeft === 0 || next.hand.length === 0 };
 }
 
@@ -99,27 +172,59 @@ export function discard(s: PkState, idx: number[]): PkState {
   return { ...s, ...refill(s, rest), discardsLeft: s.discardsLeft - 1 };
 }
 
-export function pokerView(s: PkState): PkView {
+export function pickPerk(s: PkState, i: number): PkState {
+  if (s.over || !s.offer || !Number.isInteger(i) || i < 0 || i >= s.offer.length) return fail();
+  return startRound({ ...s, perks: [...s.perks, s.offer[i]] }, s.round + 1);
+}
+
+export function pokerView(s: PkState | LegacyState): PkView {
+  if (!("v" in s)) {
+    return {
+      v: 2,
+      hand: s.hand,
+      round: 1,
+      rounds: TUNE.rounds,
+      target: 0,
+      roundScore: s.score,
+      handsLeft: s.handsLeft,
+      discardsLeft: s.discardsLeft,
+      score: s.score,
+      played: s.played.map((p) => ({ round: 1, hand: p.hand, score: p.score })),
+      perks: [],
+      offer: null,
+      cleared: 0,
+      over: s.over,
+      deckLeft: s.deck.length - s.next,
+    };
+  }
   return {
+    v: 2,
     hand: s.hand,
+    round: s.round,
+    rounds: TUNE.rounds,
+    target: s.target,
+    roundScore: s.roundScore,
     handsLeft: s.handsLeft,
     discardsLeft: s.discardsLeft,
     score: s.score,
-    played: s.played.map((p) => ({ hand: p.hand, score: p.score })),
+    played: s.played.map((p) => ({ round: p.round, hand: p.hand, score: p.score })),
+    perks: s.perks,
+    offer: s.offer,
+    cleared: s.cleared,
     over: s.over,
-    deckLeft: s.deck.length - s.next,
+    deckLeft: s.pile.length - s.next,
   };
 }
 
 // The best hand of each kind among the cards in hand (the practice game's help).
-export function bestHands(hand: PkCard[], top = 3): { hand: HandName; score: number; idx: number[] }[] {
+export function bestHands(hand: PkCard[], perks: Perk[], top = 3): { hand: HandName; score: number; idx: number[] }[] {
   const best = new Map<HandName, { hand: HandName; score: number; idx: number[] }>();
   const n = hand.length;
   for (let mask = 1; mask < 1 << n; mask++) {
     const idx: number[] = [];
     for (let i = 0; i < n; i++) if (mask & (1 << i)) idx.push(i);
     if (idx.length > 5) continue;
-    const e = evaluate(idx.map((i) => hand[i]));
+    const e = evaluate(idx.map((i) => hand[i]), perks);
     // only the cards that score: a kicker adds nothing
     const scoringIdx = idx.filter((i) => e.scoring.includes(hand[i]));
     if (scoringIdx.length !== idx.length) continue;

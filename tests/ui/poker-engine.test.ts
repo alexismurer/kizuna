@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bestHands, discard, evaluate, play, pokerView, startPoker, type PkCard } from "@/lib/arcade/poker/engine";
+import { bestHands, discard, evaluate, pickPerk, play, pokerView, startPoker, TUNE, type PkCard, type PkState } from "@/lib/arcade/poker/engine";
+import { drawOffer } from "@/lib/arcade/poker/perks";
+import { rng } from "@/lib/arcade/rng";
 import type { Genre } from "@/lib/arcade/server";
 import type { Rarity } from "@/lib/game/types";
 
@@ -7,7 +9,6 @@ let n = 1;
 const c = (seriesId: number, rarity: Rarity = "rare", genre: Genre = "battle", pow = 50): PkCard => ({
   id: n++, name: `c${n}`, rarity, imageUrl: null, series: `S${seriesId}`, seriesId, genre, pow,
 });
-const deck = (...first: PkCard[]) => [...first, ...Array.from({ length: 60 }, (_, i) => c(100 + i, "common", (["romance", "thrills", "fantasy"] as Genre[])[i % 3]))];
 
 describe("evaluate", () => {
   it.each([
@@ -33,43 +34,138 @@ describe("evaluate", () => {
   });
 });
 
+const deckOf = () => Array.from({ length: 40 }, (_, i) => c(Math.floor(i / 5) + 1, "common", (["battle", "romance", "thrills", "fantasy"] as Genre[])[Math.floor(i / 5) % 4]));
+const fixed = deckOf();
+const base = () => fixed;
+const ids = (cards: PkCard[]) => cards.map((x) => x.id);
+const cleared = (target = 1) => play({ ...startPoker(base(), 7), target }, [0]);
+
 describe("a game", () => {
-  it("deals 8 and keeps the deck out of the view", () => {
-    const s = startPoker(deck());
-    const v = pokerView(s);
-    expect(v.hand).toHaveLength(8);
-    expect(JSON.stringify(v)).not.toContain(`"id":${s.deck[8].id},`);
-    expect(v).toMatchObject({ handsLeft: 4, discardsLeft: 3, score: 0, over: false });
+  it("starts round 1 with 8 cards, 4 plays, 3 swaps and target TUNE.targets[0]", () => {
+    const s = startPoker(base(), 7);
+    expect(s.hand).toHaveLength(TUNE.handSize);
+    expect(s).toMatchObject({ v: 2, round: 1, handsLeft: TUNE.plays, discardsLeft: TUNE.swaps, target: TUNE.targets[0], roundScore: 0, score: 0, over: false, offer: null });
   });
 
-  it("plays, refills, and ends after 4 hands", () => {
-    let s = startPoker(deck(c(1), c(1)));
-    s = play(s, [0, 1]);
-    expect(s.score).toBe(evaluate([s.played[0].cards[0], s.played[0].cards[1]]).score);
-    expect(s.hand).toHaveLength(8);
-    s = play(play(play(s, [0]), [0]), [0]);
-    expect(s.over).toBe(true);
+  it("the same seed deals the same hands; a different round reshuffles", () => {
+    const a = startPoker(base(), 7);
+    expect(ids(startPoker(base(), 7).hand)).toEqual(ids(a.hand));
+    const r2 = pickPerk(cleared(), 0);
+    expect(r2.round).toBe(2);
+    expect(ids(r2.hand)).not.toEqual(ids(a.hand));
+  });
+
+  it("clearing the target adds leftover plays × TUNE.leftoverPerPlay and offers 3 distinct perks", () => {
+    const s = cleared();
+    expect(s.cleared).toBe(1);
+    expect(s.score).toBe(s.played[0].score + (TUNE.plays - 1) * TUNE.leftoverPerPlay);
+    expect(s.offer).toHaveLength(3);
+    expect(new Set(s.offer!.map((p) => p.id)).size).toBe(3);
+    expect(s.over).toBe(false);
+  });
+
+  it("play and discard are refused while an offer is open", () => {
+    const s = cleared();
     expect(() => play(s, [0])).toThrow("invalid_action");
-  });
-
-  it("discards up to 3 times", () => {
-    let s = startPoker(deck());
-    for (let i = 0; i < 3; i++) s = discard(s, [0, 1, 2, 3, 4]);
-    expect(pokerView(s).discardsLeft).toBe(0);
     expect(() => discard(s, [0])).toThrow("invalid_action");
   });
 
+  it("pickPerk refuses a bad index or no offer", () => {
+    expect(() => pickPerk(startPoker(base(), 7), 0)).toThrow("invalid_action");
+    const s = cleared();
+    expect(() => pickPerk(s, 3)).toThrow("invalid_action");
+    expect(() => pickPerk(s, -1)).toThrow("invalid_action");
+    expect(() => pickPerk(s, 0.5)).toThrow("invalid_action");
+  });
+
+  it("pickPerk starts round 2 with the perk applied", () => {
+    const s = cleared();
+    const extra = pickPerk({ ...s, offer: [{ id: "extra_play" }, { id: "big_hand" }, { id: "extra_swaps" }] }, 0);
+    expect(extra).toMatchObject({ round: 2, handsLeft: TUNE.plays + 1, target: TUNE.targets[1], roundScore: 0, offer: null, perks: [{ id: "extra_play" }] });
+    const big = pickPerk({ ...s, offer: [{ id: "big_hand" }, { id: "extra_play" }, { id: "extra_swaps" }] }, 0);
+    expect(big.hand).toHaveLength(TUNE.handSize + 1);
+    const swaps = pickPerk({ ...s, offer: [{ id: "extra_swaps" }, { id: "extra_play" }, { id: "big_hand" }] }, 0);
+    expect(swaps.discardsLeft).toBe(TUNE.swaps + 2);
+  });
+
+  it("missing the target with no plays left ends the game, no offer", () => {
+    let s: PkState = { ...startPoker(base(), 7), target: 1e9 };
+    for (let i = 0; i < TUNE.plays; i++) s = play(s, [0]);
+    expect(s.over).toBe(true);
+    expect(s.offer).toBeNull();
+    expect(s.cleared).toBe(0);
+  });
+
+  it("clearing round 3 ends the game with no offer", () => {
+    const s = play({ ...startPoker(base(), 7), round: 3, target: 1 }, [0]);
+    expect(s).toMatchObject({ over: true, offer: null, cleared: 1 });
+  });
+
+  it("an empty pile and empty hand end the game", () => {
+    let s: PkState = { ...startPoker(fixed.slice(0, 10), 7), target: 1e9 };
+    s = discard(s, [0, 1, 2, 3, 4]);
+    expect(s.hand.length).toBeLessThan(TUNE.handSize);
+    s = { ...s, handsLeft: 10 };
+    while (!s.over) s = play(s, s.hand.slice(0, 5).map((_, i) => i));
+    expect(s.hand).toHaveLength(0);
+  });
+
+  it("daily offers are the same for the same seed", () => {
+    expect(cleared().offer).toEqual(cleared().offer);
+  });
+
+  it("offers a genre boost only for a genre in the deck, never a taken perk", () => {
+    for (let seed = 0; seed < 30; seed++) {
+      const o = drawOffer(base(), [{ id: "extra_play" }], rng(seed));
+      expect(o.map((p) => p.id)).not.toContain("extra_play");
+      for (const p of o) if (p.id === "genre_boost") expect(["battle", "romance", "thrills", "fantasy"]).toContain(p.genre);
+    }
+  });
+
   it.each([[[]], [[0, 1, 2, 3, 4, 5]], [[0, 0]], [[8]], [[-1]], [[1.5]]])("refuses the selection %j", (idx) => {
-    const s = startPoker(deck());
+    const s = startPoker(base(), 7);
     expect(() => play(s, idx as number[])).toThrow("invalid_action");
     expect(() => discard(s, idx as number[])).toThrow("invalid_action");
   });
 
+  it("discards up to TUNE.swaps times", () => {
+    let s = startPoker(base(), 7);
+    for (let i = 0; i < TUNE.swaps; i++) s = discard(s, [0, 1, 2, 3, 4]);
+    expect(s.discardsLeft).toBe(0);
+    expect(() => discard(s, [0])).toThrow("invalid_action");
+  });
+
   it("suggests the best hands it can see", () => {
-    const s = startPoker(deck(c(1), c(1), c(1), c(2, "rare", "romance"), c(2, "rare", "romance")));
-    const best = bestHands(pokerView(s).hand);
+    const hand = [c(1), c(1), c(1), c(2, "rare", "romance"), c(2, "rare", "romance")];
+    const best = bestHands(hand, []);
     expect(best[0].hand).toBe("full_house");
     expect(best[0].idx).toHaveLength(5);
+  });
+});
+
+describe("perks in evaluate", () => {
+  it("applies pairs_x2, genre_boost and rare_bonus", () => {
+    const pair = () => [c(1, "rare", "battle", 50), c(1, "rare", "battle", 50)];
+    expect(evaluate(pair()).score).toBe(40);
+    expect(evaluate(pair(), [{ id: "pairs_x2" }]).score).toBe(60);
+    expect(evaluate(pair(), [{ id: "rare_bonus" }]).score).toBe(60);
+    expect(evaluate(pair(), [{ id: "genre_boost", genre: "battle" }]).score).toBe(60);
+    expect(evaluate(pair(), [{ id: "genre_boost", genre: "romance" }]).score).toBe(40);
+    // common cards get no rare bonus
+    expect(evaluate([c(1, "common", "battle", 50), c(1, "common", "battle", 50)], [{ id: "rare_bonus" }]).score).toBe(40);
+  });
+});
+
+describe("pokerView", () => {
+  it("hides seed, base and pile", () => {
+    const view = pokerView(startPoker(base(), 7));
+    for (const k of ["seed", "base", "pile"]) expect(Object.keys(view)).not.toContain(k);
+    expect(view).toMatchObject({ v: 2, rounds: 3, deckLeft: 32 });
+  });
+
+  it("reads an old state", () => {
+    const old = { deck: base(), next: 8, hand: base().slice(0, 8), handsLeft: 3, discardsLeft: 2, score: 40, played: [{ hand: "pair" as const, score: 40, cards: [] }], over: false };
+    expect(pokerView(old)).toMatchObject({ round: 1, rounds: 3, target: 0, roundScore: 40, perks: [], offer: null, cleared: 0, deckLeft: 32, played: [{ round: 1, hand: "pair", score: 40 }] });
   });
 });
 
