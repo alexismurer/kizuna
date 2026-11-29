@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltrator",
-        "text": "Wechselt auf die Seite des Gegners (seine Stärke zählt für ihn) und du ziehst 2 Karten."
+        "text": "Wechselt auf die Seite des Gegners (seine Stärke zählt für ihn) und du ziehst 2 Karten. Wenn er fällt, landet er auf dem Ablagestapel des Gegners, nicht auf deinem."
       },
       "medic": {
         "name": "Heiler",
-        "text": "Holt eine gefallene Einheit deiner Wahl zurück aufs Feld."
+        "text": "Holt eine Einheit deiner Wahl von deinem Ablagestapel zurück aufs Feld."
       },
       "morale": {
         "name": "Anfeuerung",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Sammeln",
-        "text": "Ruft außerdem bis zu 2 Karten derselben Serie aus deinem Deck aufs Feld."
+        "text": "Ruft außerdem die nächsten 2 Karten derselben Serie aus deinem Deck aufs Feld, und sie nutzen ihre eigenen Fähigkeiten."
       },
       "scorch": {
         "name": "Finisher",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} hat {card} gespielt",
       "pass": "{who} hat gepasst",
-      "destroy": "{who} hat {cards} verbrannt",
-      "destroyNone": "Der Brand von {who} hat nichts getroffen",
-      "revive": "{who} hat {card} wiederbelebt",
-      "muster": "{who} hat {n} weitere gesammelt",
-      "draw": "{who} hat {n} gezogen",
+      "destroy": "Verbrannt: {cards}",
+      "destroyNone": "Nichts zu verbrennen",
+      "revive": "Heiler holt {card} zurück",
+      "muster": "Sammeln ruft {cards} aus dem Deck",
+      "draw": "{who} zieht {n, plural, one {# Karte} other {# Karten}}",
       "round": "Runde {n}: {a} – {b}",
-      "decoy": "{who} hat {card} zurückgenommen"
+      "decoy": "{card} geht zurück auf die Hand von {who}",
+      "spy": "{who} schleust {card} in die Reihen von {foe} ein",
+      "spyJoins": "{card} schleicht sich in die Reihen von {foe}"
     },
     "redraw": {
       "title": "Deine Starthand",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Dein Deck ist leer.",
       "invalidDeck": "Dein Deck verstößt gegen die Deckregeln. Korrigiere es im Deckbauer.",
       "pickTarget": "Wähle zuerst ein Ziel.",
-      "noDecoyTarget": "Du hast keine Einheit auf dem Feld, die du zurücknehmen könntest."
+      "noDecoyTarget": "Du hast keine Einheit auf dem Feld, die du zurücknehmen könntest.",
+      "pickRevive": "Wähle zuerst, wen dein Heiler zurückholt."
     },
     "pickRevive": "Wer kommt zurück?",
     "pickReviveText": "Tippe auf eine gefallene Einheit, um sie mit deinem Heiler zurückzuholen.",
-    "pickDecoy": "Tippe auf eine deiner Einheiten"
+    "pickDecoy": "Tippe auf eine deiner Einheiten",
+    "parts": {
+      "base": "Basis {n}",
+      "weather": "Wetter: 1",
+      "bond": "Band +{n}",
+      "cheer": "Anfeuerung +{n}",
+      "horn": "Sammelruf ×2"
+    }
   },
   "banned": {
     "title": "Dein Konto ist gesperrt",

@@ -29,12 +29,13 @@ export type PlayerState = {
 };
 
 export type LogEntry =
-  | { kind: "play"; side: Side; card: string; row?: Row; tactic?: TacticCard["tactic"] }
+  // via: how a unit got there without being played from the hand; spy: it went to the other side
+  | { kind: "play"; side: Side; card: string; row?: Row; tactic?: TacticCard["tactic"]; via?: "gather" | "revive"; spy?: true }
   | { kind: "pass"; side: Side }
   // side: who burned; cards is empty when the burn found nothing to destroy
   | { kind: "destroy"; side: Side; cards: string[] }
   | { kind: "revive"; side: Side; card: string }
-  | { kind: "muster"; side: Side; count: number }
+  | { kind: "muster"; side: Side; count: number; cards: string[] }
   | { kind: "decoy"; side: Side; card: string }
   | { kind: "draw"; side: Side; count: number }
   | { kind: "round"; round: number; scores: [number, number]; winner: Side | null };
@@ -53,13 +54,18 @@ export type GameState = {
   winner: Side | null;
   log: LogEntry[];
   seed: number;
+  // Healers waiting for the player whose turn it is to pick who comes back
+  // (the turn doesn't move on until every one is settled)
+  revives?: number;
 };
 
 export type Action =
   | { type: "redraw"; uid: string }
   | { type: "ready" }
-  // target: the unit a Healer brings back (from your discard) or a Decoy takes back (from your rows)
+  // target: the unit a Decoy takes back (from your rows)
   | { type: "play"; uid: string; row?: Row; target?: string }
+  // a Healer on the board brings this fallen unit back
+  | { type: "revive"; target: string }
   | { type: "pass" };
 
 export class DuelError extends Error {}
@@ -125,19 +131,29 @@ export function createGame(opts: { decks: [DeckCard[], DeckCard[]]; names: [stri
 
 // ---------- scoring ----------
 
-export function unitStrength(state: GameState, side: Side, row: Row, unit: UnitCard): number {
-  if (unit.decoy) return 0;
-  if (unit.hero) return unit.base;
+// What makes up a unit's strength on the board: (base, or 1 in weather) + bond + cheer, doubled by a horn.
+export type StrengthParts = { base: number; weather: boolean; bond: number; cheer: number; horn: boolean; total: number };
+
+export function strengthParts(state: GameState, side: Side, row: Row, unit: UnitCard): StrengthParts {
+  if (unit.decoy || unit.hero) {
+    const base = unit.decoy ? 0 : unit.base;
+    return { base, weather: false, bond: 0, cheer: 0, horn: false, total: base };
+  }
   const p = state.players[side];
   const units = p.rows[row];
-  let v = state.weather[row] ? 1 : unit.base;
+  const weather = state.weather[row];
   // Kizuna bond: +1 for each other unit of the same series on this side, up to BOND_MAX
-  let bond = 0;
-  for (const r of ROWS) for (const u of p.rows[r]) if (u !== unit && u.seriesId === unit.seriesId) bond += 1;
-  v += Math.min(bond, BOND_MAX);
-  for (const u of units) if (u !== unit && u.ability === "morale") v += 1;
-  if (p.horns[row] || units.some((u) => u !== unit && u.ability === "horn")) v *= 2;
-  return v;
+  let kin = 0;
+  for (const r of ROWS) for (const u of p.rows[r]) if (u !== unit && u.seriesId === unit.seriesId) kin += 1;
+  const bond = Math.min(kin, BOND_MAX);
+  const cheer = units.filter((u) => u !== unit && u.ability === "morale").length;
+  const horn = p.horns[row] || units.some((u) => u !== unit && u.ability === "horn");
+  const total = ((weather ? 1 : unit.base) + bond + cheer) * (horn ? 2 : 1);
+  return { base: unit.base, weather, bond, cheer, horn, total };
+}
+
+export function unitStrength(state: GameState, side: Side, row: Row, unit: UnitCard): number {
+  return strengthParts(state, side, row, unit).total;
 }
 
 export function rowScore(state: GameState, side: Side, row: Row): number {
@@ -177,7 +193,16 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
   }
 
   if (state.turn !== side) throw new DuelError("notYourTurn");
-  if (action.type === "pass") {
+  if (state.revives) {
+    // a Healer is waiting: nothing else happens until it has picked
+    if (action.type !== "revive") throw new DuelError("pickRevive");
+    const target = reviveTargets(state, side).find((u) => u.uid === action.target);
+    if (!target) throw new DuelError("pickTarget");
+    state.revives -= 1;
+    me.discard.splice(me.discard.indexOf(target), 1);
+    state.log.push({ kind: "revive", side, card: target.name });
+    playUnit(state, side, target, "revive");
+  } else if (action.type === "pass") {
     me.passed = true;
     state.log.push({ kind: "pass", side });
   } else if (action.type === "play") {
@@ -194,16 +219,14 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
       if (!targets.length) throw new DuelError("noDecoyTarget");
       if (!targets.some((u) => u.uid === action.target)) throw new DuelError("pickTarget");
     }
-    let revive: UnitCard | undefined;
-    if (card.kind === "unit" && card.ability === "medic" && reviveTargets(state, side).length) {
-      revive = reviveTargets(state, side).find((u) => u.uid === action.target);
-      if (!revive) throw new DuelError("pickTarget");
-    }
     me.hand.splice(i, 1);
-    if (card.kind === "unit") playUnit(state, side, card, true, revive);
+    if (card.kind === "unit") playUnit(state, side, card);
     else playTactic(state, side, card, action.row, action.target);
   } else throw new DuelError("playPhase");
 
+  // Healers still waiting for a pick keep the turn (unless nobody is left to bring back)
+  if (state.revives && reviveTargets(state, side).length) return state;
+  state.revives = 0;
   advance(state);
   return state;
 }
@@ -218,11 +241,11 @@ export function decoyTargets(state: GameState, side: Side): UnitCard[] {
   return state.players[side].rows.flat().filter((u) => !u.hero && !u.decoy);
 }
 
-// pick: who a Healer played from the hand revives; a healer brought in any other way takes the strongest
-function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolean, pick?: UnitCard) {
+// Plays a unit and its ability, however it arrived (hand, Gather or Healer)
+function playUnit(state: GameState, side: Side, card: UnitCard, via?: "gather" | "revive") {
   const me = state.players[side];
   const foe = state.players[other(side)];
-  state.log.push({ kind: "play", side, card: card.name, row: card.row });
+  state.log.push({ kind: "play", side, card: card.name, row: card.row, ...(via && { via }), ...(card.ability === "spy" && { spy: true as const }) });
 
   if (card.ability === "spy") {
     foe.rows[card.row].push(card);
@@ -238,23 +261,19 @@ function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolea
     if (rowScore(state, other(side), card.row) >= 10) {
       burn(state, side, [[other(side), card.row]]);
     }
-  } else if (card.ability === "muster" && fromHand) {
-    // the next GATHER_MAX cards of the series in the deck join (spies stay put)
-    // and use their own ability; a gathered gatherer doesn't gather again
-    const isKin = (c: DuelCard): c is UnitCard => c.kind === "unit" && c.seriesId === card.seriesId && c.ability !== "spy";
+  } else if (card.ability === "muster") {
+    // the next GATHER_MAX cards of the series in the deck join and use their own ability:
+    // a gathered Infiltrator crosses over and draws, a gathered Gatherer calls 2 more
+    const isKin = (c: DuelCard): c is UnitCard => c.kind === "unit" && c.seriesId === card.seriesId;
     const kin = me.deck.filter(isKin).slice(0, GATHER_MAX);
     if (kin.length) {
       me.deck = me.deck.filter((c) => !kin.includes(c as UnitCard));
-      state.log.push({ kind: "muster", side, count: kin.length });
-      for (const k of kin) playUnit(state, side, k, false);
+      state.log.push({ kind: "muster", side, count: kin.length, cards: kin.map((k) => k.name) });
+      for (const k of kin) playUnit(state, side, k, "gather");
     }
   } else if (card.ability === "medic") {
-    const target = pick ?? [...reviveTargets(state, side)].sort((a, b) => b.base - a.base)[0];
-    if (target) {
-      me.discard.splice(me.discard.indexOf(target), 1);
-      state.log.push({ kind: "revive", side, card: target.name });
-      playUnit(state, side, target, false);
-    }
+    // the player picks who comes back with a "revive" action
+    if (reviveTargets(state, side).length) state.revives = (state.revives ?? 0) + 1;
   }
 }
 
@@ -335,9 +354,8 @@ function burn(state: GameState, side: Side, where: [Side, Row][]) {
   for (const [s, r, u] of hits) {
     const rows = state.players[s].rows;
     rows[r] = rows[r].filter((x) => x !== u);
-    // a spy dies on the side it served, but goes to its owner's discard
-    const owner = u.uid.startsWith("a") ? 0 : 1;
-    state.players[owner].discard.push(u);
+    // a unit falls into the discard of the side it stood on (an Infiltrator joins the opponent's)
+    state.players[s].discard.push(u);
   }
   state.log.push({ kind: "destroy", side, cards: hits.map(([, , u]) => u.name) });
 }
@@ -370,8 +388,9 @@ function endRound(state: GameState) {
 
   for (const p of state.players) {
     for (const r of ROWS) {
-      // a Decoy is spent: it leaves with the round instead of going to the discard
-      for (const u of p.rows[r]) if (!u.decoy) state.players[u.uid.startsWith("a") ? 0 : 1].discard.push(u);
+      // units go to the discard of the side they stood on, so an Infiltrator ends up in the
+      // opponent's pile (theirs to revive); a Decoy is spent and just leaves
+      for (const u of p.rows[r]) if (!u.decoy) p.discard.push(u);
       p.rows[r] = [];
     }
     p.horns = [false, false, false];
@@ -394,6 +413,7 @@ function endRound(state: GameState) {
 // Every action the side could take right now (for the AI and the UI).
 export function legalActions(state: GameState, side: Side): Action[] {
   if (state.phase !== "play" || state.turn !== side) return [];
+  if (state.revives) return reviveTargets(state, side).map((u): Action => ({ type: "revive", target: u.uid }));
   const me = state.players[side];
   const out: Action[] = [{ type: "pass" }];
   for (const c of me.hand) {
@@ -402,8 +422,6 @@ export function legalActions(state: GameState, side: Side): Action[] {
       for (const r of ROWS) if (!me.horns[r]) out.push({ type: "play", uid: c.uid, row: r });
     } else if (c.kind === "tactic" && c.tactic === "decoy") {
       for (const u of decoyTargets(state, side)) out.push({ type: "play", uid: c.uid, target: u.uid });
-    } else if (c.kind === "unit" && c.ability === "medic" && reviveTargets(state, side).length) {
-      for (const u of reviveTargets(state, side)) out.push({ type: "play", uid: c.uid, target: u.uid });
     } else out.push({ type: "play", uid: c.uid });
   }
   return out;

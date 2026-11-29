@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "潜入者",
-        "text": "转到对手一方（其力量算给对手），你抽 2 张牌。"
+        "text": "转到对手一方（其力量算给对手），你抽 2 张牌。它阵亡后会进入对手的弃牌堆，而不是你的。"
       },
       "medic": {
         "name": "治疗者",
-        "text": "将你选择的一个阵亡单位带回战场。"
+        "text": "从你的弃牌堆中选择一个单位带回战场。"
       },
       "morale": {
         "name": "鼓舞",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "集结",
-        "text": "同时从牌库中召唤最多 2 张同系列的牌上场。"
+        "text": "同时将牌库中接下来的 2 张同系列的牌召唤上场，它们会使用各自的能力。"
       },
       "scorch": {
         "name": "终结者",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who}打出了{card}",
       "pass": "{who}跳过了",
-      "destroy": "{who}焚烧了{cards}",
-      "destroyNone": "{who}的焚烧没有命中目标",
-      "revive": "{who}复活了{card}",
-      "muster": "{who}又集结了{n}张",
-      "draw": "{who}抽了{n}张",
+      "destroy": "焚烧：{cards}",
+      "destroyNone": "没有可焚烧的目标",
+      "revive": "治疗者带回了{card}",
+      "muster": "集结从牌库召唤了{cards}",
+      "draw": "{who}抽了{n, plural, other {#张牌}}",
       "round": "第{n}回合：{a} – {b}",
-      "decoy": "{who} 收回了 {card}"
+      "decoy": "{card}回到了{who}的手牌",
+      "spy": "{who}把{card}潜入了{foe}的阵中",
+      "spyJoins": "{card}潜入了{foe}的阵中"
     },
     "redraw": {
       "title": "你的起手牌",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "你的牌库是空的。",
       "invalidDeck": "你的牌库违反了牌库规则。请到牌库构筑器中修正。",
       "pickTarget": "请先选择目标。",
-      "noDecoyTarget": "你场上没有可以收回的单位。"
+      "noDecoyTarget": "你场上没有可以收回的单位。",
+      "pickRevive": "请先选择治疗者要带回的单位。"
     },
     "pickRevive": "谁回来？",
     "pickReviveText": "点按一个阵亡单位，用你的治疗者将其带回。",
-    "pickDecoy": "点按你的一个单位"
+    "pickDecoy": "点按你的一个单位",
+    "parts": {
+      "base": "基础 {n}",
+      "weather": "天气：1",
+      "bond": "羁绊 +{n}",
+      "cheer": "鼓舞 +{n}",
+      "horn": "集结号令 ×2"
+    }
   },
   "banned": {
     "title": "你的账号已被封禁",

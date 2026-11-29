@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltrado",
-        "text": "Vai para o lado do oponente (a força dele conta para o oponente) e você compra 2 cartas."
+        "text": "Vai para o lado do oponente (a força dele conta para o oponente) e você compra 2 cartas. Quando cai, vai para a pilha de descarte dele, não para a sua."
       },
       "medic": {
         "name": "Curandeiro",
-        "text": "Traz de volta ao tabuleiro uma unidade caída à sua escolha."
+        "text": "Traz de volta ao tabuleiro uma unidade à sua escolha da sua pilha de descarte."
       },
       "morale": {
         "name": "Ânimo",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Reunir",
-        "text": "Também chama até 2 cartas da mesma série do seu baralho para o tabuleiro."
+        "text": "Também chama as próximas 2 cartas da mesma série do seu baralho para o tabuleiro, e elas usam suas próprias habilidades."
       },
       "scorch": {
         "name": "Finalizador",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} jogou {card}",
       "pass": "{who} passou",
-      "destroy": "{who} queimou {cards}",
-      "destroyNone": "A queima de {who} não atingiu nada",
-      "revive": "{who} reviveu {card}",
-      "muster": "{who} reuniu mais {n}",
-      "draw": "{who} comprou {n}",
+      "destroy": "Queimado: {cards}",
+      "destroyNone": "Nada para queimar",
+      "revive": "O Curandeiro traz {card} de volta",
+      "muster": "Reunir chama {cards} do baralho",
+      "draw": "{who} compra {n, plural, one {# carta} other {# cartas}}",
       "round": "Rodada {n}: {a} – {b}",
-      "decoy": "{who} retirou {card}"
+      "decoy": "{card} volta para a mão de {who}",
+      "spy": "{who} infiltrou {card} nas fileiras de {foe}",
+      "spyJoins": "{card} se infiltra nas fileiras de {foe}"
     },
     "redraw": {
       "title": "Sua mão inicial",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Seu baralho está vazio.",
       "invalidDeck": "Seu baralho quebra as regras de baralho. Corrija-o no construtor de baralho.",
       "pickTarget": "Escolha um alvo primeiro.",
-      "noDecoyTarget": "Você não tem nenhuma unidade no tabuleiro para retirar."
+      "noDecoyTarget": "Você não tem nenhuma unidade no tabuleiro para retirar.",
+      "pickRevive": "Escolha primeiro quem o seu Curandeiro traz de volta."
     },
     "pickRevive": "Quem volta?",
     "pickReviveText": "Toque em uma unidade caída para trazê-la de volta com o seu Curandeiro.",
-    "pickDecoy": "Toque em uma das suas unidades"
+    "pickDecoy": "Toque em uma das suas unidades",
+    "parts": {
+      "base": "Base {n}",
+      "weather": "Clima: 1",
+      "bond": "Laço +{n}",
+      "cheer": "Ânimo +{n}",
+      "horn": "Convocação ×2"
+    }
   },
   "banned": {
     "title": "Sua conta foi banida",

@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltré",
-        "text": "Passe du côté de l’adversaire (sa force compte pour lui) et tu piôches 2 cartes."
+        "text": "Passe du côté de l’adversaire (sa force compte pour lui) et tu pioches 2 cartes. Quand elle tombe, elle va dans la défausse adverse, pas dans la tienne."
       },
       "medic": {
         "name": "Soigneur",
-        "text": "Ramène sur le plateau une unité tombée de ton choix."
+        "text": "Ramène sur le plateau une unité de ton choix depuis ta défausse."
       },
       "morale": {
         "name": "Encouragement",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Rassemblement",
-        "text": "Appelle aussi jusqu’à 2 cartes de la même série de ta pioche sur le plateau."
+        "text": "Appelle aussi les 2 cartes suivantes de la même série de ta pioche sur le plateau, et elles utilisent leurs propres capacités."
       },
       "scorch": {
         "name": "Coup de grâce",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} a joué {card}",
       "pass": "{who} a passé",
-      "destroy": "{who} a brûlé {cards}",
-      "destroyNone": "La Brûlure de {who} n'a rien touché",
-      "revive": "{who} a ranimé {card}",
-      "muster": "{who} en a rassemblé {n} de plus",
-      "draw": "{who} a pioché {n}",
+      "destroy": "Brûlé : {cards}",
+      "destroyNone": "Rien à brûler",
+      "revive": "Le Soigneur ramène {card}",
+      "muster": "Rassemblement appelle {cards} depuis la pioche",
+      "draw": "{who} pioche {n, plural, one {# carte} other {# cartes}}",
       "round": "Manche {n} : {a} – {b}",
-      "decoy": "{who} a repris {card}"
+      "decoy": "{card} retourne dans la main de {who}",
+      "spy": "{who} a glissé {card} dans les rangs de {foe}",
+      "spyJoins": "{card} se glisse dans les rangs de {foe}"
     },
     "redraw": {
       "title": "Ta main de départ",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Ton deck est vide.",
       "invalidDeck": "Ton deck enfreint les règles de deck. Corrige-le dans le constructeur de deck.",
       "pickTarget": "Choisis d’abord une cible.",
-      "noDecoyTarget": "Tu n’as aucune unité sur le plateau à reprendre."
+      "noDecoyTarget": "Tu n’as aucune unité sur le plateau à reprendre.",
+      "pickRevive": "Choisis d’abord qui ton Soigneur ramène."
     },
     "pickRevive": "Qui revient ?",
     "pickReviveText": "Touche une unité tombée pour la ramener avec ton Soigneur.",
-    "pickDecoy": "Touche l’une de tes unités"
+    "pickDecoy": "Touche l’une de tes unités",
+    "parts": {
+      "base": "Base {n}",
+      "weather": "Météo : 1",
+      "bond": "Lien +{n}",
+      "cheer": "Encouragement +{n}",
+      "horn": "Cor de ralliement ×2"
+    }
   },
   "banned": {
     "title": "Ton compte est banni",

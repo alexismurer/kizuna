@@ -1,10 +1,30 @@
 "use client";
 
-import { Flag, Flame, HeartPulse, Layers, Trophy, Undo2, Users } from "lucide-react";
+import { CornerDownRight, Flag, Flame, HeartPulse, Layers, Trophy, Undo2, Users, VenetianMask } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { other, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
 import { ROW_ICON, TACTIC_ICON, TACTIC_TINT } from "../DuelCardChip";
+
+// One move and what it set off: the card played (or a pass, or a round's end),
+// then the abilities it triggered, nested under it.
+export type LogGroup = { id: number; head: LogEntry; subs: LogEntry[] };
+
+// a gathered or revived card is already named by its Gather / Healer line,
+// unless it's an Infiltrator crossing over (that deserves its own line)
+const hidden = (e: LogEntry) => e.kind === "play" && !!e.via && !e.spy;
+const starts = (e: LogEntry) => e.kind === "pass" || e.kind === "round" || (e.kind === "play" && !e.via);
+
+export function groupLog(log: LogEntry[]): LogGroup[] {
+  const groups: LogGroup[] = [];
+  log.forEach((e, i) => {
+    if (hidden(e)) return;
+    const last = groups.at(-1);
+    if (starts(e) || !last) groups.push({ id: i, head: e, subs: [] });
+    else last.subs.push(e);
+  });
+  return groups;
+}
 
 // turns a log entry into a sentence (players by name, so every language conjugates fine)
 export function useSay(names: string[], side: Side) {
@@ -13,15 +33,16 @@ export function useSay(names: string[], side: Side) {
   return (e: LogEntry): string => {
     switch (e.kind) {
       case "play":
+        if (e.spy) return t(e.via ? "log.spyJoins" : "log.spy", { who: who(e.side), foe: who(other(e.side)), card: e.card });
         return t("log.play", { who: who(e.side), card: e.tactic ? t(`tactic.${e.tactic}.name`) : e.card });
       case "pass":
         return t("log.pass", { who: who(e.side) });
       case "destroy":
-        return e.cards.length ? t("log.destroy", { who: who(e.side), cards: e.cards.join(", ") }) : t("log.destroyNone", { who: who(e.side) });
+        return e.cards.length ? t("log.destroy", { cards: e.cards.join(", ") }) : t("log.destroyNone");
       case "revive":
-        return t("log.revive", { who: who(e.side), card: e.card });
+        return t("log.revive", { card: e.card });
       case "muster":
-        return t("log.muster", { who: who(e.side), n: e.count });
+        return t("log.muster", { cards: (e.cards ?? []).join(", ") });
       case "draw":
         return t("log.draw", { who: who(e.side), n: e.count });
       case "decoy":
@@ -32,10 +53,16 @@ export function useSay(names: string[], side: Side) {
   };
 }
 
-function Icon({ e }: { e: LogEntry }) {
-  const cls = "h-3.5 w-3.5";
+// one line for a whole move (the phone board shows only the latest)
+export function useSayGroup(names: string[], side: Side) {
+  const say = useSay(names, side);
+  return (g: LogGroup) => [g.head, ...g.subs].map(say).join(" · ");
+}
+
+function Icon({ e, cls = "h-3.5 w-3.5" }: { e: LogEntry; cls?: string }) {
   switch (e.kind) {
     case "play": {
+      if (e.spy) return <VenetianMask className={cls} aria-hidden />;
       if (e.tactic) {
         const I = TACTIC_ICON[e.tactic];
         return <I className={cls} style={{ color: TACTIC_TINT[e.tactic] }} aria-hidden />;
@@ -60,7 +87,7 @@ function Icon({ e }: { e: LogEntry }) {
   }
 }
 
-const MAX = 9;
+const MAX = 7;
 
 export function BattleLog({ state, side }: { state: GameState; side: Side }) {
   const t = useTranslations("duel");
@@ -68,16 +95,15 @@ export function BattleLog({ state, side }: { state: GameState; side: Side }) {
     state.players.map((p) => p.name),
     side,
   );
-  const start = Math.max(0, state.log.length - MAX);
-  const entries = state.log.slice(start).map((e, i) => ({ e, id: start + i })).reverse();
+  const groups = groupLog(state.log).slice(-MAX).reverse();
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-panel/95 p-3">
       <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-common">{t("lastMoves")}</p>
-      <ol className="relative flex flex-col gap-1.5 before:absolute before:bottom-1 before:left-[11px] before:top-1 before:w-px before:bg-white/10">
+      <ol className="relative flex min-h-0 flex-col gap-1.5 overflow-hidden before:absolute before:bottom-1 before:left-[11px] before:top-1 before:w-px before:bg-white/10">
         <AnimatePresence initial={false}>
-          {entries.map(({ e, id }, i) => {
-            const mine = "side" in e ? e.side === side : null;
+          {groups.map(({ id, head, subs }, i) => {
+            const mine = "side" in head ? head.side === side : null;
             const tone = mine === null ? "var(--color-legendary)" : mine ? "var(--color-cta)" : "var(--color-accent)";
             return (
               <motion.li
@@ -87,15 +113,35 @@ export function BattleLog({ state, side }: { state: GameState; side: Side }) {
                 animate={{ opacity: i === 0 ? 1 : 0.65, x: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
-                className={`relative flex items-start gap-2 text-xs ${e.kind === "round" ? "rounded-lg bg-legendary/10 py-1" : ""}`}
+                className={`relative text-xs ${head.kind === "round" ? "rounded-lg bg-legendary/10 py-1" : ""}`}
               >
-                <span
-                  className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border bg-bg"
-                  style={{ borderColor: tone, color: tone }}
-                >
-                  <Icon e={e} />
-                </span>
-                <span className="pt-1 leading-snug">{say(e)}</span>
+                <div className="flex items-start gap-2">
+                  <span
+                    className="relative z-10 flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border bg-bg"
+                    style={{ borderColor: tone, color: tone }}
+                  >
+                    <Icon e={head} />
+                  </span>
+                  <span className="pt-1 leading-snug">{say(head)}</span>
+                </div>
+                {/* what the move set off */}
+                {subs.length > 0 && (
+                  <ul className="ml-[31px] mt-0.5 flex flex-col gap-0.5">
+                    {subs.map((e, j) => (
+                      <motion.li
+                        key={j}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.15 + j * 0.12 }}
+                        className="flex items-start gap-1 text-[11px] leading-snug text-common"
+                      >
+                        <CornerDownRight className="mt-0.5 h-3 w-3 shrink-0 opacity-50" aria-hidden />
+                        <Icon e={e} cls="mt-0.5 h-3 w-3 shrink-0" />
+                        <span>{say(e)}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                )}
               </motion.li>
             );
           })}

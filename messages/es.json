@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltrado",
-        "text": "Pasa al lado del rival (su fuerza cuenta para él) y robas 2 cartas."
+        "text": "Pasa al lado del rival (su fuerza cuenta para él) y robas 2 cartas. Cuando cae, va a la pila de descarte del rival, no a la tuya."
       },
       "medic": {
         "name": "Sanador",
-        "text": "Devuelve al tablero una unidad caída a tu elección."
+        "text": "Devuelve al tablero una unidad a tu elección de tu pila de descarte."
       },
       "morale": {
         "name": "Ánimo",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Reunir",
-        "text": "También convoca hasta 2 cartas de la misma serie de tu mazo al tablero."
+        "text": "También convoca las siguientes 2 cartas de la misma serie de tu mazo al tablero, y usan sus propias habilidades."
       },
       "scorch": {
         "name": "Remate",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} jugó {card}",
       "pass": "{who} pasó",
-      "destroy": "{who} quemó {cards}",
-      "destroyNone": "La quema de {who} no alcanzó nada",
-      "revive": "{who} revivió a {card}",
-      "muster": "{who} reunió {n} más",
-      "draw": "{who} robó {n}",
+      "destroy": "Quemado: {cards}",
+      "destroyNone": "Nada que quemar",
+      "revive": "El Sanador devuelve a {card}",
+      "muster": "Reunir convoca {cards} del mazo",
+      "draw": "{who} roba {n, plural, one {# carta} other {# cartas}}",
       "round": "Ronda {n}: {a} – {b}",
-      "decoy": "{who} retiró {card}"
+      "decoy": "{card} vuelve a la mano de {who}",
+      "spy": "{who} coló a {card} en las filas de {foe}",
+      "spyJoins": "{card} se cuela en las filas de {foe}"
     },
     "redraw": {
       "title": "Tu mano inicial",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Tu mazo está vacío.",
       "invalidDeck": "Tu mazo incumple las reglas de mazo. Arréglalo en el constructor de mazos.",
       "pickTarget": "Elige primero un objetivo.",
-      "noDecoyTarget": "No tienes ninguna unidad en el tablero que puedas retirar."
+      "noDecoyTarget": "No tienes ninguna unidad en el tablero que puedas retirar.",
+      "pickRevive": "Elige primero a quién devuelve tu Sanador."
     },
     "pickRevive": "¿Quién vuelve?",
     "pickReviveText": "Toca una unidad caída para devolverla con tu Sanador.",
-    "pickDecoy": "Toca una de tus unidades"
+    "pickDecoy": "Toca una de tus unidades",
+    "parts": {
+      "base": "Base {n}",
+      "weather": "Clima: 1",
+      "bond": "Vínculo +{n}",
+      "cheer": "Ánimo +{n}",
+      "horn": "Arenga ×2"
+    }
   },
   "banned": {
     "title": "Tu cuenta está baneada",

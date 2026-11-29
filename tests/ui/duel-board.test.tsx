@@ -4,13 +4,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import messages from "../../messages/en.json";
 import type { DeckCard, UnitCard } from "@/lib/duel/cards";
-import { apply, createGame, type Action, type GameState } from "@/lib/duel/engine";
+import { apply, createGame, type Action, type GameState, type LogEntry } from "@/lib/duel/engine";
 
 vi.mock("@/lib/actions/games", () => ({
   gameStart: vi.fn().mockResolvedValue({ ok: true, data: "m1" }),
   gameFinish: vi.fn().mockResolvedValue({ ok: true, data: { earned: 0, tickets: 0, today: 0, week: 0 } }),
 }));
 
+import { groupLog } from "@/components/duel/board/BattleLog";
 import { DuelBoard } from "@/components/duel/DuelBoard";
 
 const unit = (n: number, over: Partial<UnitCard> = {}): DeckCard => ({
@@ -46,13 +47,10 @@ describe("duel board", () => {
   it("a healer asks which fallen unit comes back", () => {
     const s = game([unit(1, { ability: "medic", name: "Nurse" }), unit(2)]);
     s.players[0].discard = [{ ...(unit(50, { name: "Fallen A" }) as UnitCard), uid: "a50" }, { ...(unit(51, { name: "Fallen B", base: 2 }) as UnitCard), uid: "a51" }];
-    const act = show(s);
-    fireEvent.click(screen.getByRole("button", { name: /^Nurse/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    expect(act).not.toHaveBeenCalled();
+    const act = show(apply(s, 0, { type: "play", uid: "a0" }));
     expect(screen.getByRole("dialog", { name: "Who comes back?" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Fallen B/ }));
-    expect(act).toHaveBeenCalledWith({ type: "play", uid: "a0", row: undefined, target: "a51" });
+    expect(act).toHaveBeenCalledWith({ type: "revive", target: "a51" });
   });
 
   it("a decoy is played by tapping one of your units", () => {
@@ -75,5 +73,22 @@ describe("duel board", () => {
     expect(screen.getByLabelText("Decoy")).toBeInTheDocument();
     // Front is back in the hand
     expect(screen.getByRole("button", { name: /^Front/ })).toBeInTheDocument();
+  });
+});
+
+describe("battle log", () => {
+  it("groups each move with what its abilities set off, without repeating gathered cards", () => {
+    const log: LogEntry[] = [
+      { kind: "play", side: 0, card: "Naruto", row: 0 },
+      { kind: "muster", side: 0, count: 2, cards: ["Sakura", "Kiba"] },
+      { kind: "play", side: 0, card: "Sakura", row: 1, via: "gather" },
+      { kind: "play", side: 0, card: "Kiba", row: 2, via: "gather", spy: true },
+      { kind: "draw", side: 0, count: 2 },
+      { kind: "pass", side: 1 },
+    ];
+    expect(groupLog(log).map((g) => [g.head.kind, g.subs.map((e) => e.kind)])).toEqual([
+      ["play", ["muster", "play", "draw"]],
+      ["pass", []],
+    ]);
   });
 });

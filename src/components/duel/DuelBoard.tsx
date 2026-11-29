@@ -8,10 +8,10 @@ import { gameFinish, gameStart, type Finish } from "@/lib/actions/games";
 import { primeAudio } from "@/lib/fx/sound";
 import { usePrefs } from "@/lib/fx/prefs";
 import { ROWS, WEATHER, type DuelCard, type Row, type UnitCard } from "@/lib/duel/cards";
-import { burnPreview, decoyTargets, other, reviveTargets, rowScore, unitStrength, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
+import { burnPreview, decoyTargets, other, reviveTargets, rowScore, strengthParts, unitStrength, type GameState, type StrengthParts, type LogEntry, type Side } from "@/lib/duel/engine";
 import { duelSfx } from "@/lib/duel/sfx";
 import { AbilityFx } from "./board/AbilityFx";
-import { BattleLog, useSay } from "./board/BattleLog";
+import { BattleLog, groupLog, useSayGroup } from "./board/BattleLog";
 import { GameOver, RoundBanner, TurnSweep } from "./board/Cinematics";
 import { AnimatedNumber, MiniPlate, Plate } from "./board/Plate";
 import { Redraw } from "./board/Redraw";
@@ -28,8 +28,9 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   const [prefs, setPrefs] = usePrefs();
   const [selected, setSelected] = useState<string | null>(null);
   const [inspect, setInspect] = useState<Inspect | null>(null);
-  const [reviving, setReviving] = useState(false);
-  const say = useSay(view?.players.map((p) => p.name) ?? [], side);
+  // the Healer picker can be tucked away for a look at the board
+  const [peek, setPeek] = useState(false);
+  const sayGroup = useSayGroup(view?.players.map((p) => p.name) ?? [], side);
   const rounds = view?.rounds.length ?? 0;
   // each round's result shows for a moment (a rematch resets the count)
   const [seen, setSeen] = useState(rounds);
@@ -67,8 +68,8 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   // a Decoy waits for one of your units to be tapped; a Healer asks who comes back
   const decoyPick = myTurn && card?.kind === "tactic" && card.tactic === "decoy";
   const decoyable = new Set(decoyPick ? decoyTargets(view, side).map((u) => u.uid) : []);
-  const fallen = reviveTargets(view, side);
-  const needsRevive = (c: DuelCard) => c.kind === "unit" && c.ability === "medic" && fallen.length > 0;
+  // a Healer on the board is waiting for you to pick who comes back
+  const reviving = myTurn && !!view.revives;
   const needsPick = (c: DuelCard) => c.kind === "tactic" && (c.tactic === "horn" || c.tactic === "decoy");
   // the turn just came back to us (the other side moved, or a round began)
   const turnStarts = myTurn && (!lastEntry || lastEntry.kind === "round" || ("side" in lastEntry && lastEntry.side !== side));
@@ -78,15 +79,15 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   const play = (c: DuelCard, row?: Row, target?: string) => {
     act({ type: "play", uid: c.uid, row, target });
     setSelected(null);
-    setReviving(false);
   };
-  // the Play button (or a second tap): a Healer with someone to revive opens the picker first
-  const commit = (c: DuelCard) => (needsRevive(c) ? setReviving(true) : play(c));
+  const revive = (u: UnitCard) => {
+    act({ type: "revive", target: u.uid });
+    setPeek(false);
+  };
   const tapHand = (c: DuelCard) => {
     primeAudio(prefs.sound);
     setInspect(null);
-    setReviving(false);
-    if (selected === c.uid && myTurn && !needsPick(c)) return commit(c);
+    if (selected === c.uid && myTurn && !reviving && !needsPick(c)) return play(c);
     setSelected(selected === c.uid ? null : c.uid);
   };
   const tapUnit = (u: UnitCard, s: Side, row: Row) => {
@@ -209,7 +210,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                   </span>
                 </div>
                 {/* the last move (phones): always takes its line so nothing below jumps */}
-                <p className="h-4 shrink-0 truncate px-1 text-center text-[11px] leading-4 text-common lg:hidden">{lastEntry ? say(lastEntry) : " "}</p>
+                <p className="h-4 shrink-0 truncate px-1 text-center text-[11px] leading-4 text-common lg:hidden">{view.log.length ? sayGroup(groupLog(view.log).at(-1)!) : " "}</p>
 
                 {ROWS.map((r) => (
                   <Lane
@@ -223,7 +224,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                 ))}
                 <div className="shrink-0 lg:hidden">
                   <MiniPlate state={view} side={side} you active={myTurn}>
-                    <PassButton disabled={!myTurn} onPass={pass} />
+                    <PassButton disabled={!myTurn || reviving} onPass={pass} />
                   </MiniPlate>
                 </div>
 
@@ -280,7 +281,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                             ) : (
                               <motion.button
                                 type="button"
-                                onClick={() => commit(card)}
+                                onClick={() => play(card)}
                                 whileHover={{ scale: 1.06 }}
                                 whileTap={{ scale: 0.94 }}
                                 className="shrink-0 rounded-full bg-cta px-5 py-2 text-sm font-extrabold text-black shadow-[0_0_20px_rgb(255_210_63/0.35)]"
@@ -294,6 +295,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                           <DuelCardChip card={looked} size="hand" strength={unitStrength(view, inspect!.side, inspect!.row, looked)} />
                           <div className="min-w-0 flex-1 text-xs sm:text-sm">
                             <CardText card={looked} />
+                            {!looked.hero && !looked.decoy && <StrengthLine parts={strengthParts(view, inspect!.side, inspect!.row, looked)} />}
                           </div>
                         </>
                       ) : null}
@@ -312,8 +314,20 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                   )}
                 </AnimatePresence>
                 <AnimatePresence>
-                  {reviving && myTurn && card && needsRevive(card) && (
-                    <RevivePicker units={fallen} onPick={(u) => play(card, undefined, u.uid)} onClose={() => setReviving(false)} />
+                  {reviving && !peek && <RevivePicker units={reviveTargets(view, side)} onPick={revive} onClose={() => setPeek(true)} />}
+                  {reviving && peek && (
+                    <motion.button
+                      key="reopen"
+                      type="button"
+                      onClick={() => setPeek(false)}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      className="absolute inset-x-0 bottom-16 z-40 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-uncommon px-4 py-2 text-sm font-extrabold text-black shadow-[0_0_20px_rgb(0_0_0/0.5)]"
+                    >
+                      <HeartPulse className="h-4 w-4" aria-hidden />
+                      {t("pickRevive")}
+                    </motion.button>
                   )}
                 </AnimatePresence>
               </section>
@@ -329,7 +343,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                   empty={t("emptyHand")}
                 />
                 <div className="hidden pb-3 lg:block">
-                  <PassButton disabled={!myTurn} onPass={pass} big />
+                  <PassButton disabled={!myTurn || reviving} onPass={pass} big />
                 </div>
               </div>
             </div>
@@ -800,5 +814,32 @@ function RevivePicker({ units, onPick, onClose }: { units: UnitCard[]; onPick: (
         </ul>
       </motion.div>
     </motion.div>
+  );
+}
+
+// Where a unit's strength comes from: base (or 1 in weather), bond, cheer, then the horn.
+function StrengthLine({ parts }: { parts: StrengthParts }) {
+  const t = useTranslations("duel");
+  const bits = [
+    parts.weather ? t("parts.weather") : t("parts.base", { n: parts.base }),
+    parts.bond > 0 && t("parts.bond", { n: parts.bond }),
+    parts.cheer > 0 && t("parts.cheer", { n: parts.cheer }),
+    parts.horn && t("parts.horn"),
+  ].filter(Boolean) as string[];
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px]">
+      {bits.map((b, i) => (
+        <motion.span
+          key={b}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.06 }}
+          className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-common"
+        >
+          {b}
+        </motion.span>
+      ))}
+      <span className="font-display text-sm font-extrabold text-white">= {parts.total}</span>
+    </p>
   );
 }

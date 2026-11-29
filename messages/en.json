@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltrator",
-        "text": "Goes to the opponent's side (its strength counts for them) and you draw 2 cards."
+        "text": "Goes to the opponent's side (its strength counts for them) and you draw 2 cards. When it falls, it lands in their discard pile, not yours."
       },
       "medic": {
         "name": "Healer",
-        "text": "Brings a fallen unit of your choice back onto the board."
+        "text": "Brings a unit of your choice back from your discard pile onto the board."
       },
       "morale": {
         "name": "Cheer",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Gather",
-        "text": "Also calls up to 2 cards of the same series from your deck onto the board."
+        "text": "Also calls the next 2 cards of the same series from your deck onto the board, and they use their own abilities."
       },
       "scorch": {
         "name": "Finisher",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} played {card}",
       "pass": "{who} passed",
-      "destroy": "{who} burned {cards}",
-      "destroyNone": "{who}'s burn hit nothing",
-      "revive": "{who} revived {card}",
-      "muster": "{who} gathered {n} more",
-      "draw": "{who} drew {n}",
+      "destroy": "Burned: {cards}",
+      "destroyNone": "Nothing to burn",
+      "revive": "Healer brings back {card}",
+      "muster": "Gather calls {cards} from the deck",
+      "draw": "{who} draws {n, plural, one {# card} other {# cards}}",
       "round": "Round {n}: {a} – {b}",
-      "decoy": "{who} took {card} back"
+      "decoy": "{card} goes back to {who}'s hand",
+      "spy": "{who} slipped {card} into {foe}'s ranks",
+      "spyJoins": "{card} slips into {foe}'s ranks"
     },
     "redraw": {
       "title": "Your starting hand",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Your deck is empty.",
       "invalidDeck": "Your deck breaks the deck rules. Fix it in the deck builder.",
       "pickTarget": "Choose a target first.",
-      "noDecoyTarget": "You have no unit on the board to take back."
+      "noDecoyTarget": "You have no unit on the board to take back.",
+      "pickRevive": "Pick who your Healer brings back first."
     },
     "pickRevive": "Who comes back?",
     "pickReviveText": "Tap a fallen unit to bring it back with your Healer.",
-    "pickDecoy": "Tap one of your units"
+    "pickDecoy": "Tap one of your units",
+    "parts": {
+      "base": "Base {n}",
+      "weather": "Weather: 1",
+      "bond": "Bond +{n}",
+      "cheer": "Cheer +{n}",
+      "horn": "Horn ×2"
+    }
   },
   "banned": {
     "title": "Your account is banned",

@@ -3,7 +3,7 @@ import type { CardData } from "@/components/card/CardView";
 import { chooseAction } from "@/lib/duel/ai";
 import { abilityOf, strengthOf, toUnit, type DeckCard, type UnitCard } from "@/lib/duel/cards";
 import { autoList, toDeck } from "@/lib/duel/deck";
-import { apply, burnPreview, createGame, decoyTargets, legalActions, score, unitStrength, type GameState, type Side } from "@/lib/duel/engine";
+import { apply, burnPreview, createGame, decoyTargets, strengthParts, legalActions, score, unitStrength, type GameState, type Side } from "@/lib/duel/engine";
 import { viewFor } from "@/lib/duel/view";
 import type { Rarity } from "@/lib/game/types";
 
@@ -231,17 +231,74 @@ describe("engine", () => {
     // medic: you pick who comes back, and must pick when someone can
     let m = started([unit(1, { ability: "medic", base: 2 }), unit(2)], filler(100, 4));
     m.players[0].discard = [toUnitCard(unit(50, { base: 3 }), "a50"), toUnitCard(unit(51, { base: 8 }), "a51"), toUnitCard(unit(52, { hero: true }), "a52")];
-    expect(() => apply(m, 0, { type: "play", uid: uid(0, 0) })).toThrow("pickTarget");
-    expect(() => apply(m, 0, { type: "play", uid: uid(0, 0), target: "a52" })).toThrow("pickTarget");
-    expect(legalActions(m, 0).filter((a) => a.type === "play" && a.uid === uid(0, 0)).map((a) => a.type === "play" && a.target)).toEqual(["a50", "a51"]);
-    m = apply(m, 0, { type: "play", uid: uid(0, 0), target: "a50" });
+    m = apply(m, 0, { type: "play", uid: uid(0, 0) });
+    // the turn waits for the pick: nothing else is allowed, heroes can't be picked
+    expect(m.turn).toBe(0);
+    expect(m.revives).toBe(1);
+    expect(legalActions(m, 0)).toEqual([{ type: "revive", target: "a50" }, { type: "revive", target: "a51" }]);
+    expect(() => apply(m, 0, { type: "pass" })).toThrow("pickRevive");
+    expect(() => apply(m, 0, { type: "revive", target: "a52" })).toThrow("pickTarget");
+    m = apply(m, 0, { type: "revive", target: "a50" });
     expect(m.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50"]);
     expect(m.players[0].discard.map((u) => u.uid)).toEqual(["a51", "a52"]);
+    expect(m.revives).toBe(0);
+    expect(m.turn).toBe(1);
 
     // with nobody to revive, a healer plays like any card
     let e = started([unit(1, { ability: "medic" })], filler(100, 2));
     e = apply(e, 0, { type: "play", uid: uid(0, 0) });
     expect(e.players[0].rows[0]).toHaveLength(1);
+  });
+
+  it("a gathered gatherer calls 2 more, a gathered spy crosses over and draws, a revived healer picks again", () => {
+    let s = started([unit(1, { seriesId: 9, ability: "muster" }), unit(2)], filler(100, 4));
+    const k = (n: number, over: Partial<UnitCard>, id: string) => toUnitCard(unit(n, { seriesId: 9, ...over }), id);
+    s.players[0].deck = [
+      k(10, { ability: "muster", row: 1 }, "a10"),
+      k(11, { ability: "spy", row: 2 }, "a11"),
+      k(12, { row: 1 }, "a12"),
+      k(13, { row: 1 }, "a13"),
+      toUnitCard(unit(14), "a14"),
+      toUnitCard(unit(15), "a15"),
+    ];
+    s = apply(s, 0, { type: "play", uid: uid(0, 0) });
+    // a0 gathers a10 + a11; a10 gathers a12 + a13; the spy a11 lands on their side and we draw 2
+    expect(s.players[0].rows[1].map((u) => u.uid)).toEqual(["a10", "a12", "a13"]);
+    expect(s.players[1].rows[2].map((u) => u.uid)).toEqual(["a11"]);
+    expect(s.players[0].hand.map((c) => c.uid)).toEqual([uid(0, 1), "a14", "a15"]);
+    expect(s.log.filter((e) => e.kind === "muster").map((e) => e.kind === "muster" && e.cards)).toEqual([["C10", "C11"], ["C12", "C13"]]);
+
+    // a healer that brings back a healer: you pick twice
+    let m = started([unit(1, { ability: "medic" }), unit(2)], filler(100, 4));
+    m.players[0].discard = [toUnitCard(unit(50, { ability: "medic" }), "a50"), toUnitCard(unit(51), "a51")];
+    m = apply(m, 0, { type: "play", uid: uid(0, 0) });
+    m = apply(m, 0, { type: "revive", target: "a50" });
+    expect(m.revives).toBe(1);
+    expect(m.turn).toBe(0);
+    m = apply(m, 0, { type: "revive", target: "a51" });
+    expect(m.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50", "a51"]);
+    expect(m.turn).toBe(1);
+  });
+
+  it("a fallen spy goes to the discard of the side it stood on", () => {
+    let s = started([unit(1, { ability: "spy" }), unit(2)], [unit(10, { ability: "medic" }), ...filler(100, 3)]);
+    s = apply(s, 0, { type: "play", uid: uid(0, 0) });
+    s = apply(s, 1, { type: "pass" });
+    s = apply(s, 0, { type: "pass" });
+    expect(s.players[0].discard).toHaveLength(0);
+    expect(s.players[1].discard.map((u) => u.uid)).toEqual([uid(0, 0)]);
+    // so their healer can bring it back (and it crosses back to our side as their spy)
+    s.turn = 1;
+    s = apply(s, 1, { type: "play", uid: uid(1, 0) });
+    s = apply(s, 1, { type: "revive", target: uid(0, 0) });
+    expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0)]);
+  });
+
+  it("explains a unit's strength", () => {
+    const s = started([unit(1, { seriesId: 3, base: 6 }), unit(2, { seriesId: 3, base: 6, ability: "morale" })], filler(100, 2));
+    s.players[0].rows[0] = s.players[0].hand.splice(0, 2) as UnitCard[];
+    expect(strengthParts(s, 0, 0, s.players[0].rows[0][0])).toEqual({ base: 6, weather: false, bond: 1, cheer: 1, horn: false, total: 8 });
+    expect(strengthParts(s, 0, 0, s.players[0].rows[0][1])).toMatchObject({ bond: 1, cheer: 0, total: 7 });
   });
 
   it("caps the Kizuna bond at +3", () => {
@@ -307,10 +364,12 @@ describe("engine", () => {
       filler(100, 4),
     );
     s.players[0].discard = [toUnitCard(unit(50, { base: 8 }), "a50")];
-    // the healer waits in the deck (gather only calls from there) and picks the strongest by itself
+    // the healer waits in the deck (gather only calls from there); you pick for it too
     s.players[0].deck = s.players[0].hand.splice(1, 1);
     s = apply(s, 0, { type: "play", uid: uid(0, 0) });
     expect(s.players[0].rows[1].map((u) => u.uid)).toEqual([uid(0, 1)]);
+    expect(s.revives).toBe(1);
+    s = apply(s, 0, { type: "revive", target: "a50" });
     expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50"]);
     expect(s.players[0].discard).toHaveLength(0);
     expect(s.log.some((e) => e.kind === "revive")).toBe(true);

@@ -1982,11 +1982,11 @@
     "ability": {
       "spy": {
         "name": "Infiltrator",
-        "text": "Przechodzi na stronę przeciwnika (jego siła liczy się jemu), a ty dobierasz 2 karty."
+        "text": "Przechodzi na stronę przeciwnika (jego siła liczy się jemu), a ty dobierasz 2 karty. Gdy polegnie, trafia na stos kart odrzuconych przeciwnika, nie na twój."
       },
       "medic": {
         "name": "Medyk",
-        "text": "Przywraca na planszę wybraną poległą jednostkę."
+        "text": "Przywraca na planszę wybraną jednostkę z twojego stosu kart odrzuconych."
       },
       "morale": {
         "name": "Otucha",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Zbiórka",
-        "text": "Przywołuje też na planszę do 2 kart z tej samej serii z twojej talii."
+        "text": "Przywołuje też na planszę kolejne 2 karty z tej samej serii z twojej talii, a one używają własnych zdolności."
       },
       "scorch": {
         "name": "Egzekutor",
@@ -2038,13 +2038,15 @@
     "log": {
       "play": "{who} zagrał(a) {card}",
       "pass": "{who} spasował(a)",
-      "destroy": "{who} spalił(a) {cards}",
-      "destroyNone": "Podpalenie gracza {who} nic nie trafiło",
-      "revive": "{who} wskrzesił(a) {card}",
-      "muster": "{who} zebrał(a) jeszcze {n}",
-      "draw": "{who} dobrał(a) {n}",
+      "destroy": "Spalono: {cards}",
+      "destroyNone": "Nie ma co spalić",
+      "revive": "Medyk przywraca {card}",
+      "muster": "Zbiórka przywołuje {cards} z talii",
+      "draw": "{who} dobiera {n, plural, one {# kartę} few {# karty} many {# kart} other {# karty}}",
       "round": "Runda {n}: {a} – {b}",
-      "decoy": "{who} zabrał z powrotem {card}"
+      "decoy": "{card} wraca na rękę gracza {who}",
+      "spy": "{who} wsunął(ęła) {card} w szeregi gracza {foe}",
+      "spyJoins": "{card} wsuwa się w szeregi gracza {foe}"
     },
     "redraw": {
       "title": "Twoja ręka startowa",
@@ -2140,11 +2142,19 @@
       "emptyDeck": "Twoja talia jest pusta.",
       "invalidDeck": "Twoja talia łamie zasady budowy talii. Popraw ją w kreatorze talii.",
       "pickTarget": "Najpierw wybierz cel.",
-      "noDecoyTarget": "Nie masz na planszy jednostki, którą można zabrać."
+      "noDecoyTarget": "Nie masz na planszy jednostki, którą można zabrać.",
+      "pickRevive": "Najpierw wybierz, kogo przywróci Medyk."
     },
     "pickRevive": "Kto wraca?",
     "pickReviveText": "Stuknij poległą jednostkę, by przywrócić ją Medykiem.",
-    "pickDecoy": "Stuknij jedną ze swoich jednostek"
+    "pickDecoy": "Stuknij jedną ze swoich jednostek",
+    "parts": {
+      "base": "Baza {n}",
+      "weather": "Pogoda: 1",
+      "bond": "Więź +{n}",
+      "cheer": "Otucha +{n}",
+      "horn": "Zew bitwy ×2"
+    }
   },
   "banned": {
     "title": "Twoje konto jest zbanowane",
