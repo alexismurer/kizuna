@@ -144,13 +144,10 @@ describe("ProfileHeader + tabs", () => {
     expect(screen.queryByRole("link", { name: "Propose a trade" })).toBeNull();
   });
 
-  it("other profile: add friend and trade, message only for friends", () => {
+  it("other profile: add friend, no trade, message only for friends", () => {
     wrap(<ProfileHeader profile={profile()} owned={[]} />);
     expect(screen.getByRole("button", { name: "Add friend" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Propose a trade" })).toHaveAttribute(
-      "href",
-      "/market?tab=trades&to=sakura",
-    );
+    expect(screen.queryByRole("link", { name: /trade/i })).toBeNull();
     expect(screen.queryByRole("link", { name: "Message" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Customize" })).toBeNull();
   });

@@ -19,6 +19,8 @@ const actions = vi.hoisted(() => ({
   adminSetBan: vi.fn(),
   adminPlayerExtras: vi.fn(),
   adminUpdatePlayerMore: vi.fn(),
+  // the drawer's detailed overview loads on its own; these tests only cover the base stats
+  adminPlayerOverview: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock("@/lib/actions/admin", () => actions);
 vi.mock("@/i18n/navigation", () => ({

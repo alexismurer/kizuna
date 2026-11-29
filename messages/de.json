@@ -205,7 +205,7 @@
   "auth": {
     "brand": "Kizuna",
     "headline": "Sammle alle Anime-Charaktere",
-    "pitch": "Öffne Gratis-Booster, vervollständige Alben deiner Lieblingsserien und tausche Karten mit deinen Freunden.",
+    "pitch": "Öffne Gratis-Booster, vervollständige Alben deiner Lieblingsserien und kaufe und verkaufe Karten auf dem Markt.",
     "count": "{count, number} Charaktere zum Sammeln",
     "eyebrow": "Kostenloses Anime-Kartenspiel",
     "features": {
@@ -219,8 +219,8 @@
         "body": "Jede Serie ist ein Album. Sammle ihre Charaktere, von gewöhnlich bis mythisch, um es zu vervollständigen."
       },
       "trade": {
-        "title": "Tausche mit Freunden",
-        "body": "Tausche deine Duplikate auf dem Markt und chatte mit anderen Sammlern."
+        "title": "Kaufen und verkaufen",
+        "body": "Verkaufe deine Duplikate auf dem Markt und chatte mit anderen Sammlern."
       }
     }
   },
@@ -292,7 +292,9 @@
     "bad_price": "Der Preis muss zwischen 1 und 1.000.000 liegen.",
     "not_seller": "Dieses Angebot gehört nicht dir.",
     "listing_closed": "Dieses Angebot ist nicht mehr offen.",
-    "not_enough_currency": "Nicht genug Währung."
+    "not_enough_currency": "Nicht genug Währung.",
+    "price_too_low": "Dieser Preis ist zu niedrig. Das Minimum beträgt 10 % des Kartenwerts.",
+    "trades_disabled": "Tauschgeschäfte sind nicht mehr verfügbar. Nutze den Markt, um Karten zu kaufen und zu verkaufen."
   },
   "profile": {
     "eyebrow": "Spieler",
@@ -312,7 +314,6 @@
     "copyLink": "Meinen Link kopieren",
     "copied": "Link kopiert",
     "message": "Nachricht",
-    "trade": "Tausch vorschlagen",
     "addFriend": "Als Freund hinzufügen",
     "requestSent": "Anfrage gesendet (zurückziehen)",
     "accept": "Annehmen",
@@ -376,7 +377,7 @@
     "log": "Chatnachrichten",
     "empty": "Ganz still hier. Sag Hallo!",
     "lookingFor": "Suche…",
-    "trading": "Tausche…",
+    "trading": "Verkaufe…",
     "myListing": "Mein Angebot",
     "listingTitle": "Eines deiner Angebote anhängen",
     "noListings": "Du hast keine offenen Angebote.",
@@ -388,7 +389,6 @@
   },
   "dm": {
     "with": "Nachrichten mit {name}",
-    "trade": "Tausch vorschlagen",
     "empty": "Noch keine Nachrichten. Sag Hallo!",
     "loadOlder": "Ältere Nachrichten laden",
     "notFriends": "Du bist nicht mit {name} befreundet. Füge die Person als Freund hinzu, um ihr zu schreiben.",
@@ -399,16 +399,17 @@
     "sending": "Wird gesendet",
     "attach": "Karte anhängen",
     "removeAttachment": "Angehängte Karte entfernen",
-    "tagTrading": "BIETE",
+    "tagTrading": "ZU VERKAUFEN",
     "tagLooking": "SUCHE",
     "missing": "Fehlt dir",
     "pickerTitle": "Karte anhängen",
     "pickerTag": "Karten-Tag",
-    "pickerTrading": "Biete (deine Karten)",
+    "pickerTrading": "Zu verkaufen (deine Karten)",
     "pickerLooking": "Suche",
     "pickerSearch": "Karten suchen",
     "pickerNone": "Keine passenden Karten.",
-    "pickerNoCards": "Du hast noch keine Karten zum Tauschen."
+    "pickerNoCards": "Du hast noch keine Karten zum Verkaufen.",
+    "viewCard": "Karte ansehen"
   },
   "reveal": {
     "new": "NEU",
@@ -499,7 +500,7 @@
     "market": {
       "placeOrder": "Kaufauftrag erteilen",
       "price": "Dein Preis",
-      "hint": "1 bis 1.000.000. Wird sofort bezahlt und bei Abbruch erstattet.",
+      "hint": "{min} bis 1.000.000. Wird sofort bezahlt und bei Abbruch erstattet.",
       "submit": "Auftrag erteilen",
       "placed": "Kaufauftrag für {name} zu {price} erteilt."
     }
@@ -881,14 +882,6 @@
         "name": "Marktmogul",
         "desc": "Verkaufe 1.000 Karten auf dem Markt"
       },
-      "ach_trade_1": {
-        "name": "Handschlag",
-        "desc": "Schließe einen Tausch ab"
-      },
-      "ach_trade_25": {
-        "name": "Verhandler",
-        "desc": "Schließe 25 Tauschgeschäfte ab"
-      },
       "ach_tickets_500": {
         "name": "Ticketjäger",
         "desc": "Verdiene 500 Tickets"
@@ -943,7 +936,6 @@
       "buy": "Kaufen",
       "sell": "Verkaufen",
       "auctions": "Auktionen",
-      "trades": "Tausch",
       "activity": "Meine Aktivität",
       "awakening": "Erwachen"
     },
@@ -1014,7 +1006,7 @@
       "auction": "Auktion",
       "price": "Preis",
       "startPrice": "Startpreis",
-      "minimum": "Minimum 1",
+      "minimum": "Minimum {min}",
       "duration": "Dauer",
       "hours": "{count} h",
       "fee": "Verkaufsgebühr 5 %",
@@ -1037,69 +1029,6 @@
       "fixedHint": "Der erste Käufer bekommt sie",
       "auctionHint": "Das höchste Gebot am Ende",
       "cancel": "Abbrechen"
-    },
-    "trades": {
-      "received": "Erhalten",
-      "sent": "Gesendet",
-      "newOffer": "Neues Angebot",
-      "emptyReceived": "Keine Angebote erhalten.",
-      "emptySent": "Keine Angebote gesendet.",
-      "from": "Von {name}",
-      "to": "An {name}",
-      "youGive": "Du gibst",
-      "youGet": "Du bekommst",
-      "nothing": "Nichts",
-      "expiresIn": "Läuft ab {time}",
-      "status": {
-        "open": "Offen",
-        "accepted": "Angenommen",
-        "declined": "Abgelehnt",
-        "cancelled": "Zurückgezogen",
-        "expired": "Abgelaufen"
-      },
-      "accept": "Annehmen",
-      "decline": "Ablehnen",
-      "cancel": "Angebot zurückziehen",
-      "needCurrency": "Du brauchst {amount}, um anzunehmen.",
-      "needCards": "Du hast nicht genug freie Kopien, um anzunehmen.",
-      "accepted": "Tausch mit {name} abgeschlossen.",
-      "declined": "Angebot von {name} abgelehnt.",
-      "cancelled": "Angebot an {name} zurückgezogen.",
-      "sentToast": "Angebot an {name} gesendet.",
-      "confirm": {
-        "title": "Angebot von {name} annehmen?",
-        "confirm": "Tausch bestätigen",
-        "back": "Zurück"
-      },
-      "composer": {
-        "title": "Neues Tauschangebot",
-        "player": "Spieler",
-        "searchPlayer": "Benutzernamen suchen",
-        "noPlayers": "Keine Spieler gefunden.",
-        "to": "An {name}",
-        "change": "Ändern",
-        "noSuchPlayer": "Niemand heißt {name}.",
-        "notTradable": "{name} hat keine freie Kopie dieser Karte.",
-        "giveUnavailable": "Du hast keine freie Kopie der gesuchten Karte.",
-        "give": "Du gibst",
-        "want": "Du verlangst",
-        "searchCards": "Karten suchen",
-        "noCards": "Keine Karten verfügbar.",
-        "add": "{name} hinzufügen",
-        "more": "Eine {name} mehr",
-        "fewer": "Eine {name} weniger",
-        "remove": "{name} entfernen",
-        "free": "{count} frei",
-        "maxItems": "Bis zu 20 Karten pro Seite.",
-        "currencyGive": "Währung, die du gibst",
-        "currencyWant": "Währung, die du verlangst",
-        "invalidCurrency": "Gib einen ganzzahligen Betrag zwischen 0 und 1.000.000 ein.",
-        "summary": "Zusammenfassung",
-        "summaryLine": "{side}: {cards, plural, one {# Karte} other {# Karten}} und {currency} Währung",
-        "emptySide": "Jede Seite braucht mindestens eine Karte oder etwas Währung.",
-        "send": "Angebot senden",
-        "cancel": "Abbrechen"
-      }
     },
     "activity": {
       "running": "Laufend",
@@ -1759,8 +1688,8 @@
         "body": "Automatisiere das Spiel nicht, skripte keine Anfragen und nutze keine Fehler aus. Wenn du einen Fehler findest, melde ihn, statt ihn zu nutzen."
       },
       "market": {
-        "title": "Fair handeln",
-        "body": "Auf Marktverkäufe fällt eine Gebühr von 5 % an. Verkäufe und angenommene Tauschgeschäfte sind endgültig, prüfe also, was du gibst, bevor du bestätigst. Nutze den Markt nicht, um Karten oder Währung zwischen Konten zu verschieben, die du kontrollierst."
+        "title": "Fair verkaufen",
+        "body": "Auf Marktverkäufe fällt eine Gebühr von 5 % an und sie sind endgültig, prüfe also den Preis, bevor du bestätigst. Eine Karte darf nicht für weniger als 10 % ihres Werts angeboten, versteigert oder per Kaufauftrag gesucht werden. Nutze den Markt nicht, um Karten oder Währung zwischen Konten zu verschieben, die du kontrollierst."
       },
       "chat": {
         "title": "Sei freundlich im Chat",
@@ -1858,7 +1787,7 @@
       "intro": "Diese Seite erklärt, was Kizuna über dich speichert und warum. Wir speichern nur, was das Spiel braucht.",
       "collect": {
         "title": "Was wir speichern",
-        "body": "Die Angaben, die Discord bei der Anmeldung teilt (Konto-ID, Discord-Name und E-Mail-Adresse); den Benutzernamen und Avatar, die du in Kizuna wählst; deine Spieldaten wie Sammlung, geöffnete Booster, Missionen, Wunschliste und Vitrine; deine Marktaktivität, Tauschgeschäfte, Freunde, Chat- und Direktnachrichten; wer dich eingeladen hat oder wen du eingeladen hast; und, um das Spiel vor Mehrfachkonten zu schützen, eine verschlüsselte (gehashte) Version deiner IP-Adresse und einer Gerätekennung, wenn du spielst. Die IP-Adresse selbst speichern wir nie."
+        "body": "Die Angaben, die Discord bei der Anmeldung teilt (Konto-ID, Discord-Name und E-Mail-Adresse); den Benutzernamen und Avatar, die du in Kizuna wählst; deine Spieldaten wie Sammlung, geöffnete Booster, Missionen, Wunschliste und Vitrine; deine Marktaktivität, frühere Tauschgeschäfte, Freunde, Chat- und Direktnachrichten; wer dich eingeladen hat oder wen du eingeladen hast; und, um das Spiel vor Mehrfachkonten zu schützen, eine verschlüsselte (gehashte) Version deiner IP-Adresse und einer Gerätekennung, wenn du spielst. Die IP-Adresse selbst speichern wir nie."
       },
       "use": {
         "title": "Wie wir sie nutzen",
@@ -1968,7 +1897,7 @@
     "turnOff": "Auf diesem Gerät ausschalten",
     "blocked": "Benachrichtigungen sind in deinen Browser- oder Handy-Einstellungen blockiert.",
     "catBoosters": "Gratis-Booster bereit",
-    "catMarket": "Markt & Tausch",
+    "catMarket": "Markt",
     "catSocial": "Freunde & Einladungen",
     "promptTitle": "Erfahre, wenn deine 10 Gratis-Booster bereit sind",
     "dismiss": "Nicht jetzt",
@@ -3013,10 +2942,10 @@
       "legendary": "Verschiedene Legendäre",
       "mythic": "Verschiedene Mythische",
       "boosters": "In diesem Zyklus geöffnete Booster",
-      "noSales": "Nichts im Angebot oder in einem Tausch",
+      "noSales": "Nichts zum Verkauf",
       "noSalesOk": "Erledigt",
       "noSalesOpen": "Es ist noch etwas eingestellt",
-      "noSalesHint": "Beende zuerst deine offenen Angebote, Auktionen, Kaufaufträge und Tausche.",
+      "noSalesHint": "Beende zuerst deine offenen Angebote, Auktionen und Kaufaufträge.",
       "noSalesLink": "Zum Markt"
     },
     "why": {

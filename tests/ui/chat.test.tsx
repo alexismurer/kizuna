@@ -228,7 +228,7 @@ describe("market chat", () => {
     expect(container.querySelector("script, b")).toBeNull();
   });
 
-  it("opens the picker on Looking for with the quick button and on Trading with the other", async () => {
+  it("opens the picker on Looking for with the quick button and on For sale with the other", async () => {
     server({ en: [] });
     wrap(<ChatPanel playerId="me" />);
     await screen.findByText("Quiet in here. Say hello!");
@@ -236,8 +236,8 @@ describe("market chat", () => {
     expect(within(screen.getByRole("dialog")).getByRole("tab", { name: "Looking for" })).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: "Trading…" }));
-    expect(within(screen.getByRole("dialog")).getByRole("tab", { name: "Trading (your cards)" })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "Selling…" }));
+    expect(within(screen.getByRole("dialog")).getByRole("tab", { name: "For sale (your cards)" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -255,7 +255,7 @@ describe("market chat", () => {
     await screen.findByText("Quiet in here. Say hello!");
     fireEvent.click(screen.getByRole("button", { name: "My listing" }));
     fireEvent.click(await screen.findByRole("button", { name: "Hero Five" }));
-    expect(screen.getByText("TRADING")).toBeInTheDocument();
+    expect(screen.getByText("FOR SALE")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("send_chat_message", { p_room: "en", p_body: "", p_card_id: 5, p_tag: "trading" }),
@@ -300,15 +300,12 @@ describe("reconnect refetch", () => {
   });
 });
 
-describe("Propose a trade link", () => {
-  const link = (tag: "trading" | "looking") => {
-    wrap(<CardAttachment card={card} tag={tag} from="sakura" mine={false} />);
-    return screen.getByRole("link", { name: "Propose a trade" });
-  };
-  it("asks for the card when the author is trading it", () => {
-    expect(link("trading")).toHaveAttribute("href", "/market?tab=trades&to=sakura&want=5");
-  });
-  it("offers the card when the author is looking for it", () => {
-    expect(link("looking")).toHaveAttribute("href", "/market?tab=trades&to=sakura&give=5");
+describe("card link", () => {
+  it("opens the card page for either tag", () => {
+    for (const tag of ["trading", "looking"] as const) {
+      const { unmount } = wrap(<CardAttachment card={card} tag={tag} mine={false} />);
+      expect(screen.getByRole("link", { name: "See the card" })).toHaveAttribute("href", "/card/5");
+      unmount();
+    }
   });
 });

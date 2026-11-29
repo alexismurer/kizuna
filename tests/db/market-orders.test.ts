@@ -44,7 +44,7 @@ describe('create_buy_order / cancel_buy_order', () => {
 
   it('allows several open orders for the same card', async () => {
     const buyer = await newPlayer({ currency: 100 })
-    const card = await cardOf('epic', 12)
+    const card = await cardOf('uncommon', 8)
     const a = await buyer.client.rpc('create_buy_order', { p_card_id: card, p_price: 10 })
     const b = await buyer.client.rpc('create_buy_order', { p_card_id: card, p_price: 20 })
     expect(a.error).toBeNull()

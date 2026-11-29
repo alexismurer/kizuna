@@ -6,7 +6,6 @@ import {
   type MarketFilters,
   type MarketSort,
   type MarketTab,
-  type TradePrefill,
 } from "./types";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -59,17 +58,4 @@ export function toQuery(f: MarketFilters): string {
 export function marketHref(f: MarketFilters): string {
   const qs = toQuery(f);
   return qs ? `/market?${qs}` : "/market";
-}
-
-// Trade composer prefill (?tab=trades&to=<username>&want=<cardId>&give=<cardId>); null without `to`
-export function parseTradePrefill(sp: Params): TradePrefill | null {
-  const to = one(sp.to).trim();
-  if (!to) return null;
-  const want = one(sp.want);
-  const give = one(sp.give);
-  return {
-    toUsername: to,
-    wantCardId: /^\d+$/.test(want) ? Number(want) : null,
-    giveCardId: /^\d+$/.test(give) ? Number(give) : null,
-  };
 }

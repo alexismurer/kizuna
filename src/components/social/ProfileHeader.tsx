@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Link2, MessageCircle, Repeat2, SlidersHorizontal } from "lucide-react";
+import { Check, Link2, MessageCircle, SlidersHorizontal } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -185,10 +185,6 @@ export function ProfileHeader({
                       {t("message")}
                     </Link>
                   )}
-                  <Link href={`/market?tab=trades&to=${encodeURIComponent(profile.username)}`} className={BTN}>
-                    <Repeat2 aria-hidden className="h-4 w-4" />
-                    {t("trade")}
-                  </Link>
                 </>
               )}
             </div>

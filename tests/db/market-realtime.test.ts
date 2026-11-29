@@ -31,7 +31,7 @@ async function until(check: () => boolean, ms = 10_000) {
 
 describe('market realtime', () => {
   it('broadcasts auction changes to other players and notifications only to their owner', async () => {
-    const { data: cards } = await admin.from('cards').select('id').order('id').limit(1)
+    const { data: cards } = await admin.from('cards').select('id').eq('rarity', 'uncommon').order('id').range(10, 10)
     const card = cards![0].id as number
     const seller = await newPlayer()
     const bidder = await newPlayer({ currency: 1000 })

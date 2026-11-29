@@ -123,16 +123,16 @@ describe('place_bid', () => {
     const seller = await newPlayer()
     const a = await newPlayer({ currency: 10000 })
     const b = await newPlayer({ currency: 10000 })
-    const card = await cardOf('rare', 12)
+    const card = await cardOf('uncommon', 20)
     await giveCards(seller.userId, card, 1)
-    const id = await newAuction(seller.client, card, 10)
-    expect((await a.client.rpc('min_next_bid', { p_id: id })).data).toBe(10)
-    const low = await a.client.rpc('place_bid', { p_id: id, p_amount: 9 })
+    const id = await newAuction(seller.client, card, 11)
+    expect((await a.client.rpc('min_next_bid', { p_id: id })).data).toBe(11)
+    const low = await a.client.rpc('place_bid', { p_id: id, p_amount: 10 })
     expect(low.error?.message).toContain('bid_too_low')
-    expect(low.error?.message).toContain('10')
+    expect(low.error?.message).toContain('11')
     expect(await currencyOf(a.userId)).toBe(10000)
-    expect((await a.client.rpc('place_bid', { p_id: id, p_amount: 10 })).error).toBeNull()
-    expect((await a.client.rpc('min_next_bid', { p_id: id })).data).toBe(11) // 10 + max(1, ceil(0.5))
+    expect((await a.client.rpc('place_bid', { p_id: id, p_amount: 11 })).error).toBeNull()
+    expect((await a.client.rpc('min_next_bid', { p_id: id })).data).toBe(12) // 11 + max(1, ceil(0.55)); 11 is the highest floor this card reaches from its own 101 bid
     expect((await b.client.rpc('place_bid', { p_id: id, p_amount: 101 })).error).toBeNull()
     expect((await a.client.rpc('min_next_bid', { p_id: id })).data).toBe(107) // 101 + ceil(5.05)
     expect((await a.client.rpc('place_bid', { p_id: id, p_amount: 106 })).error?.message).toContain('bid_too_low')
@@ -175,7 +175,7 @@ describe('place_bid', () => {
     const seller = await newPlayer({ currency: 1000 })
     const a = await newPlayer({ currency: 1000 })
     const poor = await newPlayer({ currency: 49 })
-    const card = await cardOf('rare', 13)
+    const card = await cardOf('uncommon', 6)
     await giveCards(seller.userId, card, 1)
     const id = await newAuction(seller.client, card, 10)
     expect((await seller.client.rpc('place_bid', { p_id: id, p_amount: 50 })).error?.message).toContain('own_auction')
@@ -240,9 +240,9 @@ describe('place_bid', () => {
   it('parallel outbids of different amounts keep escrow consistent', async () => {
     const seller = await newPlayer()
     const players = await Promise.all([1, 2, 3, 4].map(() => newPlayer({ currency: 1000 })))
-    const card = await cardOf('epic', 12)
+    const card = await cardOf('uncommon', 7)
     await giveCards(seller.userId, card, 1)
-    const id = await newAuction(seller.client, card, 10)
+    const id = await newAuction(seller.client, card, 30)
     const results = await Promise.all(
       players.map((p, i) => p.client.rpc('place_bid', { p_id: id, p_amount: 100 + i * 50 })),
     )
@@ -394,7 +394,7 @@ describe('settlement', () => {
       const b = await newPlayer({ currency: 1000 })
       const card = await cardOf('epic', 14 + round)
       await giveCards(seller.userId, card, 1)
-      const id = await newAuction(seller.client, card, 10)
+      const id = await newAuction(seller.client, card, 20)
       expect((await a.client.rpc('place_bid', { p_id: id, p_amount: 100 })).error).toBeNull()
       const ends = (await auctionRow(id)).ends_at
       const [bid, settle] = await Promise.all([

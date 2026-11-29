@@ -10,17 +10,15 @@ import { BuyTab } from "@/components/market/BuyTab";
 import { MarketFilters } from "@/components/market/MarketFilters";
 import { MarketTabs } from "@/components/market/MarketTabs";
 import { SellTab } from "@/components/market/SellTab";
-import { TradesTab } from "@/components/market/TradesTab";
 import { MarketChat } from "@/components/social/MarketChat";
 import type { Rarity } from "@/lib/game/types";
 import type { AwakeningLook, AwakeningLot, MyAwakening } from "@/lib/market/awakening";
 import { loadActivity } from "@/lib/market/activity";
 import { loadAuctions } from "@/lib/market/auctions";
-import { parseMarketParams, parseTradePrefill, toQuery } from "@/lib/market/filters";
+import { parseMarketParams, toQuery } from "@/lib/market/filters";
 import { loadListings } from "@/lib/market/listings";
 import { sellableCopies } from "@/lib/market/sellable";
-import { parseTrades } from "@/lib/market/trades";
-import type { MarketFilters as Filters, SellableCard, TradePrefill } from "@/lib/market/types";
+import type { MarketFilters as Filters, SellableCard } from "@/lib/market/types";
 import type { AwakeningCopy, AwakeningListing } from "@/lib/rebirth/types";
 import { loadStatus } from "@/lib/supabase/boosters";
 import { catalogTotal } from "@/lib/supabase/catalogTotal";
@@ -124,24 +122,6 @@ async function Auctions({ filters }: { filters: Filters }) {
   );
 }
 
-async function Trades({ prefill }: { prefill: TradePrefill | null }) {
-  const supabase = await createServerClient();
-  const [trades, mine, status] = await Promise.all([supabase.rpc("my_trades"), loadSellable(supabase), loadStatus()]);
-  if (trades.error) throw new Error(trades.error.message);
-  return (
-    <TradesTab
-      trades={parseTrades(trades.data)}
-      currency={status?.currency ?? 0}
-      mine={mine.map(({ card: c, sellable }) => ({
-        card: { id: c.id, number: c.number, name: c.name, imageUrl: c.imageUrl, rarity: c.rarity },
-        free: sellable,
-        series: c.seriesTitle,
-      }))}
-      prefill={prefill}
-    />
-  );
-}
-
 type AwakeningRow = AwakeningLook & { id: string; cards: { name: string; image_url: string | null } | null };
 
 async function Awakening() {
@@ -206,9 +186,9 @@ async function MarketContent({
   const sp = await searchParams;
   const filters = parseMarketParams(sp);
   const { tab } = filters;
-  // settle ended auctions and trades before reading, in case the cron job is late; only
+  // settle ended auctions before reading, in case the cron job is late; only
   // on the tabs that show them (Buy and Sell, the busiest, have nothing that expires)
-  if (tab === "auctions" || tab === "activity" || tab === "trades") {
+  if (tab === "auctions" || tab === "activity") {
     await (await createServerClient()).rpc("settle_market");
   }
   const priced = tab === "buy" || tab === "auctions";
@@ -224,8 +204,6 @@ async function MarketContent({
         <Sell filters={filters} />
       ) : tab === "auctions" ? (
         <Auctions filters={filters} />
-      ) : tab === "trades" ? (
-        <Trades prefill={parseTradePrefill(sp)} />
       ) : tab === "awakening" ? (
         <Awakening />
       ) : (

@@ -205,7 +205,7 @@
   "auth": {
     "brand": "Kizuna",
     "headline": "Collect every anime character",
-    "pitch": "Open free boosters, finish albums of the series you love and trade cards with your friends.",
+    "pitch": "Open free boosters, finish albums of the series you love and buy and sell cards on the market.",
     "count": "{count, number} characters to collect",
     "eyebrow": "Free anime card game",
     "features": {
@@ -219,8 +219,8 @@
         "body": "Every series is an album. Collect its characters, from common to mythic, to complete it."
       },
       "trade": {
-        "title": "Trade with friends",
-        "body": "Swap your duplicates on the market and chat with other collectors."
+        "title": "Buy and sell",
+        "body": "Sell your duplicates on the market and chat with other collectors."
       }
     }
   },
@@ -292,7 +292,9 @@
     "bad_price": "The price must be between 1 and 1,000,000.",
     "not_seller": "That listing isn't yours.",
     "listing_closed": "That listing is no longer open.",
-    "not_enough_currency": "Not enough currency."
+    "not_enough_currency": "Not enough currency.",
+    "price_too_low": "That price is too low. The minimum is 10% of the card's value.",
+    "trades_disabled": "Trades are no longer available. Use the market to buy and sell cards."
   },
   "profile": {
     "eyebrow": "Player",
@@ -312,7 +314,6 @@
     "copyLink": "Copy my link",
     "copied": "Link copied",
     "message": "Message",
-    "trade": "Propose a trade",
     "addFriend": "Add friend",
     "requestSent": "Request sent (cancel)",
     "accept": "Accept",
@@ -376,7 +377,7 @@
     "log": "Chat messages",
     "empty": "Quiet in here. Say hello!",
     "lookingFor": "Looking for…",
-    "trading": "Trading…",
+    "trading": "Selling…",
     "myListing": "My listing",
     "listingTitle": "Attach one of your listings",
     "noListings": "You have no open listings.",
@@ -388,7 +389,6 @@
   },
   "dm": {
     "with": "Messages with {name}",
-    "trade": "Propose a trade",
     "empty": "No messages yet. Say hello!",
     "loadOlder": "Load older messages",
     "notFriends": "You are not friends with {name}. Add them as a friend to message them.",
@@ -399,16 +399,17 @@
     "sending": "Sending",
     "attach": "Attach a card",
     "removeAttachment": "Remove the attached card",
-    "tagTrading": "TRADING",
+    "tagTrading": "FOR SALE",
     "tagLooking": "LOOKING FOR",
     "missing": "You're missing it",
     "pickerTitle": "Attach a card",
     "pickerTag": "Card tag",
-    "pickerTrading": "Trading (your cards)",
+    "pickerTrading": "For sale (your cards)",
     "pickerLooking": "Looking for",
     "pickerSearch": "Search cards",
     "pickerNone": "No cards match.",
-    "pickerNoCards": "You have no cards to trade yet."
+    "pickerNoCards": "You have no cards to sell yet.",
+    "viewCard": "See the card"
   },
   "reveal": {
     "new": "NEW",
@@ -499,7 +500,7 @@
     "market": {
       "placeOrder": "Place a buy order",
       "price": "Your price",
-      "hint": "1 to 1,000,000. Paid now, refunded if you cancel.",
+      "hint": "{min} to 1,000,000. Paid now, refunded if you cancel.",
       "submit": "Place order",
       "placed": "Buy order placed for {name} at {price}."
     }
@@ -881,14 +882,6 @@
         "name": "Market Mogul",
         "desc": "Sell 1,000 cards on the market"
       },
-      "ach_trade_1": {
-        "name": "Handshake",
-        "desc": "Complete a trade"
-      },
-      "ach_trade_25": {
-        "name": "Dealmaker",
-        "desc": "Complete 25 trades"
-      },
       "ach_tickets_500": {
         "name": "Ticket Taker",
         "desc": "Earn 500 tickets"
@@ -943,7 +936,6 @@
       "buy": "Buy",
       "sell": "Sell",
       "auctions": "Auctions",
-      "trades": "Trades",
       "activity": "My activity",
       "awakening": "Awakening"
     },
@@ -1014,7 +1006,7 @@
       "auction": "Auction",
       "price": "Price",
       "startPrice": "Start price",
-      "minimum": "Minimum 1",
+      "minimum": "Minimum {min}",
       "duration": "Duration",
       "hours": "{count} h",
       "fee": "Sales fee 5 %",
@@ -1037,69 +1029,6 @@
       "fixedHint": "The first buyer gets it",
       "auctionHint": "The highest bidder at the end",
       "cancel": "Cancel"
-    },
-    "trades": {
-      "received": "Received",
-      "sent": "Sent",
-      "newOffer": "New offer",
-      "emptyReceived": "No offers received.",
-      "emptySent": "No offers sent.",
-      "from": "From {name}",
-      "to": "To {name}",
-      "youGive": "You give",
-      "youGet": "You get",
-      "nothing": "Nothing",
-      "expiresIn": "Expires {time}",
-      "status": {
-        "open": "Open",
-        "accepted": "Accepted",
-        "declined": "Declined",
-        "cancelled": "Cancelled",
-        "expired": "Expired"
-      },
-      "accept": "Accept",
-      "decline": "Decline",
-      "cancel": "Cancel offer",
-      "needCurrency": "You need {amount} to accept.",
-      "needCards": "You don’t have enough free copies to accept.",
-      "accepted": "Trade with {name} done.",
-      "declined": "Offer from {name} declined.",
-      "cancelled": "Offer to {name} cancelled.",
-      "sentToast": "Offer sent to {name}.",
-      "confirm": {
-        "title": "Accept the offer from {name}?",
-        "confirm": "Confirm trade",
-        "back": "Back"
-      },
-      "composer": {
-        "title": "New trade offer",
-        "player": "Player",
-        "searchPlayer": "Search a username",
-        "noPlayers": "No players found.",
-        "to": "To {name}",
-        "change": "Change",
-        "noSuchPlayer": "No player named {name}.",
-        "notTradable": "{name} has no free copy of that card.",
-        "giveUnavailable": "You have no free copy of the card they are looking for.",
-        "give": "You give",
-        "want": "You ask for",
-        "searchCards": "Search cards",
-        "noCards": "No cards available.",
-        "add": "Add {name}",
-        "more": "One more {name}",
-        "fewer": "One fewer {name}",
-        "remove": "Remove {name}",
-        "free": "{count} free",
-        "maxItems": "Up to 20 cards per side.",
-        "currencyGive": "Currency you give",
-        "currencyWant": "Currency you ask for",
-        "invalidCurrency": "Enter a whole amount between 0 and 1,000,000.",
-        "summary": "Summary",
-        "summaryLine": "{side}: {cards, plural, one {# card} other {# cards}} and {currency} currency",
-        "emptySide": "Each side needs at least one card or some currency.",
-        "send": "Send offer",
-        "cancel": "Cancel"
-      }
     },
     "activity": {
       "running": "Running",
@@ -1759,8 +1688,8 @@
         "body": "Don't automate the game, script requests or take advantage of bugs. If you find a bug, report it instead of using it."
       },
       "market": {
-        "title": "Trade fairly",
-        "body": "Market sales pay a 5% fee. Sales and accepted trades are final, so check what you give before you confirm. Don't use the market to move cards or currency between accounts you control."
+        "title": "Sell fairly",
+        "body": "Market sales pay a 5% fee and are final, so check the price before you confirm. A card can't be listed, auctioned or ordered for less than 10% of its value. Don't use the market to move cards or currency between accounts you control."
       },
       "chat": {
         "title": "Be kind in chat",
@@ -1858,7 +1787,7 @@
       "intro": "This page explains what Kizuna stores about you and why. We keep only what the game needs.",
       "collect": {
         "title": "What we store",
-        "body": "The details Discord shares when you sign in (account ID, Discord name and email address); the username and avatar you pick in Kizuna; your game data such as your collection, boosters opened, missions, wishlist and showcase; your market activity, trades, friends, chat and direct messages; who invited you or whom you invited; and, to protect the game against multi-accounting, a scrambled (hashed) version of your IP address and of a device identifier when you play. We never store the IP address itself."
+        "body": "The details Discord shares when you sign in (account ID, Discord name and email address); the username and avatar you pick in Kizuna; your game data such as your collection, boosters opened, missions, wishlist and showcase; your market activity, past trades, friends, chat and direct messages; who invited you or whom you invited; and, to protect the game against multi-accounting, a scrambled (hashed) version of your IP address and of a device identifier when you play. We never store the IP address itself."
       },
       "use": {
         "title": "How we use it",
@@ -1968,7 +1897,7 @@
     "turnOff": "Turn off on this device",
     "blocked": "Notifications are blocked in your browser or phone settings.",
     "catBoosters": "Free boosters ready",
-    "catMarket": "Market & trades",
+    "catMarket": "Market",
     "catSocial": "Friends & invites",
     "promptTitle": "Get told when your 10 free boosters are ready",
     "dismiss": "Not now",
@@ -3013,10 +2942,10 @@
       "legendary": "Unique Legendaries",
       "mythic": "Unique Mythics",
       "boosters": "Boosters opened this cycle",
-      "noSales": "Nothing for sale or in a trade",
+      "noSales": "Nothing for sale",
       "noSalesOk": "Clear",
       "noSalesOpen": "Something is still listed",
-      "noSalesHint": "Cancel your open listings, auctions, buy orders and trades first.",
+      "noSalesHint": "Cancel your open listings, auctions and buy orders first.",
       "noSalesLink": "Open the market"
     },
     "why": {

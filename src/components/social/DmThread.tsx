@@ -228,7 +228,7 @@ export function DmThread({
             <div className={`rounded-2xl px-3 py-2 text-sm ${m.mine ? "bg-accent text-black" : "bg-bg"}`}>
               {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
               {m.card && m.tag && (
-                <CardAttachment card={m.card} tag={m.tag} missing={m.missing} from={m.mine ? "" : username} mine={m.mine} />
+                <CardAttachment card={m.card} tag={m.tag} missing={m.missing} mine={m.mine} />
               )}
             </div>
             {/* never "in 3 seconds": the server clock may run slightly ahead of this device */}

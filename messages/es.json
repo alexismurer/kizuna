@@ -205,7 +205,7 @@
   "auth": {
     "brand": "Kizuna",
     "headline": "Colecciona todos los personajes de anime",
-    "pitch": "Abre sobres gratis, completa los álbumes de tus series favoritas e intercambia cartas con tus amigos.",
+    "pitch": "Abre sobres gratis, completa los álbumes de tus series favoritas y compra y vende cartas en el mercado.",
     "count": "{count, number} personajes por coleccionar",
     "eyebrow": "Juego de cartas anime gratis",
     "features": {
@@ -219,8 +219,8 @@
         "body": "Cada serie es un álbum. Colecciona sus personajes, de común a mítico, para completarlo."
       },
       "trade": {
-        "title": "Intercambia con amigos",
-        "body": "Cambia tus repetidas en el mercado y chatea con otros coleccionistas."
+        "title": "Compra y vende",
+        "body": "Vende tus repetidas en el mercado y chatea con otros coleccionistas."
       }
     }
   },
@@ -292,7 +292,9 @@
     "bad_price": "El precio debe estar entre 1 y 1.000.000.",
     "not_seller": "Ese anuncio no es tuyo.",
     "listing_closed": "Ese anuncio ya no está abierto.",
-    "not_enough_currency": "No tienes suficiente moneda."
+    "not_enough_currency": "No tienes suficiente moneda.",
+    "price_too_low": "Ese precio es demasiado bajo. El mínimo es el 10 % del valor de la carta.",
+    "trades_disabled": "Los intercambios ya no están disponibles. Usa el mercado para comprar y vender cartas."
   },
   "profile": {
     "eyebrow": "Jugador",
@@ -312,7 +314,6 @@
     "copyLink": "Copiar mi enlace",
     "copied": "Enlace copiado",
     "message": "Mensaje",
-    "trade": "Proponer un intercambio",
     "addFriend": "Añadir amigo",
     "requestSent": "Solicitud enviada (cancelar)",
     "accept": "Aceptar",
@@ -376,7 +377,7 @@
     "log": "Mensajes del chat",
     "empty": "Esto está muy tranquilo. ¡Saluda!",
     "lookingFor": "Busco…",
-    "trading": "Cambio…",
+    "trading": "Vendo…",
     "myListing": "Mi oferta",
     "listingTitle": "Adjunta una de tus ofertas",
     "noListings": "No tienes ofertas abiertas.",
@@ -388,7 +389,6 @@
   },
   "dm": {
     "with": "Mensajes con {name}",
-    "trade": "Proponer un intercambio",
     "empty": "Aún no hay mensajes. ¡Saluda!",
     "loadOlder": "Cargar mensajes anteriores",
     "notFriends": "No eres amigo de {name}. Añádelo como amigo para enviarle mensajes.",
@@ -399,16 +399,17 @@
     "sending": "Enviando",
     "attach": "Adjuntar una carta",
     "removeAttachment": "Quitar la carta adjunta",
-    "tagTrading": "CAMBIO",
+    "tagTrading": "VENDO",
     "tagLooking": "BUSCO",
     "missing": "Te falta",
     "pickerTitle": "Adjuntar una carta",
     "pickerTag": "Etiqueta de la carta",
-    "pickerTrading": "Cambio (tus cartas)",
+    "pickerTrading": "Vendo (tus cartas)",
     "pickerLooking": "Busco",
     "pickerSearch": "Buscar cartas",
     "pickerNone": "Ninguna carta coincide.",
-    "pickerNoCards": "Aún no tienes cartas para intercambiar."
+    "pickerNoCards": "Aún no tienes cartas para vender.",
+    "viewCard": "Ver la carta"
   },
   "reveal": {
     "new": "NUEVA",
@@ -499,7 +500,7 @@
     "market": {
       "placeOrder": "Crear una orden de compra",
       "price": "Tu precio",
-      "hint": "De 1 a 1.000.000. Se paga ahora y se reembolsa si cancelas.",
+      "hint": "De {min} a 1.000.000. Se paga ahora y se reembolsa si cancelas.",
       "submit": "Crear orden",
       "placed": "Orden de compra creada para {name} a {price}."
     }
@@ -881,14 +882,6 @@
         "name": "Magnate del mercado",
         "desc": "Vende 1.000 cartas en el mercado"
       },
-      "ach_trade_1": {
-        "name": "Apretón de manos",
-        "desc": "Completa un intercambio"
-      },
-      "ach_trade_25": {
-        "name": "Negociador",
-        "desc": "Completa 25 intercambios"
-      },
       "ach_tickets_500": {
         "name": "Cazatickets",
         "desc": "Gana 500 tickets"
@@ -943,7 +936,6 @@
       "buy": "Comprar",
       "sell": "Vender",
       "auctions": "Subastas",
-      "trades": "Intercambios",
       "activity": "Mi actividad",
       "awakening": "Despertar"
     },
@@ -1014,7 +1006,7 @@
       "auction": "Subasta",
       "price": "Precio",
       "startPrice": "Precio de salida",
-      "minimum": "Mínimo 1",
+      "minimum": "Mínimo {min}",
       "duration": "Duración",
       "hours": "{count} h",
       "fee": "Comisión de venta 5 %",
@@ -1037,69 +1029,6 @@
       "fixedHint": "El primer comprador se la lleva",
       "auctionHint": "La puja más alta al final",
       "cancel": "Cancelar"
-    },
-    "trades": {
-      "received": "Recibidas",
-      "sent": "Enviadas",
-      "newOffer": "Nueva oferta",
-      "emptyReceived": "No has recibido ofertas.",
-      "emptySent": "No has enviado ofertas.",
-      "from": "De {name}",
-      "to": "Para {name}",
-      "youGive": "Das",
-      "youGet": "Recibes",
-      "nothing": "Nada",
-      "expiresIn": "Caduca {time}",
-      "status": {
-        "open": "Abierta",
-        "accepted": "Aceptada",
-        "declined": "Rechazada",
-        "cancelled": "Cancelada",
-        "expired": "Caducada"
-      },
-      "accept": "Aceptar",
-      "decline": "Rechazar",
-      "cancel": "Cancelar la oferta",
-      "needCurrency": "Necesitas {amount} para aceptar.",
-      "needCards": "No tienes suficientes copias libres para aceptar.",
-      "accepted": "Intercambio con {name} completado.",
-      "declined": "Oferta de {name} rechazada.",
-      "cancelled": "Oferta a {name} cancelada.",
-      "sentToast": "Oferta enviada a {name}.",
-      "confirm": {
-        "title": "¿Aceptar la oferta de {name}?",
-        "confirm": "Confirmar intercambio",
-        "back": "Volver"
-      },
-      "composer": {
-        "title": "Nueva oferta de intercambio",
-        "player": "Jugador",
-        "searchPlayer": "Buscar un nombre de usuario",
-        "noPlayers": "No se encontraron jugadores.",
-        "to": "Para {name}",
-        "change": "Cambiar",
-        "noSuchPlayer": "No hay ningún jugador llamado {name}.",
-        "notTradable": "{name} no tiene ninguna copia libre de esa carta.",
-        "giveUnavailable": "No tienes ninguna copia libre de la carta que busca.",
-        "give": "Das",
-        "want": "Pides",
-        "searchCards": "Buscar cartas",
-        "noCards": "No hay cartas disponibles.",
-        "add": "Añadir {name}",
-        "more": "Una más de {name}",
-        "fewer": "Una menos de {name}",
-        "remove": "Quitar {name}",
-        "free": "{count} libres",
-        "maxItems": "Hasta 20 cartas por lado.",
-        "currencyGive": "Moneda que das",
-        "currencyWant": "Moneda que pides",
-        "invalidCurrency": "Introduce una cantidad entera entre 0 y 1.000.000.",
-        "summary": "Resumen",
-        "summaryLine": "{side}: {cards, plural, one {# carta} other {# cartas}} y {currency} de moneda",
-        "emptySide": "Cada lado necesita al menos una carta o algo de moneda.",
-        "send": "Enviar oferta",
-        "cancel": "Cancelar"
-      }
     },
     "activity": {
       "running": "En curso",
@@ -1759,8 +1688,8 @@
         "body": "No automatices el juego, no envíes peticiones con scripts ni aproveches errores. Si encuentras un error, avísanos en lugar de usarlo."
       },
       "market": {
-        "title": "Comercia con honestidad",
-        "body": "Las ventas en el mercado pagan una comisión del 5 %. Las ventas y los intercambios aceptados son definitivos, así que revisa lo que das antes de confirmar. No uses el mercado para mover cartas o moneda entre cuentas que controlas."
+        "title": "Vende con honestidad",
+        "body": "Las ventas en el mercado pagan una comisión del 5 % y son definitivas, así que revisa el precio antes de confirmar. Una carta no puede publicarse, subastarse ni pedirse por menos del 10 % de su valor. No uses el mercado para mover cartas o moneda entre cuentas que controlas."
       },
       "chat": {
         "title": "Sé amable en el chat",
@@ -1858,7 +1787,7 @@
       "intro": "Esta página explica qué guarda Kizuna sobre ti y por qué. Solo guardamos lo que el juego necesita.",
       "collect": {
         "title": "Qué guardamos",
-        "body": "Los datos que Discord comparte al iniciar sesión (ID de cuenta, nombre de Discord y correo electrónico); el nombre de usuario y el avatar que eliges en Kizuna; tus datos de juego, como tu colección, sobres abiertos, misiones, lista de deseos y escaparate; tu actividad en el mercado, intercambios, amigos, chat y mensajes directos; quién te invitó o a quién invitaste; y, para proteger el juego contra las cuentas múltiples, una versión codificada (hash) de tu dirección IP y de un identificador de dispositivo cuando juegas. Nunca guardamos la dirección IP en sí."
+        "body": "Los datos que Discord comparte al iniciar sesión (ID de cuenta, nombre de Discord y correo electrónico); el nombre de usuario y el avatar que eliges en Kizuna; tus datos de juego, como tu colección, sobres abiertos, misiones, lista de deseos y escaparate; tu actividad en el mercado, intercambios anteriores, amigos, chat y mensajes directos; quién te invitó o a quién invitaste; y, para proteger el juego contra las cuentas múltiples, una versión codificada (hash) de tu dirección IP y de un identificador de dispositivo cuando juegas. Nunca guardamos la dirección IP en sí."
       },
       "use": {
         "title": "Para qué lo usamos",
@@ -1968,7 +1897,7 @@
     "turnOff": "Desactivar en este dispositivo",
     "blocked": "Las notificaciones están bloqueadas en los ajustes de tu navegador o teléfono.",
     "catBoosters": "Sobres gratis listos",
-    "catMarket": "Mercado e intercambios",
+    "catMarket": "Mercado",
     "catSocial": "Amigos e invitaciones",
     "promptTitle": "Entérate cuando tus 10 sobres gratis estén listos",
     "dismiss": "Ahora no",
@@ -3013,10 +2942,10 @@
       "legendary": "Legendarias distintas",
       "mythic": "Míticas distintas",
       "boosters": "Sobres abiertos en este ciclo",
-      "noSales": "Nada a la venta ni en un intercambio",
+      "noSales": "Nada a la venta",
       "noSalesOk": "Listo",
       "noSalesOpen": "Todavía tienes algo publicado",
-      "noSalesHint": "Cancela antes tus anuncios, subastas, órdenes de compra e intercambios abiertos.",
+      "noSalesHint": "Cancela antes tus anuncios, subastas y órdenes de compra abiertos.",
       "noSalesLink": "Ir al mercado"
     },
     "why": {

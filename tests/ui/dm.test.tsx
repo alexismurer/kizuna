@@ -215,7 +215,7 @@ describe("direct messages", () => {
     const dialog = await screen.findByRole("dialog", { name: "Attach a card" });
     fireEvent.click(await screen.findByRole("button", { name: /Hero Five/ }));
     expect(dialog).not.toBeInTheDocument();
-    expect(screen.getByText("TRADING")).toBeInTheDocument();
+    expect(screen.getByText("FOR SALE")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith("send_dm", { p_username: "sakura", p_body: "", p_card_id: 5, p_tag: "trading" }),
@@ -283,28 +283,22 @@ describe("direct messages", () => {
 });
 
 describe("CardAttachment", () => {
-  it("shows the tag, the missing badge and a propose-trade link on others' messages", () => {
-    wrap(<CardAttachment card={card} tag="trading" missing from="sakura" mine={false} />);
-    expect(screen.getByText("TRADING")).toBeInTheDocument();
+  it("shows the tag, the missing badge and a card link on others' messages", () => {
+    wrap(<CardAttachment card={card} tag="trading" missing mine={false} />);
+    expect(screen.getByText("FOR SALE")).toBeInTheDocument();
     expect(screen.getByText("You're missing it")).toBeInTheDocument();
     expect(screen.getByText("Hero Five")).toBeInTheDocument();
     expect(screen.getByText("Skyline")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Propose a trade" })).toHaveAttribute(
-      "href",
-      "/market?tab=trades&to=sakura&want=5",
-    );
+    expect(screen.getByRole("link", { name: "See the card" })).toHaveAttribute("href", "/card/5");
   });
 
-  it("looking-for links with give; own messages have no link", () => {
-    const { unmount } = wrap(<CardAttachment card={card} tag="looking" from="sakura" mine={false} />);
+  it("looking-for links to the card too; own messages have no link", () => {
+    const { unmount } = wrap(<CardAttachment card={card} tag="looking" mine={false} />);
     expect(screen.getByText("LOOKING FOR")).toBeInTheDocument();
     expect(screen.queryByText("You're missing it")).toBeNull();
-    expect(screen.getByRole("link", { name: "Propose a trade" })).toHaveAttribute(
-      "href",
-      "/market?tab=trades&to=sakura&give=5",
-    );
+    expect(screen.getByRole("link", { name: "See the card" })).toHaveAttribute("href", "/card/5");
     unmount();
-    wrap(<CardAttachment card={card} tag="looking" missing from="me" mine />);
-    expect(screen.queryByRole("link", { name: "Propose a trade" })).toBeNull();
+    wrap(<CardAttachment card={card} tag="looking" missing mine />);
+    expect(screen.queryByRole("link", { name: "See the card" })).toBeNull();
   });
 });

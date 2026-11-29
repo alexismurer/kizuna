@@ -205,7 +205,7 @@
   "auth": {
     "brand": "Kizuna",
     "headline": "收集所有动漫角色",
-    "pitch": "打开免费卡包，集齐你喜爱的作品图鉴，与好友交换卡牌。",
+    "pitch": "打开免费卡包，集齐你喜爱的作品图鉴，在市场上买卖卡牌。",
     "count": "{count, number} 个角色等你收集",
     "eyebrow": "免费动漫卡牌游戏",
     "features": {
@@ -219,8 +219,8 @@
         "body": "每部作品就是一本图鉴。从普通到神话，收集其中的角色来完成它。"
       },
       "trade": {
-        "title": "与好友交易",
-        "body": "在市场上交换重复卡，和其他收藏家聊天。"
+        "title": "买卖卡牌",
+        "body": "在市场上出售重复卡，和其他收藏家聊天。"
       }
     }
   },
@@ -292,7 +292,9 @@
     "bad_price": "价格必须在 1 到 1,000,000 之间。",
     "not_seller": "这不是你的挂单。",
     "listing_closed": "这个挂单已不再开放。",
-    "not_enough_currency": "货币不足。"
+    "not_enough_currency": "货币不足。",
+    "price_too_low": "价格过低。最低为卡牌价值的 10%。",
+    "trades_disabled": "交易功能已关闭。请通过市场买卖卡牌。"
   },
   "profile": {
     "eyebrow": "玩家",
@@ -312,7 +314,6 @@
     "copyLink": "复制我的链接",
     "copied": "链接已复制",
     "message": "发消息",
-    "trade": "发起交易",
     "addFriend": "添加好友",
     "requestSent": "请求已发送（取消）",
     "accept": "接受",
@@ -376,7 +377,7 @@
     "log": "聊天消息",
     "empty": "这里很安静。打个招呼吧！",
     "lookingFor": "求卡…",
-    "trading": "出卡…",
+    "trading": "出售中…",
     "myListing": "我的挂单",
     "listingTitle": "附上你的一个挂单",
     "noListings": "你没有进行中的挂单。",
@@ -388,7 +389,6 @@
   },
   "dm": {
     "with": "与 {name} 的消息",
-    "trade": "发起交易",
     "empty": "还没有消息。打个招呼吧！",
     "loadOlder": "加载更早的消息",
     "notFriends": "你和 {name} 还不是好友。添加对方为好友后才能发消息。",
@@ -399,16 +399,17 @@
     "sending": "发送中",
     "attach": "附上卡牌",
     "removeAttachment": "移除附上的卡牌",
-    "tagTrading": "出卡",
+    "tagTrading": "出售",
     "tagLooking": "求卡",
     "missing": "你还没有",
     "pickerTitle": "附上卡牌",
     "pickerTag": "卡牌标签",
-    "pickerTrading": "出卡（你的卡牌）",
+    "pickerTrading": "出售（你的卡牌）",
     "pickerLooking": "求卡",
     "pickerSearch": "搜索卡牌",
     "pickerNone": "没有匹配的卡。",
-    "pickerNoCards": "你还没有可交易的卡。"
+    "pickerNoCards": "你还没有可出售的卡。",
+    "viewCard": "查看卡牌"
   },
   "reveal": {
     "new": "新",
@@ -499,7 +500,7 @@
     "market": {
       "placeOrder": "发布求购单",
       "price": "你的价格",
-      "hint": "1 到 1,000,000。立即支付，取消时退还。",
+      "hint": "{min} 到 1,000,000。立即支付，取消时退还。",
       "submit": "发布求购",
       "placed": "已以 {price} 发布 {name} 的求购单。"
     }
@@ -881,14 +882,6 @@
         "name": "市场大亨",
         "desc": "在市场上出售 1,000 张卡"
       },
-      "ach_trade_1": {
-        "name": "握手成交",
-        "desc": "完成一次交易"
-      },
-      "ach_trade_25": {
-        "name": "交易达人",
-        "desc": "完成 25 次交易"
-      },
       "ach_tickets_500": {
         "name": "奖券猎人",
         "desc": "赢得 500 张奖券"
@@ -943,7 +936,6 @@
       "buy": "购买",
       "sell": "出售",
       "auctions": "拍卖",
-      "trades": "交易",
       "activity": "我的动态",
       "awakening": "觉醒"
     },
@@ -1014,7 +1006,7 @@
       "auction": "拍卖",
       "price": "价格",
       "startPrice": "起拍价",
-      "minimum": "最低 1",
+      "minimum": "最低 {min}",
       "duration": "时长",
       "hours": "{count} 小时",
       "fee": "交易手续费 5 %",
@@ -1037,69 +1029,6 @@
       "fixedHint": "第一位买家获得",
       "auctionHint": "结束时出价最高者获得",
       "cancel": "取消"
-    },
-    "trades": {
-      "received": "收到的",
-      "sent": "发出的",
-      "newOffer": "新报价",
-      "emptyReceived": "没有收到报价。",
-      "emptySent": "没有发出报价。",
-      "from": "来自 {name}",
-      "to": "发给 {name}",
-      "youGive": "你给出",
-      "youGet": "你获得",
-      "nothing": "无",
-      "expiresIn": "{time}过期",
-      "status": {
-        "open": "进行中",
-        "accepted": "已接受",
-        "declined": "已拒绝",
-        "cancelled": "已取消",
-        "expired": "已过期"
-      },
-      "accept": "接受",
-      "decline": "拒绝",
-      "cancel": "取消报价",
-      "needCurrency": "你需要 {amount} 才能接受。",
-      "needCards": "你的空闲副本不足，无法接受。",
-      "accepted": "与 {name} 的交易已完成。",
-      "declined": "已拒绝 {name} 的报价。",
-      "cancelled": "已取消发给 {name} 的报价。",
-      "sentToast": "报价已发送给 {name}。",
-      "confirm": {
-        "title": "接受 {name} 的报价？",
-        "confirm": "确认交易",
-        "back": "返回"
-      },
-      "composer": {
-        "title": "新交易报价",
-        "player": "玩家",
-        "searchPlayer": "搜索用户名",
-        "noPlayers": "没有找到玩家。",
-        "to": "发给 {name}",
-        "change": "更换",
-        "noSuchPlayer": "没有名为 {name} 的玩家。",
-        "notTradable": "{name} 没有这张卡的空闲副本。",
-        "giveUnavailable": "你没有对方想要的卡的空闲副本。",
-        "give": "你给出",
-        "want": "你想要",
-        "searchCards": "搜索卡牌",
-        "noCards": "没有可用的卡。",
-        "add": "添加 {name}",
-        "more": "多加一张 {name}",
-        "fewer": "减少一张 {name}",
-        "remove": "移除 {name}",
-        "free": "{count} 张空闲",
-        "maxItems": "每方最多 20 张卡。",
-        "currencyGive": "你给出的货币",
-        "currencyWant": "你想要的货币",
-        "invalidCurrency": "请输入 0 到 1,000,000 之间的整数金额。",
-        "summary": "摘要",
-        "summaryLine": "{side}：{cards, plural, other {# 张卡}}和 {currency} 货币",
-        "emptySide": "每方至少需要一张卡或一些货币。",
-        "send": "发送报价",
-        "cancel": "取消"
-      }
     },
     "activity": {
       "running": "进行中",
@@ -1759,8 +1688,8 @@
         "body": "不要自动化游戏、用脚本发送请求或利用漏洞。如果你发现了漏洞，请报告而不是利用它。"
       },
       "market": {
-        "title": "公平交易",
-        "body": "市场出售需支付 5% 的手续费。出售和已接受的交易均为最终结果，确认前请检查你给出的内容。不要利用市场在你控制的账户之间转移卡牌或货币。"
+        "title": "公平出售",
+        "body": "市场出售需支付 5% 的手续费，且一经确认不可撤销，请在确认前检查价格。卡牌的上架、拍卖或求购价格不得低于其价值的 10%。不要利用市场在你控制的账户之间转移卡牌或货币。"
       },
       "chat": {
         "title": "友善聊天",
@@ -1858,7 +1787,7 @@
       "intro": "本页面说明 Kizuna 存储了你的哪些信息以及原因。我们只保存游戏所需的内容。",
       "collect": {
         "title": "我们存储的内容",
-        "body": "你登录时 Discord 共享的信息（账户 ID、Discord 名称和邮箱地址）；你在 Kizuna 中选择的用户名和头像；你的游戏数据，例如收藏、已开卡包、任务、心愿单和展示柜；你的市场动态、交易、好友、聊天和私信；谁邀请了你或你邀请了谁；以及为防止多账号作弊，你游玩时 IP 地址和设备标识符的加密（哈希）版本。我们绝不会存储 IP 地址本身。"
+        "body": "你登录时 Discord 共享的信息（账户 ID、Discord 名称和邮箱地址）；你在 Kizuna 中选择的用户名和头像；你的游戏数据，例如收藏、已开卡包、任务、心愿单和展示柜；你的市场动态、过往交易、好友、聊天和私信；谁邀请了你或你邀请了谁；以及为防止多账号作弊，你游玩时 IP 地址和设备标识符的加密（哈希）版本。我们绝不会存储 IP 地址本身。"
       },
       "use": {
         "title": "我们如何使用",
@@ -1968,7 +1897,7 @@
     "turnOff": "在此设备上关闭",
     "blocked": "通知已在浏览器或手机设置中被屏蔽。",
     "catBoosters": "免费卡包已就绪",
-    "catMarket": "市场与交易",
+    "catMarket": "市场",
     "catSocial": "好友与邀请",
     "promptTitle": "10 个免费卡包就绪时通知你",
     "dismiss": "以后再说",
@@ -3013,10 +2942,10 @@
       "legendary": "不同的传说卡",
       "mythic": "不同的神话卡",
       "boosters": "本周期已开启的卡包",
-      "noSales": "没有在售或交易中的卡",
+      "noSales": "没有在售的卡",
       "noSalesOk": "已满足",
       "noSalesOpen": "仍有在售或交易中的卡",
-      "noSalesHint": "请先取消进行中的出售、拍卖、求购和交易。",
+      "noSalesHint": "请先取消进行中的出售、拍卖和求购。",
       "noSalesLink": "前往市场"
     },
     "why": {

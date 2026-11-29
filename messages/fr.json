@@ -205,7 +205,7 @@
   "auth": {
     "brand": "Kizuna",
     "headline": "Collectionne tous les personnages d'anime",
-    "pitch": "Ouvre des boosters gratuits, complète les albums de tes séries préférées et échange des cartes avec tes amis.",
+    "pitch": "Ouvre des boosters gratuits, complète les albums de tes séries préférées et achète et vends des cartes sur le marché.",
     "count": "{count, number} personnages à collectionner",
     "eyebrow": "Jeu de cartes anime gratuit",
     "features": {
@@ -219,8 +219,8 @@
         "body": "Chaque série est un album. Collectionne ses personnages, de commun à mythique, pour le compléter."
       },
       "trade": {
-        "title": "Échange avec tes amis",
-        "body": "Échange tes doublons sur le marché et discute avec d’autres collectionneurs."
+        "title": "Achète et vends",
+        "body": "Vends tes doublons sur le marché et discute avec d’autres collectionneurs."
       }
     }
   },
@@ -292,7 +292,9 @@
     "bad_price": "Le prix doit être compris entre 1 et 1 000 000.",
     "not_seller": "Cette annonce n'est pas la tienne.",
     "listing_closed": "Cette annonce n'est plus ouverte.",
-    "not_enough_currency": "Pas assez de monnaie."
+    "not_enough_currency": "Pas assez de monnaie.",
+    "price_too_low": "Ce prix est trop bas. Le minimum est de 10 % de la valeur de la carte.",
+    "trades_disabled": "Les échanges ne sont plus disponibles. Utilise le marché pour acheter et vendre des cartes."
   },
   "profile": {
     "eyebrow": "Joueur",
@@ -312,7 +314,6 @@
     "copyLink": "Copier mon lien",
     "copied": "Lien copié",
     "message": "Message",
-    "trade": "Proposer un échange",
     "addFriend": "Ajouter en ami",
     "requestSent": "Demande envoyée (annuler)",
     "accept": "Accepter",
@@ -376,7 +377,7 @@
     "log": "Messages du chat",
     "empty": "C'est calme ici. Dis bonjour !",
     "lookingFor": "Je cherche…",
-    "trading": "J'échange…",
+    "trading": "Je vends…",
     "myListing": "Mon annonce",
     "listingTitle": "Joindre une de tes annonces",
     "noListings": "Tu n'as aucune annonce en cours.",
@@ -388,7 +389,6 @@
   },
   "dm": {
     "with": "Messages avec {name}",
-    "trade": "Proposer un échange",
     "empty": "Pas encore de messages. Dis bonjour !",
     "loadOlder": "Charger les messages précédents",
     "notFriends": "Tu n'es pas ami avec {name}. Ajoute-le en ami pour lui envoyer des messages.",
@@ -399,16 +399,17 @@
     "sending": "Envoi",
     "attach": "Joindre une carte",
     "removeAttachment": "Retirer la carte jointe",
-    "tagTrading": "J'ÉCHANGE",
+    "tagTrading": "À VENDRE",
     "tagLooking": "JE CHERCHE",
     "missing": "Il te manque",
     "pickerTitle": "Joindre une carte",
     "pickerTag": "Étiquette de la carte",
-    "pickerTrading": "J'échange (tes cartes)",
+    "pickerTrading": "À vendre (tes cartes)",
     "pickerLooking": "Je cherche",
     "pickerSearch": "Rechercher des cartes",
     "pickerNone": "Aucune carte ne correspond.",
-    "pickerNoCards": "Tu n'as encore aucune carte à échanger."
+    "pickerNoCards": "Tu n'as encore aucune carte à vendre.",
+    "viewCard": "Voir la carte"
   },
   "reveal": {
     "new": "NOUVEAU",
@@ -499,7 +500,7 @@
     "market": {
       "placeOrder": "Passer un ordre d'achat",
       "price": "Ton prix",
-      "hint": "De 1 à 1 000 000. Payé maintenant, remboursé si tu annules.",
+      "hint": "De {min} à 1 000 000. Payé maintenant, remboursé si tu annules.",
       "submit": "Passer l'ordre",
       "placed": "Ordre d'achat passé pour {name} à {price}."
     }
@@ -881,14 +882,6 @@
         "name": "Magnat du marché",
         "desc": "Vends 1 000 cartes sur le marché"
       },
-      "ach_trade_1": {
-        "name": "Poignée de main",
-        "desc": "Conclus un échange"
-      },
-      "ach_trade_25": {
-        "name": "Négociateur",
-        "desc": "Conclus 25 échanges"
-      },
       "ach_tickets_500": {
         "name": "Chasseur de tickets",
         "desc": "Gagne 500 tickets"
@@ -943,7 +936,6 @@
       "buy": "Acheter",
       "sell": "Vendre",
       "auctions": "Enchères",
-      "trades": "Échanges",
       "activity": "Mon activité",
       "awakening": "Éveil"
     },
@@ -1014,7 +1006,7 @@
       "auction": "Enchère",
       "price": "Prix",
       "startPrice": "Prix de départ",
-      "minimum": "Minimum 1",
+      "minimum": "Minimum {min}",
       "duration": "Durée",
       "hours": "{count} h",
       "fee": "Frais de vente 5 %",
@@ -1037,69 +1029,6 @@
       "fixedHint": "Le premier acheteur l’emporte",
       "auctionHint": "Le meilleur enchérisseur à la fin",
       "cancel": "Annuler"
-    },
-    "trades": {
-      "received": "Reçues",
-      "sent": "Envoyées",
-      "newOffer": "Nouvelle offre",
-      "emptyReceived": "Aucune offre reçue.",
-      "emptySent": "Aucune offre envoyée.",
-      "from": "De {name}",
-      "to": "À {name}",
-      "youGive": "Tu donnes",
-      "youGet": "Tu reçois",
-      "nothing": "Rien",
-      "expiresIn": "Expire {time}",
-      "status": {
-        "open": "En cours",
-        "accepted": "Acceptée",
-        "declined": "Refusée",
-        "cancelled": "Annulée",
-        "expired": "Expirée"
-      },
-      "accept": "Accepter",
-      "decline": "Refuser",
-      "cancel": "Annuler l'offre",
-      "needCurrency": "Il te faut {amount} pour accepter.",
-      "needCards": "Tu n'as pas assez d'exemplaires libres pour accepter.",
-      "accepted": "Échange avec {name} effectué.",
-      "declined": "Offre de {name} refusée.",
-      "cancelled": "Offre à {name} annulée.",
-      "sentToast": "Offre envoyée à {name}.",
-      "confirm": {
-        "title": "Accepter l'offre de {name} ?",
-        "confirm": "Confirmer l'échange",
-        "back": "Retour"
-      },
-      "composer": {
-        "title": "Nouvelle offre d'échange",
-        "player": "Joueur",
-        "searchPlayer": "Rechercher un pseudo",
-        "noPlayers": "Aucun joueur trouvé.",
-        "to": "À {name}",
-        "change": "Changer",
-        "noSuchPlayer": "Aucun joueur nommé {name}.",
-        "notTradable": "{name} n'a aucun exemplaire libre de cette carte.",
-        "giveUnavailable": "Tu n'as aucun exemplaire libre de la carte recherchée.",
-        "give": "Tu donnes",
-        "want": "Tu demandes",
-        "searchCards": "Rechercher des cartes",
-        "noCards": "Aucune carte disponible.",
-        "add": "Ajouter {name}",
-        "more": "Un {name} de plus",
-        "fewer": "Un {name} de moins",
-        "remove": "Retirer {name}",
-        "free": "{count} libres",
-        "maxItems": "Jusqu'à 20 cartes par côté.",
-        "currencyGive": "Monnaie que tu donnes",
-        "currencyWant": "Monnaie que tu demandes",
-        "invalidCurrency": "Saisis un montant entier entre 0 et 1 000 000.",
-        "summary": "Récapitulatif",
-        "summaryLine": "{side} : {cards, plural, one {# carte} other {# cartes}} et {currency} de monnaie",
-        "emptySide": "Chaque côté doit contenir au moins une carte ou de la monnaie.",
-        "send": "Envoyer l'offre",
-        "cancel": "Annuler"
-      }
     },
     "activity": {
       "running": "En cours",
@@ -1759,8 +1688,8 @@
         "body": "N'automatise pas le jeu, n'envoie pas de requêtes par script et ne profite pas des bugs. Si tu trouves un bug, signale-le au lieu de l'utiliser."
       },
       "market": {
-        "title": "Échange honnêtement",
-        "body": "Les ventes sur le marché paient des frais de 5 %. Les ventes et les échanges acceptés sont définitifs : vérifie ce que tu donnes avant de confirmer. N'utilise pas le marché pour transférer des cartes ou de la monnaie entre des comptes que tu contrôles."
+        "title": "Vends honnêtement",
+        "body": "Les ventes sur le marché paient des frais de 5 % et sont définitives : vérifie le prix avant de confirmer. Une carte ne peut pas être mise en vente, aux enchères ou commandée pour moins de 10 % de sa valeur. N'utilise pas le marché pour transférer des cartes ou de la monnaie entre des comptes que tu contrôles."
       },
       "chat": {
         "title": "Sois sympa dans le chat",
@@ -1858,7 +1787,7 @@
       "intro": "Cette page explique ce que Kizuna enregistre à ton sujet et pourquoi. Nous ne gardons que ce dont le jeu a besoin.",
       "collect": {
         "title": "Ce que nous enregistrons",
-        "body": "Les informations que Discord partage à la connexion (identifiant de compte, nom Discord et adresse e-mail) ; le pseudo et l'avatar que tu choisis dans Kizuna ; tes données de jeu, comme ta collection, tes boosters ouverts, tes missions, ta liste de souhaits et ta vitrine ; ton activité sur le marché, tes échanges, tes amis, le chat et tes messages privés ; qui t'a invité ou qui tu as invité ; et, pour protéger le jeu contre les comptes multiples, une version brouillée (hachée) de ton adresse IP et d'un identifiant d'appareil quand tu joues. Nous ne stockons jamais l'adresse IP elle-même."
+        "body": "Les informations que Discord partage à la connexion (identifiant de compte, nom Discord et adresse e-mail) ; le pseudo et l'avatar que tu choisis dans Kizuna ; tes données de jeu, comme ta collection, tes boosters ouverts, tes missions, ta liste de souhaits et ta vitrine ; ton activité sur le marché, tes anciens échanges, tes amis, le chat et tes messages privés ; qui t'a invité ou qui tu as invité ; et, pour protéger le jeu contre les comptes multiples, une version brouillée (hachée) de ton adresse IP et d'un identifiant d'appareil quand tu joues. Nous ne stockons jamais l'adresse IP elle-même."
       },
       "use": {
         "title": "À quoi elles servent",
@@ -1968,7 +1897,7 @@
     "turnOff": "Désactiver sur cet appareil",
     "blocked": "Les notifications sont bloquées dans les réglages de ton navigateur ou de ton téléphone.",
     "catBoosters": "Boosters gratuits prêts",
-    "catMarket": "Marché et échanges",
+    "catMarket": "Marché",
     "catSocial": "Amis et invitations",
     "promptTitle": "Sois prévenu quand tes 10 boosters gratuits sont prêts",
     "dismiss": "Plus tard",
@@ -3013,10 +2942,10 @@
       "legendary": "Légendaires uniques",
       "mythic": "Mythiques uniques",
       "boosters": "Boosters ouverts ce cycle",
-      "noSales": "Rien en vente ni en échange",
+      "noSales": "Rien en vente",
       "noSalesOk": "OK",
       "noSalesOpen": "Il te reste quelque chose en cours",
-      "noSalesHint": "Annule d'abord tes ventes, enchères, ordres d'achat et échanges en cours.",
+      "noSalesHint": "Annule d'abord tes ventes, enchères et ordres d'achat en cours.",
       "noSalesLink": "Aller au marché"
     },
     "why": {

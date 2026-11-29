@@ -58,7 +58,7 @@ export function MessageComposer({
       {attached && (
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <CardAttachment card={attached.card} tag={attached.tag} from="" mine />
+            <CardAttachment card={attached.card} tag={attached.tag} mine />
           </div>
           <button
             type="button"

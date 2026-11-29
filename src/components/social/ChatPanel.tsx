@@ -258,7 +258,7 @@ export function ChatPanel({ playerId }: { playerId: string }) {
               </div>
               {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
               {m.card && m.tag && (
-                <CardAttachment card={m.card} tag={m.tag} missing={m.missing} from={m.mine ? "" : m.author.username} mine={m.mine} />
+                <CardAttachment card={m.card} tag={m.tag} missing={m.missing} mine={m.mine} />
               )}
             </div>
           </div>

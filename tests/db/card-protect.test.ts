@@ -15,17 +15,17 @@ describe('set_card_protected', () => {
     const { userId, client } = await newPlayer()
     const card = await cardAt(0)
     await giveCards(userId, card, 3)
-    const first = await client.rpc('create_listing', { p_card_id: card, p_price: 100 })
+    const first = await client.rpc('create_listing', { p_card_id: card, p_price: 1000 })
     expect(first.error).toBeNull()
 
     expect((await client.rpc('set_card_protected', { p_card_id: card, p_on: true })).error).toBeNull()
-    const blocked = await client.rpc('create_listing', { p_card_id: card, p_price: 100 })
+    const blocked = await client.rpc('create_listing', { p_card_id: card, p_price: 1000 })
     expect(blocked.error?.message).toContain('card_protected')
     const { data: listing } = await admin.from('listings').select('status').eq('id', first.data).single()
     expect(listing!.status).toBe('open')
 
     expect((await client.rpc('set_card_protected', { p_card_id: card, p_on: false })).error).toBeNull()
-    const again = await client.rpc('create_listing', { p_card_id: card, p_price: 100 })
+    const again = await client.rpc('create_listing', { p_card_id: card, p_price: 1000 })
     expect(again.error).toBeNull()
   })
 
@@ -37,7 +37,7 @@ describe('set_card_protected', () => {
   })
 })
 
-describe('lock blocks recycle, auction, order fill and trades', () => {
+describe('lock blocks recycle, auction and order fill', () => {
   async function lockedOwner(cardIndex: number) {
     const p = await newPlayer()
     const card = await cardAt(cardIndex)
@@ -55,7 +55,7 @@ describe('lock blocks recycle, auction, order fill and trades', () => {
 
   it('create_auction', async () => {
     const { client, card } = await lockedOwner(3)
-    const { error } = await client.rpc('create_auction', { p_card_id: card, p_start_price: 100, p_duration_h: 1 })
+    const { error } = await client.rpc('create_auction', { p_card_id: card, p_start_price: 1000, p_duration_h: 1 })
     expect(error?.message).toContain('card_protected')
   })
 
@@ -68,7 +68,7 @@ describe('lock blocks recycle, auction, order fill and trades', () => {
     expect(error?.message).toContain('card_protected')
   })
 
-  it('propose_trade', async () => {
+  it('trades are disabled', async () => {
     const proposer = await lockedOwner(5)
     const to = await newPlayer()
     const { error } = await proposer.client.rpc('propose_trade', {
@@ -78,25 +78,7 @@ describe('lock blocks recycle, auction, order fill and trades', () => {
       p_want: [],
       p_want_currency: 1,
     })
-    expect(error?.message).toContain('card_protected')
-  })
-
-  it('accept_trade', async () => {
-    const proposer = await newPlayer({ currency: 500000 })
-    const to = await newPlayer()
-    const card = await cardAt(6)
-    await giveCards(to.userId, card, 3)
-    const trade = await proposer.client.rpc('propose_trade', {
-      p_to: to.userId,
-      p_give: [],
-      p_give_currency: 10,
-      p_want: [{ card_id: card, count: 1 }],
-      p_want_currency: 0,
-    })
-    expect(trade.error).toBeNull()
-    expect((await to.client.rpc('set_card_protected', { p_card_id: card, p_on: true })).error).toBeNull()
-    const { error } = await to.client.rpc('accept_trade', { p_id: trade.data })
-    expect(error?.message).toContain('card_protected')
+    expect(error?.message).toContain('trades_disabled')
   })
 })
 

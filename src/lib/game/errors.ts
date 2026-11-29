@@ -27,6 +27,8 @@ const CODES = [
   "bid_too_low",
   "has_bids",
   "invalid_trade",
+  "trades_disabled",
+  "price_too_low",
   "unknown_player",
   "trade_expired",
   "too_many_trades",

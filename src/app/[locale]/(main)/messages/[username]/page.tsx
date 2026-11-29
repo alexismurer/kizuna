@@ -47,12 +47,6 @@ async function Conversation({ params }: { params: PageProps<"/[locale]/messages/
             {profile.username}
           </Link>
         </h1>
-        <Link
-          href={`/market?tab=trades&to=${href}`}
-          className="shrink-0 rounded-full border border-accent px-4 py-1.5 text-sm font-bold text-accent hover:bg-accent hover:text-black"
-        >
-          {t("dm.trade")}
-        </Link>
       </header>
       <DmThread
         username={profile.username}

@@ -34,6 +34,8 @@ export function SellDialog({
   const [input, setInput] = useState("");
   const [value, setValue] = useState<number | null | undefined>(undefined);
   const [best, setBest] = useState<Best | null>(null);
+  // lowest price allowed: 10% of the card's value (enforced by the database too)
+  const [floor, setFloor] = useState(MIN_PRICE);
   // "Sell now" waits for a confirmation showing price and net
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,9 +49,11 @@ export function SellDialog({
     Promise.all([
       supabase.rpc("card_value", { p_card_id: card.id }),
       supabase.rpc("best_order", { p_card_id: card.id }),
+      supabase.rpc("min_market_price", { p_card_id: card.id }),
     ])
-      .then(([v, b]) => {
+      .then(([v, b, m]) => {
         if (!live) return;
+        setFloor(Math.max(MIN_PRICE, (m.data as number | null) ?? MIN_PRICE));
         setValue((v.data as number | null) ?? null);
         setBest(((b.data ?? []) as Best[])[0] ?? null);
       })
@@ -60,7 +64,8 @@ export function SellDialog({
   }, [card.id]);
 
   const price = Number(input);
-  const ok = input !== "" && validPrice(price);
+  const low = input !== "" && validPrice(price) && price < floor;
+  const ok = input !== "" && validPrice(price) && !low;
 
   async function run(call: () => PromiseLike<{ data: unknown; error: { message: string } | null }>, done: (data: unknown) => string) {
     if (busyRef.current) return;
@@ -204,15 +209,15 @@ export function SellDialog({
             aria-describedby={`${priceId}-hint`}
             type="number"
             inputMode="numeric"
-            min={MIN_PRICE}
+            min={floor}
             max={MAX_PRICE}
             step={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="h-11 min-w-0 rounded-[10px] border border-border bg-bg px-3 font-mono text-base outline-none focus:border-white/40"
           />
-          <span id={`${priceId}-hint`} className="text-xs text-common">
-            {t("minimum")}
+          <span id={`${priceId}-hint`} className={`text-xs ${low ? "text-red-400" : "text-common"}`}>
+            {t("minimum", { min: format.number(floor) })}
           </span>
         </div>
 

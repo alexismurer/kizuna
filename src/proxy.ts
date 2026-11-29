@@ -96,7 +96,11 @@ export default async function proxy(request: NextRequest) {
   if (!player) return redirectTo("/invite");
   // a banned player's session may live on until its token expires: keep them out of the game
   // recorded for banned players too: it is how a fresh alt gets linked to them
-  await recordFingerprint(request, response, supabase, user.id);
+  try {
+    await recordFingerprint(request, response, supabase, user.id);
+  } catch {
+    // moderation data only: never block a navigation over it
+  }
   if (player.banned_at) return redirectTo("/banned");
 
   return response;

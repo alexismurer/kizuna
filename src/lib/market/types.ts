@@ -1,7 +1,7 @@
 import type { CardData } from "@/components/card/CardView";
 import type { Rarity } from "@/lib/game/types";
 
-export const MARKET_TABS = ["buy", "sell", "auctions", "trades", "awakening", "activity"] as const;
+export const MARKET_TABS = ["buy", "sell", "auctions", "awakening", "activity"] as const;
 export type MarketTab = (typeof MARKET_TABS)[number];
 
 export const MARKET_SORTS = ["newest", "price_asc", "price_desc"] as const;
@@ -51,29 +51,6 @@ export type Auction = {
 
 // The few card fields trade and activity rows show
 export type CardBrief = { id: number; number: number; name: string; imageUrl: string | null; rarity: Rarity };
-
-// A card with free copies to put in a trade (yours or the other player's)
-export type Tradable = { card: CardBrief; free: number; series: string };
-
-export type TradeItem = { card: CardBrief; count: number };
-
-// One of my trade offers (my_trades), give/want from the proposer's side
-export type Trade = {
-  id: number;
-  direction: "received" | "sent";
-  status: "open" | "accepted" | "declined" | "cancelled" | "expired";
-  other: { id: string; username: string };
-  giveCurrency: number;
-  wantCurrency: number;
-  give: TradeItem[];
-  want: TradeItem[];
-  createdAt: string;
-  expiresAt: string;
-  closedAt: string | null;
-};
-
-// Trade composer prefill from the URL (?tab=trades&to=<username>&want=<cardId>)
-export type TradePrefill = { toUsername: string; wantCardId: number | null; giveCardId?: number | null };
 
 // My activity tab
 export type MyListing = {

@@ -5,23 +5,21 @@ import { Link } from "@/i18n/navigation";
 import type { MessageTag, ProfileCard } from "@/lib/social/types";
 
 // The card a message carries: mini card, a TRADING / LOOKING FOR chip, an
-// optional "missing" note, and (on other players' messages) a link that opens
-// the trade composer prefilled.
+// optional "missing" note, and (on other players' messages) a link to the card
+// page, where it can be bought or ordered on the market.
 export function CardAttachment({
   card,
   tag,
   missing = false,
-  from,
   mine,
 }: {
   card: ProfileCard;
   tag: MessageTag;
   missing?: boolean;
-  from: string;
   mine: boolean;
 }) {
   const t = useTranslations("dm");
-  const href = `/market?tab=trades&to=${encodeURIComponent(from)}&${tag === "trading" ? "want" : "give"}=${card.id}`;
+  const href = `/card/${card.number}`;
   return (
     <div className="mt-1 flex flex-col gap-1.5 rounded-xl border border-border bg-bg/60 p-2 text-left">
       <div className="flex items-center gap-2">
@@ -51,7 +49,7 @@ export function CardAttachment({
         {missing && <span className="rounded-full bg-accent px-2 py-0.5 text-black">{t("missing")}</span>}
         {!mine && (
           <Link href={href} className="ml-auto text-accent underline">
-            {t("trade")}
+            {t("viewCard")}
           </Link>
         )}
       </div>

@@ -87,14 +87,14 @@ describe("RoadSection", () => {
     expect(screen.getByText("1 of 8 conditions met")).toBeInTheDocument();
     expect(screen.getByText("Boosters opened this cycle")).toBeInTheDocument();
     for (const l of ["Commons", "Uncommons", "Rares", "Epics", "Legendaries", "Mythics"]) expect(screen.getByText("Unique " + l)).toBeInTheDocument();
-    expect(screen.getByText("Nothing for sale or in a trade")).toHaveClass("text-red-300");
+    expect(screen.getByText("Nothing for sale")).toHaveClass("text-red-300");
     expect(screen.getByRole("link", { name: "Open the market" })).toHaveAttribute("href", "/market");
     expect(screen.queryByText(/Discord|Trusted/)).toBeNull();
   });
 
   it("shows the sales check as clear without the hint", () => {
     wrap(<RoadSection status={{ ...status, checks: { noSales: true } }} />);
-    expect(screen.getByText("Nothing for sale or in a trade")).not.toHaveClass("text-red-300");
+    expect(screen.getByText("Nothing for sale")).not.toHaveClass("text-red-300");
     expect(screen.getByLabelText("Clear")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open the market" })).toBeNull();
   });

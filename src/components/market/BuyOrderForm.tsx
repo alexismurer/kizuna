@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Coins } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -27,10 +27,24 @@ export function BuyOrderForm({
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  // lowest price allowed: 10% of the card's value (enforced by the database too)
+  const [floor, setFloor] = useState(MIN_PRICE);
+  useEffect(() => {
+    let live = true;
+    createBrowserClient()
+      .rpc("min_market_price", { p_card_id: card.id })
+      .then(({ data }) => {
+        if (live) setFloor(Math.max(MIN_PRICE, (data as number | null) ?? MIN_PRICE));
+      });
+    return () => {
+      live = false;
+    };
+  }, [card.id]);
 
   const price = Number(input);
+  const low = input !== "" && validPrice(price) && price < floor;
   const short = input !== "" && validPrice(price) && price > currency;
-  const ok = input !== "" && validPrice(price) && !short;
+  const ok = input !== "" && validPrice(price) && !short && !low;
 
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -74,7 +88,7 @@ export function BuyOrderForm({
             aria-describedby={`${priceId}-hint`}
             type="number"
             inputMode="numeric"
-            min={MIN_PRICE}
+            min={floor}
             max={MAX_PRICE}
             step={1}
             value={input}
@@ -90,8 +104,8 @@ export function BuyOrderForm({
           {t("submit")}
         </button>
       </div>
-      <span id={`${priceId}-hint`} className="text-xs text-common">
-        {t("hint")}
+      <span id={`${priceId}-hint`} className={`text-xs ${low ? "text-red-400" : "text-common"}`}>
+        {t("hint", { min: format.number(floor) })}
       </span>
       {short && <p className="text-red-400">{te("errors.insufficient_currency")}</p>}
       {error && (

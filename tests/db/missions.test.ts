@@ -405,7 +405,7 @@ describe('my_missions', () => {
     expect(m.first).toHaveLength(8)
     expect(m.daily).toHaveLength(3)
     expect(m.weekly).toHaveLength(6)
-    expect(m.achievements).toHaveLength(42)
+    expect(m.achievements).toHaveLength(40)
     expect(item(m.first, 'first_booster')).toEqual({ key: 'first_booster', target: 1, reward: 20, progress: 1, claimed: false })
     // first_username, first_booster, ach_first_epic
     expect(m.claimable).toBe(3)
@@ -420,7 +420,7 @@ describe('my_missions', () => {
     const b = await newPlayer()
     expect((await a.client.rpc('claim_mission', { p_key: 'first_username' })).error).toBeNull()
     const { data: cat } = await b.client.from('missions').select('key')
-    expect(cat!.length).toBe(8 + 11 + 6 + 42 + 3)
+    expect(cat!.length).toBe(8 + 11 + 6 + 40 + 3)
     const { data: claims } = await b.client.from('mission_claims').select('mission_key')
     expect(claims).toEqual([])
   })
