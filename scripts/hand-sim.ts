@@ -2,6 +2,7 @@
 // Plays 5000 seeded games with a simple bot over synthetic decks, then prints combo odds,
 // clear rates per round and score percentiles. Use it to retune TUNE / HANDS / stars.
 import { bestHands, discard, HAND_ORDER, HANDS, play, pickPerk, startPoker, TUNE, type HandName, type PkCard, type PkState } from "../src/lib/arcade/poker/engine";
+import { ARCADE } from "../src/lib/arcade/registry";
 import { rng, shuffle } from "../src/lib/arcade/rng";
 import type { Rarity } from "../src/lib/game/types";
 
@@ -79,3 +80,4 @@ for (const h of HAND_ORDER) if (h !== "high_card") console.log(`  ${h.padEnd(18)
 console.log("Clear rate per round (of all games):");
 cleared.forEach((c, i) => console.log(`  round ${i + 1}: ${((c / GAMES) * 100).toFixed(1)}%  (of those reaching it: ${((c / reached[i]) * 100).toFixed(1)}%)`));
 console.log(`Score percentiles: p25 ${pct(scores, 25)}, p50 ${pct(scores, 50)}, p75 ${pct(scores, 75)}, p90 ${pct(scores, 90)}, max ${scores[scores.length - 1]}`);
+ARCADE["daily-hand"].stars.forEach((t, i) => console.log(`Star ${i + 1} (${t}): ${((scores.filter((x) => x >= t).length / GAMES) * 100).toFixed(1)}% of games`));
