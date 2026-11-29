@@ -22,9 +22,10 @@ type CardRow = {
 };
 const COLUMNS = "id, number, name, native_name, image_url, series_id, rarity, pow, aura, series(title)";
 
-// how many cards of each rarity the starter pool holds (the deck takes 25 of them)
+// how many cards of each rarity the starter pool holds (the deck takes 25 of them,
+// skipping any that would put a 4th card of one ability in it)
 const STARTER: [Rarity, number][] = [
-  ["common", 9],
+  ["common", 12],
   ["uncommon", 8],
   ["rare", 7],
   ["epic", 4],

@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Healer",
-        "text": "Brings your strongest fallen unit back onto the board."
+        "text": "Brings a fallen unit of your choice back onto the board."
       },
       "morale": {
         "name": "Cheer",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Gather",
-        "text": "Also plays every other card of the same series from your hand and your deck."
+        "text": "Also calls up to 2 cards of the same series from your deck onto the board."
       },
       "scorch": {
         "name": "Finisher",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Burn",
         "text": "Destroys the opponent's strongest unit (all of them on a tie). Heroes are safe, and your side is never touched."
+      },
+      "decoy": {
+        "name": "Decoy",
+        "text": "Takes one of your units on the board back into your hand to play it again later. Works on an enemy Infiltrator too. Heroes can't be taken."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} revived {card}",
       "muster": "{who} gathered {n} more",
       "draw": "{who} drew {n}",
-      "round": "Round {n}: {a} – {b}"
+      "round": "Round {n}: {a} – {b}",
+      "decoy": "{who} took {card} back"
     },
     "redraw": {
       "title": "Your starting hand",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Your deck",
       "collection": "My deck",
-      "collectionText": "Your own cards: 22 to 25, with at most 1 Mythic, 2 Legendary and 4 Epic.",
+      "collectionText": "Your own cards: 22 to 25, with at most 1 Mythic, 2 Legendary, 4 Epic and 3 of the same ability.",
       "tooFew": "You own {n} cards; a deck needs at least {min}. Open a few more boosters!",
       "starter": "Starter deck",
       "starterText": "25 random cards from the whole catalog, for an even fight.",
@@ -2079,7 +2084,8 @@
       "less": "One less {name}",
       "add": "One more {name}",
       "empty": "No cards yet: tap cards in your collection.",
-      "remove": "Remove {name}"
+      "remove": "Remove {name}",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Against the computer",
@@ -2118,11 +2124,11 @@
       "rowsText": "Each card belongs to one row (shown on the card). Weather and horns affect a whole row.",
       "hero": "Mythic cards are heroes: nothing changes their strength and Burn can't destroy them.",
       "bondTitle": "Kizuna bond.",
-      "bond": "Each unit gets +1 for every other unit of the same series on your side, so series sets get stronger together.",
+      "bond": "Each unit gets +1 for every other unit of the same series on your side, up to +3, so series sets get stronger together.",
       "deckTitle": "Deck.",
-      "deck": "22 to 25 of your own cards, with at most 1 Mythic, 2 Legendary and 4 Epic, plus up to 6 tactics (2 of a kind).",
+      "deck": "22 to 25 of your own cards, with at most 1 Mythic, 2 Legendary, 4 Epic and 3 cards with the same ability, plus up to 6 tactics (2 of a kind).",
       "abilities": "Card abilities",
-      "tactics": "Tactics (in every deck)"
+      "tactics": "Tactics"
     },
     "errors": {
       "unknown": "That move isn't allowed.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "No swaps left.",
       "notInHand": "That card isn't in your hand.",
       "emptyDeck": "Your deck is empty.",
-      "invalidDeck": "Your deck breaks the deck rules. Fix it in the deck builder."
-    }
+      "invalidDeck": "Your deck breaks the deck rules. Fix it in the deck builder.",
+      "pickTarget": "Choose a target first.",
+      "noDecoyTarget": "You have no unit on the board to take back."
+    },
+    "pickRevive": "Who comes back?",
+    "pickReviveText": "Tap a fallen unit to bring it back with your Healer.",
+    "pickDecoy": "Tap one of your units"
   },
   "banned": {
     "title": "Your account is banned",

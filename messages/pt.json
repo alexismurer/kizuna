@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Curandeiro",
-        "text": "Traz de volta ao tabuleiro a sua unidade caída mais forte."
+        "text": "Traz de volta ao tabuleiro uma unidade caída à sua escolha."
       },
       "morale": {
         "name": "Ânimo",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Reunir",
-        "text": "Também joga todas as outras cartas da mesma série da sua mão e do seu baralho."
+        "text": "Também chama até 2 cartas da mesma série do seu baralho para o tabuleiro."
       },
       "scorch": {
         "name": "Finalizador",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Queimar",
         "text": "Destrói a unidade mais forte do adversário (todas, se empatarem). Heróis ficam a salvo e o seu lado nunca é atingido."
+      },
+      "decoy": {
+        "name": "Isca",
+        "text": "Devolve à sua mão uma das suas unidades do tabuleiro para jogá-la de novo mais tarde. Também funciona com um Infiltrado inimigo. Heróis não podem ser retirados."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} reviveu {card}",
       "muster": "{who} reuniu mais {n}",
       "draw": "{who} comprou {n}",
-      "round": "Rodada {n}: {a} – {b}"
+      "round": "Rodada {n}: {a} – {b}",
+      "decoy": "{who} retirou {card}"
     },
     "redraw": {
       "title": "Sua mão inicial",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Seu baralho",
       "collection": "Meu baralho",
-      "collectionText": "Suas próprias cartas: de 22 a 25, com no máximo 1 Mítica, 2 Lendárias e 4 Épicas.",
+      "collectionText": "Suas próprias cartas: de 22 a 25, com no máximo 1 Mítica, 2 Lendárias, 4 Épicas e 3 com a mesma habilidade.",
       "tooFew": "Você tem {n} cartas; um baralho precisa de pelo menos {min}. Abra mais alguns boosters!",
       "starter": "Baralho inicial",
       "starterText": "25 cartas aleatórias de todo o catálogo, para uma luta equilibrada.",
@@ -2079,7 +2084,8 @@
       "less": "Uma {name} a menos",
       "add": "Mais uma {name}",
       "empty": "Ainda não há cartas: toque em cartas da sua coleção.",
-      "remove": "Remover {name}"
+      "remove": "Remover {name}",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Contra o computador",
@@ -2118,11 +2124,11 @@
       "rowsText": "Cada carta pertence a uma fileira (mostrada na carta). Clima e cornetas afetam uma fileira inteira.",
       "hero": "Cartas Míticas são heróis: nada muda a força delas e Queimar não pode destruí-las.",
       "bondTitle": "Laço Kizuna.",
-      "bond": "Cada unidade recebe +1 por cada outra unidade da mesma série do seu lado, então conjuntos de uma série ficam mais fortes juntos.",
+      "bond": "Cada unidade recebe +1 por cada outra unidade da mesma série do seu lado, até +3, então conjuntos de uma série ficam mais fortes juntos.",
       "deckTitle": "Baralho.",
-      "deck": "De 22 a 25 das suas próprias cartas, com no máximo 1 Mítica, 2 Lendárias e 4 Épicas, mais até 6 táticas (2 iguais no máximo).",
+      "deck": "De 22 a 25 das suas próprias cartas, com no máximo 1 Mítica, 2 Lendárias, 4 Épicas e 3 cartas com a mesma habilidade, mais até 6 táticas (2 iguais no máximo).",
       "abilities": "Habilidades das cartas",
-      "tactics": "Táticas (em todo baralho)"
+      "tactics": "Táticas"
     },
     "errors": {
       "unknown": "Essa jogada não é permitida.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "Sem trocas restantes.",
       "notInHand": "Essa carta não está na sua mão.",
       "emptyDeck": "Seu baralho está vazio.",
-      "invalidDeck": "Seu baralho quebra as regras de baralho. Corrija-o no construtor de baralho."
-    }
+      "invalidDeck": "Seu baralho quebra as regras de baralho. Corrija-o no construtor de baralho.",
+      "pickTarget": "Escolha um alvo primeiro.",
+      "noDecoyTarget": "Você não tem nenhuma unidade no tabuleiro para retirar."
+    },
+    "pickRevive": "Quem volta?",
+    "pickReviveText": "Toque em uma unidade caída para trazê-la de volta com o seu Curandeiro.",
+    "pickDecoy": "Toque em uma das suas unidades"
   },
   "banned": {
     "title": "Sua conta foi banida",

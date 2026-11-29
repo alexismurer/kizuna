@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Sanador",
-        "text": "Devuelve al tablero tu unidad caída más fuerte."
+        "text": "Devuelve al tablero una unidad caída a tu elección."
       },
       "morale": {
         "name": "Ánimo",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Reunir",
-        "text": "También juega todas las demás cartas de la misma serie de tu mano y de tu mazo."
+        "text": "También convoca hasta 2 cartas de la misma serie de tu mazo al tablero."
       },
       "scorch": {
         "name": "Remate",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Quemar",
         "text": "Destruye la unidad más fuerte del rival (todas si hay empate). Los héroes están a salvo y tu lado nunca se toca."
+      },
+      "decoy": {
+        "name": "Señuelo",
+        "text": "Devuelve a tu mano una de tus unidades del tablero para jugarla de nuevo más tarde. También funciona con un Infiltrado enemigo. No se puede retirar a los héroes."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} revivió a {card}",
       "muster": "{who} reunió {n} más",
       "draw": "{who} robó {n}",
-      "round": "Ronda {n}: {a} – {b}"
+      "round": "Ronda {n}: {a} – {b}",
+      "decoy": "{who} retiró {card}"
     },
     "redraw": {
       "title": "Tu mano inicial",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Tu mazo",
       "collection": "Mi mazo",
-      "collectionText": "Tus propias cartas: de 22 a 25, con como máximo 1 Mítica, 2 Legendarias y 4 Épicas.",
+      "collectionText": "Tus propias cartas: de 22 a 25, con como máximo 1 Mítica, 2 Legendarias, 4 Épicas y 3 con la misma habilidad.",
       "tooFew": "Tienes {n} cartas; un mazo necesita al menos {min}. ¡Abre unos cuantos sobres más!",
       "starter": "Mazo inicial",
       "starterText": "25 cartas al azar de todo el catálogo, para un combate parejo.",
@@ -2079,7 +2084,8 @@
       "less": "Una {name} menos",
       "add": "Una {name} más",
       "empty": "Aún no hay cartas: toca cartas de tu colección.",
-      "remove": "Quitar {name}"
+      "remove": "Quitar {name}",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Contra el ordenador",
@@ -2118,11 +2124,11 @@
       "rowsText": "Cada carta pertenece a una fila (se muestra en la carta). El clima y los cuernos afectan a una fila entera.",
       "hero": "Las cartas Míticas son héroes: nada cambia su fuerza y Quemar no puede destruirlas.",
       "bondTitle": "Vínculo Kizuna.",
-      "bond": "Cada unidad recibe +1 por cada otra unidad de la misma serie en tu lado, así que los conjuntos de una serie se fortalecen juntos.",
+      "bond": "Cada unidad recibe +1 por cada otra unidad de la misma serie en tu lado, hasta +3, así que los conjuntos de una serie se fortalecen juntos.",
       "deckTitle": "Mazo.",
-      "deck": "De 22 a 25 de tus propias cartas, con como máximo 1 Mítica, 2 Legendarias y 4 Épicas, más hasta 6 tácticas (2 iguales como máximo).",
+      "deck": "De 22 a 25 de tus propias cartas, con como máximo 1 Mítica, 2 Legendarias, 4 Épicas y 3 cartas con la misma habilidad, más hasta 6 tácticas (2 iguales como máximo).",
       "abilities": "Habilidades de las cartas",
-      "tactics": "Tácticas (en todos los mazos)"
+      "tactics": "Tácticas"
     },
     "errors": {
       "unknown": "Ese movimiento no está permitido.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "No quedan cambios.",
       "notInHand": "Esa carta no está en tu mano.",
       "emptyDeck": "Tu mazo está vacío.",
-      "invalidDeck": "Tu mazo incumple las reglas de mazo. Arréglalo en el constructor de mazos."
-    }
+      "invalidDeck": "Tu mazo incumple las reglas de mazo. Arréglalo en el constructor de mazos.",
+      "pickTarget": "Elige primero un objetivo.",
+      "noDecoyTarget": "No tienes ninguna unidad en el tablero que puedas retirar."
+    },
+    "pickRevive": "¿Quién vuelve?",
+    "pickReviveText": "Toca una unidad caída para devolverla con tu Sanador.",
+    "pickDecoy": "Toca una de tus unidades"
   },
   "banned": {
     "title": "Tu cuenta está baneada",

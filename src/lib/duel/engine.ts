@@ -6,6 +6,10 @@ export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 export const HAND_SIZE = 10;
 export const REDRAWS = 2;
 export const LIVES = 2;
+// Kizuna bond tops out here, so a deck built from one series can't snowball
+export const BOND_MAX = 3;
+// how many cards a Gather call can bring in from the deck
+export const GATHER_MAX = 2;
 
 // the strongest card of a deck, shown as the player's portrait
 export type Captain = { name: string; imageUrl: string | null; rarity: UnitCard["rarity"] };
@@ -31,6 +35,7 @@ export type LogEntry =
   | { kind: "destroy"; side: Side; cards: string[] }
   | { kind: "revive"; side: Side; card: string }
   | { kind: "muster"; side: Side; count: number }
+  | { kind: "decoy"; side: Side; card: string }
   | { kind: "draw"; side: Side; count: number }
   | { kind: "round"; round: number; scores: [number, number]; winner: Side | null };
 
@@ -53,7 +58,8 @@ export type GameState = {
 export type Action =
   | { type: "redraw"; uid: string }
   | { type: "ready" }
-  | { type: "play"; uid: string; row?: Row }
+  // target: the unit a Healer brings back (from your discard) or a Decoy takes back (from your rows)
+  | { type: "play"; uid: string; row?: Row; target?: string }
   | { type: "pass" };
 
 export class DuelError extends Error {}
@@ -124,8 +130,10 @@ export function unitStrength(state: GameState, side: Side, row: Row, unit: UnitC
   const p = state.players[side];
   const units = p.rows[row];
   let v = state.weather[row] ? 1 : unit.base;
-  // Kizuna bond: +1 for each other unit of the same series on this side
-  for (const r of ROWS) for (const u of p.rows[r]) if (u !== unit && u.seriesId === unit.seriesId) v += 1;
+  // Kizuna bond: +1 for each other unit of the same series on this side, up to BOND_MAX
+  let bond = 0;
+  for (const r of ROWS) for (const u of p.rows[r]) if (u !== unit && u.seriesId === unit.seriesId) bond += 1;
+  v += Math.min(bond, BOND_MAX);
   for (const u of units) if (u !== unit && u.ability === "morale") v += 1;
   if (p.horns[row] || units.some((u) => u !== unit && u.ability === "horn")) v *= 2;
   return v;
@@ -180,16 +188,37 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
       if (action.row === undefined) throw new DuelError("pickRow");
       if (me.horns[action.row]) throw new DuelError("hornTaken");
     }
+    if (card.kind === "tactic" && card.tactic === "decoy") {
+      const targets = decoyTargets(state, side);
+      if (!targets.length) throw new DuelError("noDecoyTarget");
+      if (!targets.some((u) => u.uid === action.target)) throw new DuelError("pickTarget");
+    }
+    let revive: UnitCard | undefined;
+    if (card.kind === "unit" && card.ability === "medic" && reviveTargets(state, side).length) {
+      revive = reviveTargets(state, side).find((u) => u.uid === action.target);
+      if (!revive) throw new DuelError("pickTarget");
+    }
     me.hand.splice(i, 1);
-    if (card.kind === "unit") playUnit(state, side, card, true);
-    else playTactic(state, side, card, action.row);
+    if (card.kind === "unit") playUnit(state, side, card, true, revive);
+    else playTactic(state, side, card, action.row, action.target);
   } else throw new DuelError("playPhase");
 
   advance(state);
   return state;
 }
 
-function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolean) {
+// fallen units a Healer can bring back (heroes stay down)
+export function reviveTargets(state: GameState, side: Side): UnitCard[] {
+  return state.players[side].discard.filter((u) => !u.hero);
+}
+
+// units a Decoy can take back into the hand: any non-hero on your side, an enemy Infiltrator too
+export function decoyTargets(state: GameState, side: Side): UnitCard[] {
+  return state.players[side].rows.flat().filter((u) => !u.hero);
+}
+
+// pick: who a Healer played from the hand revives; a healer brought in any other way takes the strongest
+function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolean, pick?: UnitCard) {
   const me = state.players[side];
   const foe = state.players[other(side)];
   state.log.push({ kind: "play", side, card: card.name, row: card.row });
@@ -209,27 +238,26 @@ function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolea
       burn(state, side, [[other(side), card.row]]);
     }
   } else if (card.ability === "muster" && fromHand) {
-    // every other card of the series in the deck or the hand joins (spies stay put)
-    // and uses its own ability; a gathered gatherer doesn't gather again
+    // the next GATHER_MAX cards of the series in the deck join (spies stay put)
+    // and use their own ability; a gathered gatherer doesn't gather again
     const isKin = (c: DuelCard): c is UnitCard => c.kind === "unit" && c.seriesId === card.seriesId && c.ability !== "spy";
-    const kin = [...me.deck.filter(isKin), ...me.hand.filter(isKin)];
+    const kin = me.deck.filter(isKin).slice(0, GATHER_MAX);
     if (kin.length) {
       me.deck = me.deck.filter((c) => !kin.includes(c as UnitCard));
-      me.hand = me.hand.filter((c) => !kin.includes(c as UnitCard));
       state.log.push({ kind: "muster", side, count: kin.length });
       for (const k of kin) playUnit(state, side, k, false);
     }
   } else if (card.ability === "medic") {
-    const pick = [...me.discard].filter((u) => !u.hero).sort((a, b) => b.base - a.base)[0];
-    if (pick) {
-      me.discard.splice(me.discard.indexOf(pick), 1);
-      state.log.push({ kind: "revive", side, card: pick.name });
-      playUnit(state, side, pick, false);
+    const target = pick ?? [...reviveTargets(state, side)].sort((a, b) => b.base - a.base)[0];
+    if (target) {
+      me.discard.splice(me.discard.indexOf(target), 1);
+      state.log.push({ kind: "revive", side, card: target.name });
+      playUnit(state, side, target, false);
     }
   }
 }
 
-function playTactic(state: GameState, side: Side, card: TacticCard, row?: Row) {
+function playTactic(state: GameState, side: Side, card: TacticCard, row?: Row, target?: string) {
   state.log.push({ kind: "play", side, card: card.tactic, tactic: card.tactic, row });
   switch (card.tactic) {
     case "frost":
@@ -251,6 +279,16 @@ function playTactic(state: GameState, side: Side, card: TacticCard, row?: Row) {
       // only the opponent's side burns
       burn(state, side, ROWS.map((r): [Side, Row] => [other(side), r]));
       break;
+    case "decoy": {
+      // the unit leaves the board for your hand: play it again later, ability and all
+      const me = state.players[side];
+      const r = ROWS.find((x) => me.rows[x].some((u) => u.uid === target))!;
+      const unit = me.rows[r].find((u) => u.uid === target)!;
+      me.rows[r] = me.rows[r].filter((u) => u !== unit);
+      me.hand.push(unit);
+      state.log.push({ kind: "decoy", side, card: unit.name });
+      break;
+    }
   }
 }
 
@@ -354,6 +392,10 @@ export function legalActions(state: GameState, side: Side): Action[] {
     if (c.kind === "hidden") continue;
     if (c.kind === "tactic" && c.tactic === "horn") {
       for (const r of ROWS) if (!me.horns[r]) out.push({ type: "play", uid: c.uid, row: r });
+    } else if (c.kind === "tactic" && c.tactic === "decoy") {
+      for (const u of decoyTargets(state, side)) out.push({ type: "play", uid: c.uid, target: u.uid });
+    } else if (c.kind === "unit" && c.ability === "medic" && reviveTargets(state, side).length) {
+      for (const u of reviveTargets(state, side)) out.push({ type: "play", uid: c.uid, target: u.uid });
     } else out.push({ type: "play", uid: c.uid });
   }
   return out;

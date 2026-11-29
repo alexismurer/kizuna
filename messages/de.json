@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Heiler",
-        "text": "Holt deine stärkste gefallene Einheit zurück aufs Feld."
+        "text": "Holt eine gefallene Einheit deiner Wahl zurück aufs Feld."
       },
       "morale": {
         "name": "Anfeuerung",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Sammeln",
-        "text": "Spielt außerdem alle anderen Karten derselben Serie aus deiner Hand und deinem Deck."
+        "text": "Ruft außerdem bis zu 2 Karten derselben Serie aus deinem Deck aufs Feld."
       },
       "scorch": {
         "name": "Finisher",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Brand",
         "text": "Zerstört die stärkste Einheit des Gegners (bei Gleichstand alle). Helden sind sicher, deine Seite bleibt unberührt."
+      },
+      "decoy": {
+        "name": "Köder",
+        "text": "Nimmt eine deiner Einheiten vom Feld zurück auf die Hand, damit du sie später erneut spielen kannst. Funktioniert auch bei einem gegnerischen Infiltrator. Helden können nicht genommen werden."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} hat {card} wiederbelebt",
       "muster": "{who} hat {n} weitere gesammelt",
       "draw": "{who} hat {n} gezogen",
-      "round": "Runde {n}: {a} – {b}"
+      "round": "Runde {n}: {a} – {b}",
+      "decoy": "{who} hat {card} zurückgenommen"
     },
     "redraw": {
       "title": "Deine Starthand",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Dein Deck",
       "collection": "Mein Deck",
-      "collectionText": "Deine eigenen Karten: 22 bis 25, mit höchstens 1 Mythischen, 2 Legendären und 4 Epischen.",
+      "collectionText": "Deine eigenen Karten: 22 bis 25, mit höchstens 1 Mythischen, 2 Legendären, 4 Epischen und 3 mit derselben Fähigkeit.",
       "tooFew": "Du besitzt {n} Karten, ein Deck braucht mindestens {min}. Öffne noch ein paar Booster!",
       "starter": "Starterdeck",
       "starterText": "25 zufällige Karten aus dem ganzen Katalog für einen fairen Kampf.",
@@ -2079,7 +2084,8 @@
       "less": "Ein {name} weniger",
       "add": "Ein {name} mehr",
       "empty": "Noch keine Karten: tippe auf Karten in deiner Sammlung.",
-      "remove": "{name} entfernen"
+      "remove": "{name} entfernen",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Gegen den Computer",
@@ -2118,11 +2124,11 @@
       "rowsText": "Jede Karte gehört zu einer Reihe (auf der Karte angezeigt). Wetter und Hörner wirken auf eine ganze Reihe.",
       "hero": "Mythische Karten sind Helden: Nichts ändert ihre Stärke und Brand kann sie nicht zerstören.",
       "bondTitle": "Kizuna-Band.",
-      "bond": "Jede Einheit bekommt +1 für jede andere Einheit derselben Serie auf deiner Seite, so werden Serien-Sets gemeinsam stärker.",
+      "bond": "Jede Einheit bekommt +1 für jede andere Einheit derselben Serie auf deiner Seite, bis zu +3, so werden Serien-Sets gemeinsam stärker.",
       "deckTitle": "Deck.",
-      "deck": "22 bis 25 deiner eigenen Karten, mit höchstens 1 Mythischen, 2 Legendären und 4 Epischen, dazu bis zu 6 Taktiken (je 2 gleiche).",
+      "deck": "22 bis 25 deiner eigenen Karten, mit höchstens 1 Mythischen, 2 Legendären, 4 Epischen und 3 Karten mit derselben Fähigkeit, dazu bis zu 6 Taktiken (je 2 gleiche).",
       "abilities": "Kartenfähigkeiten",
-      "tactics": "Taktiken (in jedem Deck)"
+      "tactics": "Taktiken"
     },
     "errors": {
       "unknown": "Dieser Zug ist nicht erlaubt.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "Keine Tausche mehr übrig.",
       "notInHand": "Diese Karte ist nicht auf deiner Hand.",
       "emptyDeck": "Dein Deck ist leer.",
-      "invalidDeck": "Dein Deck verstößt gegen die Deckregeln. Korrigiere es im Deckbauer."
-    }
+      "invalidDeck": "Dein Deck verstößt gegen die Deckregeln. Korrigiere es im Deckbauer.",
+      "pickTarget": "Wähle zuerst ein Ziel.",
+      "noDecoyTarget": "Du hast keine Einheit auf dem Feld, die du zurücknehmen könntest."
+    },
+    "pickRevive": "Wer kommt zurück?",
+    "pickReviveText": "Tippe auf eine gefallene Einheit, um sie mit deinem Heiler zurückzuholen.",
+    "pickDecoy": "Tippe auf eine deiner Einheiten"
   },
   "banned": {
     "title": "Dein Konto ist gesperrt",

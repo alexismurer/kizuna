@@ -13,6 +13,7 @@ import {
   Sparkles,
   Sun,
   Swords,
+  Undo2,
   Users,
   VenetianMask,
   type LucideIcon,
@@ -36,6 +37,7 @@ export const TACTIC_ICON: Record<Tactic, LucideIcon> = {
   clear: Sun,
   horn: Megaphone,
   burn: Flame,
+  decoy: Undo2,
 };
 export const TACTIC_TINT: Record<Tactic, string> = {
   frost: "#7dd3fc",
@@ -44,6 +46,7 @@ export const TACTIC_TINT: Record<Tactic, string> = {
   clear: "#ffd23f",
   horn: "#f5b301",
   burn: "#ff6b3d",
+  decoy: "#c084fc",
 };
 export const ROW_ICON: Record<Row, LucideIcon> = { 0: Swords, 1: Crosshair, 2: Castle };
 

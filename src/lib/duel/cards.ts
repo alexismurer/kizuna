@@ -6,7 +6,7 @@ export type Row = 0 | 1 | 2;
 export const ROWS: Row[] = [0, 1, 2];
 
 export type Ability = "spy" | "medic" | "morale" | "muster" | "scorch" | "horn";
-export type Tactic = "frost" | "fog" | "storm" | "clear" | "horn" | "burn";
+export type Tactic = "frost" | "fog" | "storm" | "clear" | "horn" | "burn" | "decoy";
 
 export type UnitCard = {
   kind: "unit";
@@ -31,12 +31,16 @@ export type DuelCard = UnitCard | TacticCard | HiddenCard;
 // a deck as it is sent over the wire: no uids yet (the engine assigns them)
 export type DeckCard = Omit<UnitCard, "uid"> | Omit<TacticCard, "uid">;
 
-export const TACTICS: Tactic[] = ["frost", "fog", "storm", "clear", "horn", "burn"];
+export const TACTICS: Tactic[] = ["frost", "fog", "storm", "clear", "horn", "burn", "decoy"];
+// what a fresh or starter deck gets (a deck holds up to 6 tactics, so Decoy is a swap you choose)
+export const DEFAULT_TACTICS: Tactic[] = ["frost", "fog", "storm", "clear", "horn", "burn"];
 // the weather tactic for each row
 export const WEATHER: Record<Row, Tactic> = { 0: "frost", 1: "fog", 2: "storm" };
 
 export const DECK_SIZE = 25;
 export const MIN_DECK = 22;
+// at most this many units with the same ability in a deck
+export const ABILITY_MAX = 3;
 
 // a stable 0–99 roll per card, so a card always gets the same ability
 function roll(n: number, salt: number): number {
@@ -83,12 +87,19 @@ export function toUnit(card: CardData): Omit<UnitCard, "uid"> {
   };
 }
 
-const tactics = (): DeckCard[] => TACTICS.map((tactic) => ({ kind: "tactic" as const, tactic }));
+const tactics = (): DeckCard[] => DEFAULT_TACTICS.map((tactic) => ({ kind: "tactic" as const, tactic }));
 
 // A random deck drawn from a pool of catalog cards (the page picks a balanced pool).
 export function starterDeck(pool: CardData[], rand: () => number = Math.random): DeckCard[] {
   const left = [...pool];
   const units: CardData[] = [];
-  while (units.length < DECK_SIZE && left.length) units.push(left.splice(Math.floor(rand() * left.length), 1)[0]);
+  const perAbility = new Map<Ability, number>();
+  while (units.length < DECK_SIZE && left.length) {
+    const c = left.splice(Math.floor(rand() * left.length), 1)[0];
+    const a = abilityOf(c.number, c.rarity);
+    if (a && (perAbility.get(a) ?? 0) >= ABILITY_MAX) continue;
+    if (a) perAbility.set(a, (perAbility.get(a) ?? 0) + 1);
+    units.push(c);
+  }
   return [...units.map(toUnit), ...tactics()];
 }

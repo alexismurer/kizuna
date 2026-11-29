@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flag, Flame, LogOut, Megaphone, Volume2, VolumeX, X } from "lucide-react";
+import { Flag, Flame, HeartPulse, LogOut, Megaphone, Volume2, VolumeX, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, MotionConfig } from "motion/react";
 import { useTranslations } from "next-intl";
 import { gameFinish, gameStart, type Finish } from "@/lib/actions/games";
 import { primeAudio } from "@/lib/fx/sound";
 import { usePrefs } from "@/lib/fx/prefs";
 import { ROWS, WEATHER, type DuelCard, type Row, type UnitCard } from "@/lib/duel/cards";
-import { burnPreview, other, rowScore, unitStrength, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
+import { burnPreview, decoyTargets, other, reviveTargets, rowScore, unitStrength, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
 import { duelSfx } from "@/lib/duel/sfx";
 import { AbilityFx } from "./board/AbilityFx";
 import { BattleLog, useSay } from "./board/BattleLog";
@@ -28,6 +28,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   const [prefs, setPrefs] = usePrefs();
   const [selected, setSelected] = useState<string | null>(null);
   const [inspect, setInspect] = useState<Inspect | null>(null);
+  const [reviving, setReviving] = useState(false);
   const say = useSay(view?.players.map((p) => p.name) ?? [], side);
   const rounds = view?.rounds.length ?? 0;
   // each round's result shows for a moment (a rematch resets the count)
@@ -63,22 +64,33 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   const looked = inspect ? (view.players[inspect.side].rows[inspect.row].find((u) => u.uid === inspect.uid) ?? null) : null;
   const lastEntry = view.log.at(-1);
   const hornPick = myTurn && card?.kind === "tactic" && card.tactic === "horn";
+  // a Decoy waits for one of your units to be tapped; a Healer asks who comes back
+  const decoyPick = myTurn && card?.kind === "tactic" && card.tactic === "decoy";
+  const decoyable = new Set(decoyPick ? decoyTargets(view, side).map((u) => u.uid) : []);
+  const fallen = reviveTargets(view, side);
+  const needsRevive = (c: DuelCard) => c.kind === "unit" && c.ability === "medic" && fallen.length > 0;
+  const needsPick = (c: DuelCard) => c.kind === "tactic" && (c.tactic === "horn" || c.tactic === "decoy");
   // the turn just came back to us (the other side moved, or a round began)
   const turnStarts = myTurn && (!lastEntry || lastEntry.kind === "round" || ("side" in lastEntry && lastEntry.side !== side));
   // cards leaving the board: burnt by an effect, or swept away at the end of a round
   const exit: "burn" | "sweep" = lastEntry?.kind === "destroy" ? "burn" : "sweep";
 
-  const play = (c: DuelCard, row?: Row) => {
-    act({ type: "play", uid: c.uid, row });
+  const play = (c: DuelCard, row?: Row, target?: string) => {
+    act({ type: "play", uid: c.uid, row, target });
     setSelected(null);
+    setReviving(false);
   };
+  // the Play button (or a second tap): a Healer with someone to revive opens the picker first
+  const commit = (c: DuelCard) => (needsRevive(c) ? setReviving(true) : play(c));
   const tapHand = (c: DuelCard) => {
     primeAudio(prefs.sound);
     setInspect(null);
-    if (selected === c.uid && myTurn && !(c.kind === "tactic" && c.tactic === "horn")) return play(c);
+    setReviving(false);
+    if (selected === c.uid && myTurn && !needsPick(c)) return commit(c);
     setSelected(selected === c.uid ? null : c.uid);
   };
   const tapUnit = (u: UnitCard, s: Side, row: Row) => {
+    if (decoyPick && decoyable.has(u.uid)) return play(card!, undefined, u.uid);
     setSelected(null);
     setInspect(inspect?.uid === u.uid ? null : { uid: u.uid, side: s, row });
   };
@@ -108,7 +120,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   // what the picked card would burn if played now, marked on the board before you commit
   const doomed = myTurn && card && card.kind !== "hidden" ? burnPreview(view, side, card) : [];
   const burns = !!card && ((card.kind === "tactic" && card.tactic === "burn") || (card.kind === "unit" && card.ability === "scorch"));
-  const laneProps = { state: view, exit, inspected: looked?.uid ?? null, doomed: new Set(doomed.map((u) => u.uid)) };
+  const laneProps = { state: view, exit, inspected: looked?.uid ?? null, doomed: new Set(doomed.map((u) => u.uid)), pickable: decoyable };
   // the details panel floats over the half of the board you're not looking at
   const panelAtBottom = !!looked && inspect?.side !== side;
 
@@ -261,12 +273,14 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                             )}
                           </div>
                           {myTurn &&
-                            (hornPick ? (
-                              <span className="max-w-24 text-right text-xs font-bold text-cta">{t("pickRow")}</span>
+                            (hornPick || decoyPick ? (
+                              <span className="max-w-24 text-right text-xs font-bold text-cta">
+                                {hornPick ? t("pickRow") : decoyable.size ? t("pickDecoy") : t("errors.noDecoyTarget")}
+                              </span>
                             ) : (
                               <motion.button
                                 type="button"
-                                onClick={() => play(card)}
+                                onClick={() => commit(card)}
                                 whileHover={{ scale: 1.06 }}
                                 whileTap={{ scale: 0.94 }}
                                 className="shrink-0 rounded-full bg-cta px-5 py-2 text-sm font-extrabold text-black shadow-[0_0_20px_rgb(255_210_63/0.35)]"
@@ -295,6 +309,11 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
                         <X className="h-4 w-4" aria-hidden />
                       </button>
                     </motion.div>
+                  )}
+                </AnimatePresence>
+                <AnimatePresence>
+                  {reviving && myTurn && card && needsRevive(card) && (
+                    <RevivePicker units={fallen} onPick={(u) => play(card, undefined, u.uid)} onClose={() => setReviving(false)} />
                   )}
                 </AnimatePresence>
               </section>
@@ -474,6 +493,7 @@ function useDuelSounds(view: GameState | null, side: Side, on: boolean) {
         if (e.tactic === "burn") duelSfx("burn", on);
         else if (e.tactic === "clear") duelSfx("clear", on);
         else if (e.tactic === "horn") duelSfx("horn", on);
+        else if (e.tactic === "decoy") duelSfx("place", on);
         else if (e.tactic) duelSfx("weather", on);
         else duelSfx(e.side === side ? "place" : "placeFoe", on);
       } else if (e.kind === "pass") duelSfx("pass", on);
@@ -557,6 +577,7 @@ function Lane({
   exit,
   inspected,
   doomed,
+  pickable,
   foe = false,
   target,
   onUnit,
@@ -567,6 +588,8 @@ function Lane({
   exit: "burn" | "sweep";
   inspected: string | null;
   doomed: Set<string>;
+  // units a Decoy can take back: they glow and a tap picks them
+  pickable: Set<string>;
   foe?: boolean;
   target?: () => void;
   onUnit: (u: UnitCard, side: Side, row: Row) => void;
@@ -651,6 +674,17 @@ function Lane({
                 selected={inspected === u.uid}
                 onClick={target ? undefined : () => onUnit(u, side, row)}
               />
+              {/* a unit the picked Decoy can take back */}
+              {!foe && pickable.has(u.uid) && (
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-20 rounded-md"
+                  style={{ boxShadow: `0 0 0 2px ${TACTIC_TINT.decoy}, 0 0 14px ${TACTIC_TINT.decoy}` }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0.5, 1, 0.5] }}
+                  transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
               {/* the card the picked Burn / Finisher would destroy */}
               <AnimatePresence>
                 {doomed.has(u.uid) && (
@@ -714,5 +748,56 @@ function CardText({ card }: { card: Exclude<DuelCard, { kind: "hidden" }> }) {
         </p>
       )}
     </>
+  );
+}
+
+// The Healer's choice: every fallen unit that can come back, tap one to revive it.
+function RevivePicker({ units, onPick, onClose }: { units: UnitCard[]; onPick: (u: UnitCard) => void; onClose: () => void }) {
+  const t = useTranslations("duel");
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm"
+      onClick={onClose}
+      role="dialog"
+      aria-label={t("pickRevive")}
+    >
+      <motion.div
+        initial={{ y: 24, scale: 0.96 }}
+        animate={{ y: 0, scale: 1 }}
+        exit={{ y: 24, scale: 0.96 }}
+        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-full w-full max-w-xl flex-col gap-3 rounded-2xl border border-uncommon/40 bg-panel/95 p-3 shadow-[0_18px_50px_rgb(0_0_0/0.6)] sm:p-4"
+      >
+        <div className="flex items-start gap-2">
+          <HeartPulse className="mt-0.5 h-5 w-5 shrink-0 text-uncommon" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg font-extrabold leading-tight">{t("pickRevive")}</p>
+            <p className="text-xs text-common">{t("pickReviveText")}</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label={t("close")} className="rounded-full p-1 text-common transition-colors hover:bg-white/10 hover:text-white">
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+        <ul className="flex flex-wrap justify-center gap-2 overflow-y-auto p-1">
+          {[...units]
+            .sort((a, b) => b.base - a.base)
+            .map((u, i) => (
+              <motion.li
+                key={u.uid}
+                initial={{ opacity: 0, y: 14, rotate: -4 }}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{ delay: 0.04 * i, type: "spring", stiffness: 420, damping: 26 }}
+                whileHover={{ y: -4 }}
+              >
+                <DuelCardChip card={u} size="hand" onClick={() => onPick(u)} />
+              </motion.li>
+            ))}
+        </ul>
+      </motion.div>
+    </motion.div>
   );
 }

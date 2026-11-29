@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Soigneur",
-        "text": "Ramène sur le plateau ta plus forte unité tombée."
+        "text": "Ramène sur le plateau une unité tombée de ton choix."
       },
       "morale": {
         "name": "Encouragement",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Rassemblement",
-        "text": "Joue aussi toutes les autres cartes de la même série de ta main et de ta pioche."
+        "text": "Appelle aussi jusqu’à 2 cartes de la même série de ta pioche sur le plateau."
       },
       "scorch": {
         "name": "Coup de grâce",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Brûlure",
         "text": "Détruit l'unité la plus forte de l'adversaire (toutes en cas d'égalité). Les héros sont épargnés et ton camp n'est jamais touché."
+      },
+      "decoy": {
+        "name": "Leurre",
+        "text": "Reprend en main l’une de tes unités du plateau pour la rejouer plus tard. Fonctionne aussi sur un Infiltré adverse. Les héros ne peuvent pas être repris."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} a ranimé {card}",
       "muster": "{who} en a rassemblé {n} de plus",
       "draw": "{who} a pioché {n}",
-      "round": "Manche {n} : {a} – {b}"
+      "round": "Manche {n} : {a} – {b}",
+      "decoy": "{who} a repris {card}"
     },
     "redraw": {
       "title": "Ta main de départ",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Ton deck",
       "collection": "Mon deck",
-      "collectionText": "Tes propres cartes : de 22 à 25, avec au plus 1 Mythique, 2 Légendaires et 4 Épiques.",
+      "collectionText": "Tes propres cartes : de 22 à 25, avec au plus 1 Mythique, 2 Légendaires, 4 Épiques et 3 de la même capacité.",
       "tooFew": "Tu possèdes {n} cartes ; un deck en demande au moins {min}. Ouvre encore quelques boosters !",
       "starter": "Deck de départ",
       "starterText": "25 cartes au hasard dans tout le catalogue, pour un combat équilibré.",
@@ -2079,7 +2084,8 @@
       "less": "Un {name} de moins",
       "add": "Un {name} de plus",
       "empty": "Aucune carte pour l’instant : touche des cartes dans ta collection.",
-      "remove": "Retirer {name}"
+      "remove": "Retirer {name}",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Contre l’ordinateur",
@@ -2118,11 +2124,11 @@
       "rowsText": "Chaque carte appartient à une rangée (indiquée sur la carte). La météo et les cors touchent toute une rangée.",
       "hero": "Les cartes Mythiques sont des héros : rien ne change leur force et Brûlure ne peut pas les détruire.",
       "bondTitle": "Lien Kizuna.",
-      "bond": "Chaque unité gagne +1 pour chaque autre unité de la même série de ton côté : les séries complètes se renforcent ensemble.",
+      "bond": "Chaque unité gagne +1 pour chaque autre unité de la même série de ton côté, jusqu’à +3 : les séries complètes se renforcent ensemble.",
       "deckTitle": "Deck.",
-      "deck": "De 22 à 25 de tes propres cartes, avec au plus 1 Mythique, 2 Légendaires et 4 Épiques, plus jusqu’à 6 tactiques (2 identiques au maximum).",
+      "deck": "De 22 à 25 de tes propres cartes, avec au plus 1 Mythique, 2 Légendaires, 4 Épiques et 3 cartes de la même capacité, plus jusqu’à 6 tactiques (2 identiques au maximum).",
       "abilities": "Capacités des cartes",
-      "tactics": "Tactiques (dans chaque deck)"
+      "tactics": "Tactiques"
     },
     "errors": {
       "unknown": "Ce coup n’est pas autorisé.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "Plus d’échanges.",
       "notInHand": "Cette carte n’est pas dans ta main.",
       "emptyDeck": "Ton deck est vide.",
-      "invalidDeck": "Ton deck enfreint les règles de deck. Corrige-le dans le constructeur de deck."
-    }
+      "invalidDeck": "Ton deck enfreint les règles de deck. Corrige-le dans le constructeur de deck.",
+      "pickTarget": "Choisis d’abord une cible.",
+      "noDecoyTarget": "Tu n’as aucune unité sur le plateau à reprendre."
+    },
+    "pickRevive": "Qui revient ?",
+    "pickReviveText": "Touche une unité tombée pour la ramener avec ton Soigneur.",
+    "pickDecoy": "Touche l’une de tes unités"
   },
   "banned": {
     "title": "Ton compte est banni",

@@ -1986,7 +1986,7 @@
       },
       "medic": {
         "name": "Medyk",
-        "text": "Przywraca na planszę twoją najsilniejszą poległą jednostkę."
+        "text": "Przywraca na planszę wybraną poległą jednostkę."
       },
       "morale": {
         "name": "Otucha",
@@ -1994,7 +1994,7 @@
       },
       "muster": {
         "name": "Zbiórka",
-        "text": "Zagrywa też wszystkie pozostałe karty z tej samej serii z ręki i z talii."
+        "text": "Przywołuje też na planszę do 2 kart z tej samej serii z twojej talii."
       },
       "scorch": {
         "name": "Egzekutor",
@@ -2029,6 +2029,10 @@
       "burn": {
         "name": "Podpalenie",
         "text": "Niszczy najsilniejszą jednostkę przeciwnika (przy remisie wszystkie). Bohaterowie są bezpieczni, a twoja strona nigdy nie obrywa."
+      },
+      "decoy": {
+        "name": "Wabik",
+        "text": "Zabiera jedną z twoich jednostek z planszy z powrotem na rękę, by zagrać ją później jeszcze raz. Działa też na wrogiego Infiltratora. Bohaterów nie da się zabrać."
       }
     },
     "log": {
@@ -2039,7 +2043,8 @@
       "revive": "{who} wskrzesił(a) {card}",
       "muster": "{who} zebrał(a) jeszcze {n}",
       "draw": "{who} dobrał(a) {n}",
-      "round": "Runda {n}: {a} – {b}"
+      "round": "Runda {n}: {a} – {b}",
+      "decoy": "{who} zabrał z powrotem {card}"
     },
     "redraw": {
       "title": "Twoja ręka startowa",
@@ -2050,7 +2055,7 @@
     "deck": {
       "title": "Twoja talia",
       "collection": "Moja talia",
-      "collectionText": "Twoje własne karty: od 22 do 25, w tym najwyżej 1 Mityczna, 2 Legendarne i 4 Epickie.",
+      "collectionText": "Twoje własne karty: od 22 do 25, w tym najwyżej 1 Mityczna, 2 Legendarne, 4 Epickie i 3 o tej samej zdolności.",
       "tooFew": "Masz {n} kart, a talia potrzebuje co najmniej {min}. Otwórz jeszcze kilka boosterów!",
       "starter": "Talia startowa",
       "starterText": "25 losowych kart z całego katalogu, na wyrównaną walkę.",
@@ -2079,7 +2084,8 @@
       "less": "Jedna {name} mniej",
       "add": "Jedna {name} więcej",
       "empty": "Brak kart: stukaj karty w swojej kolekcji.",
-      "remove": "Usuń {name}"
+      "remove": "Usuń {name}",
+      "abilityCap": "{name} {n}/{max}"
     },
     "ai": {
       "title": "Z komputerem",
@@ -2118,11 +2124,11 @@
       "rowsText": "Każda karta należy do jednego rzędu (widać to na karcie). Pogoda i rogi działają na cały rząd.",
       "hero": "Mityczne karty to bohaterowie: nic nie zmienia ich siły, a Podpalenie ich nie niszczy.",
       "bondTitle": "Więź Kizuna.",
-      "bond": "Każda jednostka dostaje +1 za każdą inną jednostkę z tej samej serii po twojej stronie, więc zestawy z jednej serii wzmacniają się razem.",
+      "bond": "Każda jednostka dostaje +1 za każdą inną jednostkę z tej samej serii po twojej stronie, maksymalnie +3, więc zestawy z jednej serii wzmacniają się razem.",
       "deckTitle": "Talia.",
-      "deck": "Od 22 do 25 twoich własnych kart, w tym najwyżej 1 Mityczna, 2 Legendarne i 4 Epickie, plus do 6 taktyk (po 2 takie same).",
+      "deck": "Od 22 do 25 twoich własnych kart, w tym najwyżej 1 Mityczna, 2 Legendarne, 4 Epickie i 3 karty o tej samej zdolności, plus do 6 taktyk (po 2 takie same).",
       "abilities": "Zdolności kart",
-      "tactics": "Taktyki (w każdej talii)"
+      "tactics": "Taktyki"
     },
     "errors": {
       "unknown": "Ten ruch jest niedozwolony.",
@@ -2132,8 +2138,13 @@
       "noRedraws": "Brak wymian.",
       "notInHand": "Tej karty nie ma na twojej ręce.",
       "emptyDeck": "Twoja talia jest pusta.",
-      "invalidDeck": "Twoja talia łamie zasady budowy talii. Popraw ją w kreatorze talii."
-    }
+      "invalidDeck": "Twoja talia łamie zasady budowy talii. Popraw ją w kreatorze talii.",
+      "pickTarget": "Najpierw wybierz cel.",
+      "noDecoyTarget": "Nie masz na planszy jednostki, którą można zabrać."
+    },
+    "pickRevive": "Kto wraca?",
+    "pickReviveText": "Stuknij poległą jednostkę, by przywrócić ją Medykiem.",
+    "pickDecoy": "Stuknij jedną ze swoich jednostek"
   },
   "banned": {
     "title": "Twoje konto jest zbanowane",

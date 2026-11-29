@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardData } from "@/components/card/CardView";
-import { toUnit } from "@/lib/duel/cards";
+import { abilityOf, toUnit } from "@/lib/duel/cards";
 import { autoList, canAdd, canAddTactic, deckIssues, deckOk, sanitize, toDeck } from "@/lib/duel/deck";
 import type { Rarity } from "@/lib/game/types";
 
@@ -43,6 +43,23 @@ describe("deck rules", () => {
     expect(canAdd(Array.from({ length: 25 }, (_, i) => card(i, "common")), card(99, "common"))).toBe(false);
     expect(canAddTactic(["burn", "burn"], "burn")).toBe(false);
     expect(canAddTactic(["frost", "fog", "storm", "clear", "horn", "burn"], "fog")).toBe(false);
+  });
+
+  it("allows at most 3 units with the same ability", () => {
+    // uncommons/rares with a known ability, worked out from their number
+    const healers = Array.from({ length: 400 }, (_, i) => card(i + 1000, "rare")).filter((c) => abilityOf(c.number, c.rarity) === "medic");
+    expect(canAdd(healers.slice(0, 3), healers[3])).toBe(false);
+    expect(canAdd(healers.slice(0, 2), healers[3])).toBe(true);
+    const units = [...healers.slice(0, 4), ...Array.from({ length: 20 }, (_, i) => card(i + 100, "common"))];
+    expect(deckIssues(units, [])).toEqual([{ kind: "ability", ability: "medic", n: 4, max: 3 }]);
+    expect(deckOk(units.map(toUnit))).toBe(false);
+  });
+
+  it("auto-fill never puts 4 of one ability in a deck", () => {
+    const many = Array.from({ length: 200 }, (_, i) => card(i + 2000, "rare", 90));
+    const units = autoList([...many, ...owned]).cards.map((id) => [...many, ...owned].find((c) => c.id === id)!);
+    expect(units).toHaveLength(25);
+    expect(deckIssues(units, [])).toEqual([]);
   });
 
   it("rejects a wire deck over the caps or with a card twice", () => {

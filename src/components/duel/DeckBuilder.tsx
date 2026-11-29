@@ -5,8 +5,8 @@ import { Check, Minus, Plus, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CardData } from "@/components/card/CardView";
 import { COLOR } from "@/components/card/rarityColor";
-import { DECK_SIZE, MIN_DECK, TACTICS, toUnit, type Tactic } from "@/lib/duel/cards";
-import { autoList, canAdd, canAddTactic, CAPPED, deckIssues, RARITY_CAP, TACTIC_MAX, type DeckList } from "@/lib/duel/deck";
+import { ABILITY_MAX, DECK_SIZE, MIN_DECK, TACTICS, toUnit, type Ability, type Tactic } from "@/lib/duel/cards";
+import { abilityCounts, autoList, canAdd, canAddTactic, CAPPED, deckIssues, RARITY_CAP, TACTIC_MAX, type DeckList } from "@/lib/duel/deck";
 import { RARITIES, type Rarity } from "@/lib/game/types";
 import { ABILITY_ICON, DuelCardChip, TACTIC_ICON, TACTIC_TINT } from "./DuelCardChip";
 
@@ -39,6 +39,7 @@ export function DeckBuilder({
   const inDeck = new Set(cards);
   const issues = deckIssues(units, tactics);
   const count = (r: Rarity) => units.filter((u) => u.rarity === r).length;
+  const perAbility = Object.entries(abilityCounts(units)) as [Ability, number][];
   const strength = units.reduce((s, c) => s + toUnit(c).base, 0);
   // series with 2+ cards in the deck: each gets the Kizuna bond
   const perSeries = new Map<number, number>();
@@ -97,6 +98,11 @@ export function DeckBuilder({
         {chip(t("builder.units", { n: units.length, min: MIN_DECK, max: DECK_SIZE }), units.length >= MIN_DECK && units.length <= DECK_SIZE, units.length > DECK_SIZE)}
         {CAPPED.map((r) => (
           <span key={r}>{chip(`${tr(r)} ${count(r)}/${RARITY_CAP[r]}`, count(r) <= RARITY_CAP[r]!, count(r) > RARITY_CAP[r]!)}</span>
+        ))}
+        {perAbility.map(([a, n]) => (
+          <span key={a} title={t(`ability.${a}.text`)}>
+            {chip(t("builder.abilityCap", { name: t(`ability.${a}.name`), n, max: ABILITY_MAX }), n <= ABILITY_MAX, n > ABILITY_MAX)}
+          </span>
         ))}
         {chip(t("builder.tactics", { n: tactics.length, max: TACTIC_MAX }), true, tactics.length > TACTIC_MAX)}
         <span className="ml-auto flex items-center gap-3 text-xs text-common">

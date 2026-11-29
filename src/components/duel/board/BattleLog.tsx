@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag, Flame, HeartPulse, Layers, Trophy, Users } from "lucide-react";
+import { Flag, Flame, HeartPulse, Layers, Trophy, Undo2, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { other, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
@@ -24,6 +24,8 @@ export function useSay(names: string[], side: Side) {
         return t("log.muster", { who: who(e.side), n: e.count });
       case "draw":
         return t("log.draw", { who: who(e.side), n: e.count });
+      case "decoy":
+        return t("log.decoy", { who: who(e.side), card: e.card });
       case "round":
         return t("log.round", { n: e.round, a: e.scores[side], b: e.scores[other(side)] });
     }
@@ -51,6 +53,8 @@ function Icon({ e }: { e: LogEntry }) {
       return <Users className={`${cls} text-cta`} aria-hidden />;
     case "draw":
       return <Layers className={cls} aria-hidden />;
+    case "decoy":
+      return <Undo2 className={cls} style={{ color: TACTIC_TINT.decoy }} aria-hidden />;
     case "round":
       return <Trophy className={`${cls} text-legendary`} aria-hidden />;
   }

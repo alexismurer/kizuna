@@ -1,9 +1,9 @@
 import type { CardData } from "@/components/card/CardView";
 import type { Rarity } from "@/lib/game/types";
-import { DECK_SIZE, MIN_DECK, TACTICS, toUnit, type DeckCard, type Tactic } from "./cards";
+import { ABILITY_MAX, abilityOf, DECK_SIZE, DEFAULT_TACTICS, MIN_DECK, TACTICS, toUnit, type Ability, type DeckCard, type Tactic } from "./cards";
 
-// Deck rules: 22–25 units, at most 1 Mythic, 2 Legendary and 4 Epic, up to 6 tactics (2 of a kind).
-// The caps keep a big collection from turning into an unbeatable deck.
+// Deck rules: 22–25 units, at most 1 Mythic, 2 Legendary and 4 Epic, at most 3 units of one ability,
+// up to 6 tactics (2 of a kind). The caps keep a big collection from turning into an unbeatable deck.
 export const RARITY_CAP: Partial<Record<Rarity, number>> = { mythic: 1, legendary: 2, epic: 4 };
 export const CAPPED: Rarity[] = ["mythic", "legendary", "epic"];
 export const TACTIC_MAX = 6;
@@ -12,10 +12,15 @@ export const TACTIC_COPIES = 2;
 // what a player saves: owned card ids plus the tactics they picked
 export type DeckList = { cards: number[]; tactics: Tactic[] };
 
+// a catalog card or a deck unit: either knows its ability (a catalog card works it out from its number)
+type Capped = { rarity: Rarity; number: number; ability?: Ability | null };
+const abilityFor = (u: Capped): Ability | null => (u.ability !== undefined ? u.ability : abilityOf(u.number, u.rarity));
+
 export type DeckIssue =
   | { kind: "tooFew"; n: number }
   | { kind: "tooMany"; n: number }
   | { kind: "rarity"; rarity: Rarity; n: number; max: number }
+  | { kind: "ability"; ability: Ability; n: number; max: number }
   | { kind: "tactics"; n: number }
   | { kind: "tacticCopies"; tactic: Tactic };
 
@@ -25,7 +30,17 @@ const countBy = <T, K extends string>(list: T[], key: (x: T) => K) => {
   return out;
 };
 
-export function deckIssues(units: { rarity: Rarity }[], tactics: Tactic[]): DeckIssue[] {
+// how many units of each ability the deck holds
+export function abilityCounts(units: Capped[]): Partial<Record<Ability, number>> {
+  const out: Partial<Record<Ability, number>> = {};
+  for (const u of units) {
+    const a = abilityFor(u);
+    if (a) out[a] = (out[a] ?? 0) + 1;
+  }
+  return out;
+}
+
+export function deckIssues(units: Capped[], tactics: Tactic[]): DeckIssue[] {
   const issues: DeckIssue[] = [];
   if (units.length < MIN_DECK) issues.push({ kind: "tooFew", n: units.length });
   if (units.length > DECK_SIZE) issues.push({ kind: "tooMany", n: units.length });
@@ -34,6 +49,9 @@ export function deckIssues(units: { rarity: Rarity }[], tactics: Tactic[]): Deck
     const max = RARITY_CAP[r]!;
     if ((rarities[r] ?? 0) > max) issues.push({ kind: "rarity", rarity: r, n: rarities[r], max });
   }
+  for (const [a, n] of Object.entries(abilityCounts(units)) as [Ability, number][]) {
+    if (n > ABILITY_MAX) issues.push({ kind: "ability", ability: a, n, max: ABILITY_MAX });
+  }
   if (tactics.length > TACTIC_MAX) issues.push({ kind: "tactics", n: tactics.length });
   const kinds = countBy(tactics, (t) => t);
   for (const t of TACTICS) if ((kinds[t] ?? 0) > TACTIC_COPIES) issues.push({ kind: "tacticCopies", tactic: t });
@@ -41,17 +59,17 @@ export function deckIssues(units: { rarity: Rarity }[], tactics: Tactic[]): Deck
 }
 
 // Can this card join the deck without breaking a cap or the size limit?
-export function canAdd(units: { rarity: Rarity }[], card: { rarity: Rarity }): boolean {
+export function canAdd(units: Capped[], card: Capped): boolean {
   if (units.length >= DECK_SIZE) return false;
   const max = RARITY_CAP[card.rarity];
-  return max === undefined || units.filter((u) => u.rarity === card.rarity).length < max;
+  if (max !== undefined && units.filter((u) => u.rarity === card.rarity).length >= max) return false;
+  const a = abilityFor(card);
+  return !a || (abilityCounts(units)[a] ?? 0) < ABILITY_MAX;
 }
 
 export function canAddTactic(tactics: Tactic[], t: Tactic): boolean {
   return tactics.length < TACTIC_MAX && tactics.filter((x) => x === t).length < TACTIC_COPIES;
 }
-
-export const DEFAULT_TACTICS: Tactic[] = [...TACTICS];
 
 // The strongest legal deck from what you own (used until you build your own).
 export function autoList(owned: CardData[]): DeckList {
