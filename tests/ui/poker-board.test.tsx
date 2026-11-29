@@ -83,4 +83,33 @@ describe("Poker board", () => {
     expect(pokerPick).toHaveBeenCalledWith("daily", "r1", 1);
     expect(screen.getByText(/Round 2/)).toBeInTheDocument();
   });
+
+  it("focuses the first perk and locks Play and Swap while an offer is open", async () => {
+    const offer: PkView["offer"] = [{ id: "extra_play" }, { id: "pairs_x2" }, { id: "big_hand" }];
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, roundScore: 300, cleared: 1, offer }, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    const perks = within(screen.getByRole("dialog", { name: "Pick a perk" })).getAllByRole("button");
+    expect(perks[0]).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: /Gojo/ }));
+    expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Swap" })).toBeDisabled();
+  });
+
+  it("marks ladder points as a base the cards add to", async () => {
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    const row = screen.getByText("2 of a series").closest("li")!;
+    expect(row).toHaveTextContent(`${HANDS.pair.points}+ cards`);
+  });
+
+  it("shows a perk's text when its chip is tapped", async () => {
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, perks: [{ id: "big_hand" }] }, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    expect(screen.queryByText("You hold 9 cards instead of 8.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Bigger hand/ }));
+    expect(screen.getByText("You hold 9 cards instead of 8.")).toBeInTheDocument();
+  });
 });

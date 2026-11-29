@@ -2570,7 +2570,9 @@
         "next": "Dalej",
         "skip": "Pomiń",
         "done": "Jasne"
-      }
+      },
+      "plusCards": "+ karty",
+      "ladderNote": "Punkty bazowe. Karty z kombinacji dodają więcej."
     },
     "dailyHand": {
       "name": "Ręka dnia",

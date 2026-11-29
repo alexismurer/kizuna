@@ -36,7 +36,10 @@ export function ComboLadder({ active, perks, compact }: { active: HandName | nul
               <b className={`block text-sm leading-tight ${on ? "text-white" : ""}`}>{tp(`hand.${h}`)}</b>
               <span className="block text-[11px] leading-snug text-common">{tp(`handText.${h}`)}</span>
             </span>
-            <span className={`relative shrink-0 font-mono text-sm font-bold ${on ? "text-legendary" : "text-rare"}`}>{format.number(comboPoints(h, perks))}</span>
+            <span className="relative flex shrink-0 flex-col items-end leading-none">
+              <span className={`font-mono text-sm font-bold ${on ? "text-legendary" : "text-rare"}`}>{format.number(comboPoints(h, perks))}</span>
+              <span className="mt-0.5 text-[10px] text-common">{tp("plusCards")}</span>
+            </span>
           </li>
         );
       })}
@@ -48,7 +51,7 @@ export function ComboLadder({ active, perks, compact }: { active: HandName | nul
       <aside className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-black/25 p-2">
         <p className="px-2.5 pt-1 text-xs font-semibold tracking-wide text-common uppercase">{tp("handsTable")}</p>
         {list}
-        <p className="px-2.5 pb-1 text-[11px] leading-snug text-common">{tp("formula")}</p>
+        <p className="px-2.5 pb-1 text-[11px] leading-snug text-common">{tp("ladderNote")}</p>
       </aside>
     );
   }
@@ -68,7 +71,7 @@ export function ComboLadder({ active, perks, compact }: { active: HandName | nul
           >
             {active && (
               <>
-                {tp(`hand.${active}`)} <span className="font-mono text-legendary">{format.number(comboPoints(active, perks))}</span>
+                {tp(`hand.${active}`)} <span className="font-mono text-legendary">{format.number(comboPoints(active, perks))}</span> <span className="text-[10px] font-normal text-common">{tp("plusCards")}</span>
               </>
             )}
           </motion.span>
@@ -79,7 +82,7 @@ export function ComboLadder({ active, perks, compact }: { active: HandName | nul
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-1 pb-1">
             {list}
-            <p className="px-2.5 py-1 text-[11px] leading-snug text-common">{tp("formula")}</p>
+            <p className="px-2.5 py-1 text-[11px] leading-snug text-common">{tp("ladderNote")}</p>
           </motion.div>
         )}
       </AnimatePresence>

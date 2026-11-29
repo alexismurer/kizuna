@@ -2570,7 +2570,9 @@
         "next": "Suivant",
         "skip": "Passer",
         "done": "C'est parti"
-      }
+      },
+      "plusCards": "+ cartes",
+      "ladderNote": "Points de base. Les cartes du combo en ajoutent par-dessus."
     },
     "dailyHand": {
       "name": "Main du jour",

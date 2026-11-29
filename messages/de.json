@@ -2570,7 +2570,9 @@
         "next": "Weiter",
         "skip": "Überspringen",
         "done": "Verstanden"
-      }
+      },
+      "plusCards": "+ Karten",
+      "ladderNote": "Grundpunkte. Die Karten der Kombo bringen noch mehr dazu."
     },
     "dailyHand": {
       "name": "Tageshand",

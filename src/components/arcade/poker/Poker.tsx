@@ -8,7 +8,7 @@ import { COLOR as RARITY_COLOR } from "@/components/card/rarityColor";
 import { Link, useRouter } from "@/i18n/navigation";
 import { pokerAct, pokerPick, pokerStart, type FinishResult, type PokerHelp, type PokerMode } from "@/lib/actions/arcade";
 import { evaluate, type PkCard, type PkView } from "@/lib/arcade/poker/engine";
-import { PERKS } from "@/lib/arcade/poker/perks";
+import { PERKS, type PerkId } from "@/lib/arcade/poker/perks";
 import type { Genre } from "@/lib/arcade/server";
 import { arcadeSfx } from "@/lib/arcade/sfx";
 import { usePrefs } from "@/lib/fx/prefs";
@@ -80,6 +80,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
   const [cleared, setCleared] = useState(false);
   const [shaking, setShaking] = useState(false);
   const [exit, setExit] = useState<Exit>("play");
+  const [perkOpen, setPerkOpen] = useState<PerkId | null>(null);
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
@@ -185,6 +186,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
   }, [view]);
 
   const perks = view?.perks ?? [];
+  const openPerk = perks.find((p) => p.id === perkOpen);
   const preview = view && picked.length > 0 ? evaluate(picked.map((i) => view.hand[i]), perks) : null;
   const toggle = (i: number) => {
     const next = picked.includes(i) ? picked.filter((x) => x !== i) : picked.length < 5 ? [...picked, i] : picked;
@@ -200,6 +202,32 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
   ];
 
   const rounds = view ? [...new Set(view.played.map((p) => p.round))] : [];
+
+  const actions = view && (
+    <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
+      <button
+        type="button"
+        disabled={locked || picked.length === 0 || view.discardsLeft === 0}
+        onClick={() => act("discard")}
+        className="h-12 flex-1 rounded-full border border-white/20 font-bold disabled:opacity-40 sm:w-32 sm:flex-none"
+      >
+        {tp("discard")}
+      </button>
+      <div className="relative flex-1 sm:w-40 sm:flex-none">
+        <motion.button
+          type="button"
+          disabled={locked || picked.length === 0}
+          onClick={() => act("play")}
+          whileTap={{ scale: 0.95 }}
+          className={`h-12 w-full rounded-full font-extrabold text-white disabled:opacity-40 ${coach === 1 ? "ring-2 ring-legendary ring-offset-2 ring-offset-panel" : ""}`}
+          style={{ background: color }}
+        >
+          {tp("play")}
+        </motion.button>
+        {coach === 1 && <Coach step={1} onNext={() => setCoach(2)} onSkip={endCoach} />}
+      </div>
+    </div>
+  );
 
   return (
     <GameShell
@@ -276,25 +304,42 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
             </div>
 
             {perks.length > 0 && (
-              <ul className="flex flex-wrap gap-1.5">
-                {perks.map((p) => {
-                  const { icon: PIcon, color: pc } = perkLook(p);
-                  const c = perkCopy(p);
-                  return (
-                    <motion.li
-                      key={p.id}
-                      initial={calm ? false : { scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      title={c.text}
-                      className="flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-bold"
-                      style={{ color: pc, borderColor: `color-mix(in srgb, ${pc} 50%, transparent)`, background: `color-mix(in srgb, ${pc} 12%, transparent)` }}
+              <div className="flex flex-col gap-1.5">
+                <ul className="flex flex-wrap gap-1.5">
+                  {perks.map((p) => {
+                    const { icon: PIcon, color: pc } = perkLook(p);
+                    const c = perkCopy(p);
+                    return (
+                      <motion.li key={p.id} initial={calm ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                        <button
+                          type="button"
+                          title={c.text}
+                          aria-expanded={perkOpen === p.id}
+                          onClick={() => setPerkOpen(perkOpen === p.id ? null : p.id)}
+                          className="flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-bold"
+                          style={{ color: pc, borderColor: `color-mix(in srgb, ${pc} ${perkOpen === p.id ? 90 : 50}%, transparent)`, background: `color-mix(in srgb, ${pc} 12%, transparent)` }}
+                        >
+                          <PIcon className="h-3.5 w-3.5" aria-hidden />
+                          <span className="text-white">{c.name}</span>
+                        </button>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+                <AnimatePresence initial={false}>
+                  {openPerk && (
+                    <motion.p
+                      key={openPerk.id}
+                      initial={calm ? false : { opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="w-fit rounded-lg bg-black/40 px-2.5 py-1 text-xs text-common"
                     >
-                      <PIcon className="h-3.5 w-3.5" aria-hidden />
-                      <span className="text-white">{c.name}</span>
-                    </motion.li>
-                  );
-                })}
-              </ul>
+                      {perkCopy(openPerk).text}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
             )}
 
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
@@ -311,7 +356,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
                   {preview.scoring.length < picked.length && <p className="text-xs text-common">{tp("notCounting")}</p>}
                 </>
               ) : (
-                <p className="max-w-sm text-sm text-common">{tp("hint")}</p>
+                <p className="max-w-sm text-xs text-common sm:text-sm">{tp("hint")}</p>
               )}
               {mode === "practice" && helpOn && help.length > 0 && (
                 <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -334,8 +379,8 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
             </div>
 
             <div className="relative">{coach === 0 && <Coach step={0} onNext={() => setCoach(1)} onSkip={endCoach} />}</div>
-            <div className={`grid gap-2 ${view.hand.length > 8 ? "grid-cols-5 lg:grid-cols-9" : "grid-cols-4 lg:grid-cols-8"}`}>
-              <AnimatePresence custom={exit}>
+            <div className={`relative grid gap-2 ${view.hand.length > 8 ? "grid-cols-5 lg:grid-cols-9" : "grid-cols-4 lg:grid-cols-8"}`}>
+              <AnimatePresence custom={exit} mode="popLayout">
                 {order.map((i) => (
                   <Card
                     key={view.hand[i].id}
@@ -364,30 +409,10 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
                   {tp(helpOn ? "helpOn" : "helpOff")}
                 </button>
               )}
-              <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
-                <button
-                  type="button"
-                  disabled={locked || picked.length === 0 || view.discardsLeft === 0}
-                  onClick={() => act("discard")}
-                  className="h-12 flex-1 rounded-full border border-white/20 font-bold disabled:opacity-40 sm:w-32 sm:flex-none"
-                >
-                  {tp("discard")}
-                </button>
-                <div className="relative flex-1 sm:w-40 sm:flex-none">
-                  <motion.button
-                    type="button"
-                    disabled={locked || picked.length === 0}
-                    onClick={() => act("play")}
-                    whileTap={{ scale: 0.95 }}
-                    className={`h-12 w-full rounded-full font-extrabold text-white disabled:opacity-40 ${coach === 1 ? "ring-2 ring-legendary ring-offset-2 ring-offset-panel" : ""}`}
-                    style={{ background: color }}
-                  >
-                    {tp("play")}
-                  </motion.button>
-                  {coach === 1 && <Coach step={1} onNext={() => setCoach(2)} onSkip={endCoach} />}
-                </div>
-              </div>
+              {!compact && actions}
             </div>
+            {/* room for the fixed action bar on mobile */}
+            {compact && <div className="h-14 shrink-0" aria-hidden />}
           </div>
 
           {!compact && (
@@ -396,6 +421,13 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
             </div>
           )}
         </motion.div>
+      )}
+
+      {/* mobile: Swap / Play stay in thumb reach, above the app's bottom nav */}
+      {compact && view && !done && !(result && view.over) && !view.offer && (
+        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 px-3">
+          <div className="mx-auto max-w-md rounded-full border border-white/10 bg-panel/90 p-1.5 shadow-[0_10px_30px_rgb(0_0_0/0.5)] backdrop-blur">{actions}</div>
+        </div>
       )}
 
       {/* a cleared round: a burst and a banner, then the perk cards */}
@@ -467,13 +499,34 @@ const CARD_EXIT = {
   out: (e: Exit) => (e === "play" ? { y: -140, opacity: 0, scale: 0.85, transition: { duration: 0.4 } } : e === "discard" ? { y: 70, opacity: 0, rotate: 8, transition: { duration: 0.3 } } : { opacity: 0, transition: { duration: 0.2 } }),
 };
 
-function Card({ card, picked, idle, hint, same, calm, onClick }: { card: PkCard; picked: boolean; idle: boolean; hint: boolean; same: number; calm: boolean; onClick: () => void }) {
+// `ref` lets AnimatePresence's popLayout lift a leaving card out of the grid
+function Card({
+  ref,
+  card,
+  picked,
+  idle,
+  hint,
+  same,
+  calm,
+  onClick,
+}: {
+  ref?: React.Ref<HTMLButtonElement>;
+  card: PkCard;
+  picked: boolean;
+  idle: boolean;
+  hint: boolean;
+  same: number;
+  calm: boolean;
+  onClick: () => void;
+}) {
+  const pulse = hint && !calm;
   const tp = useTranslations("arcade.poker");
   const seal = SEAL[card.genre];
   const Seal = seal.icon;
   const color = RARITY_COLOR[card.rarity];
   return (
     <motion.button
+      ref={ref}
       type="button"
       onClick={onClick}
       layout={!calm}
@@ -483,10 +536,10 @@ function Card({ card, picked, idle, hint, same, calm, onClick }: { card: PkCard;
         y: picked ? -14 : 0,
         scale: 1,
         opacity: idle ? 0.45 : 1,
-        boxShadow: hint ? ["0 0 0 0px #f5b301aa", "0 0 0 6px #f5b30155", "0 0 0 0px #f5b301aa"] : picked ? `0 10px 30px -8px ${color}` : "0 0 0 0px #0000",
+        boxShadow: pulse ? ["0 0 0 0px #f5b301aa", "0 0 0 6px #f5b30155", "0 0 0 0px #f5b301aa"] : hint ? "0 0 0 4px #f5b30188" : picked ? `0 10px 30px -8px ${color}` : "0 0 0 0px #0000",
       }}
       exit="out"
-      transition={{ type: "spring", stiffness: 500, damping: 30, boxShadow: hint ? { duration: 1.2, repeat: Infinity } : { duration: 0.2 } }}
+      transition={{ type: "spring", stiffness: 500, damping: 30, boxShadow: pulse ? { duration: 1.2, repeat: Infinity } : { duration: 0.2 } }}
       aria-pressed={picked}
       aria-label={`${card.name}, ${card.series}`}
       className="relative flex aspect-[5/7] w-full flex-col overflow-hidden rounded-xl border-2 bg-black text-left"

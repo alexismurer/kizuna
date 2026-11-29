@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Copy, Gem, Hand, Layers, Repeat, type LucideIcon } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { PERKS, type Perk, type PerkId } from "@/lib/arcade/poker/perks";
+import { usePrefs } from "@/lib/fx/prefs";
 import { SEAL } from "./Poker";
 
 const ICON: Record<Exclude<PerkId, "genre_boost">, LucideIcon> = { extra_play: Hand, extra_swaps: Repeat, big_hand: Layers, pairs_x2: Copy, rare_bonus: Gem };
@@ -33,10 +35,20 @@ export function usePerkCopy() {
 }
 
 // The perk choice after a cleared round: three cards flip in, one tap picks.
+// There is no way to close it: a perk must be picked to go on.
 export function PerkPick({ offer, onPick, busy }: { offer: Perk[]; onPick: (i: number) => void; busy: boolean }) {
   const tp = useTranslations("arcade.poker");
   const copy = usePerkCopy();
-  const calm = useReducedMotion() ?? false;
+  const [prefs] = usePrefs();
+  const calm = (useReducedMotion() ?? false) || !prefs.animations;
+  const first = useRef<HTMLButtonElement>(null);
+  const focused = useRef(false);
+  // focus the first perk once, as soon as it can take focus (it's disabled while busy)
+  useEffect(() => {
+    if (busy || focused.current) return;
+    focused.current = true;
+    first.current?.focus();
+  }, [busy]);
   return (
     <motion.div
       role="dialog"
@@ -58,6 +70,7 @@ export function PerkPick({ offer, onPick, busy }: { offer: Perk[]; onPick: (i: n
           return (
             <motion.button
               key={`${p.id}-${p.genre ?? ""}`}
+              ref={i === 0 ? first : undefined}
               type="button"
               disabled={busy}
               onClick={() => onPick(i)}

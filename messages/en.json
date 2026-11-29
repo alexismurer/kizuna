@@ -2570,7 +2570,9 @@
         "next": "Next",
         "skip": "Skip",
         "done": "Got it"
-      }
+      },
+      "plusCards": "+ cards",
+      "ladderNote": "Base points. The cards in the combo add more on top."
     },
     "dailyHand": {
       "name": "Daily hand",

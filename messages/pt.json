@@ -2570,7 +2570,9 @@
         "next": "Seguinte",
         "skip": "Saltar",
         "done": "Percebi"
-      }
+      },
+      "plusCards": "+ cartas",
+      "ladderNote": "Pontos base. As cartas do combo somam mais por cima."
     },
     "dailyHand": {
       "name": "Mão do dia",
