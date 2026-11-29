@@ -357,3 +357,84 @@ export async function adminBoss() {
 export async function adminSaveBoss(kind: "weekly" | "secret", cardId: number | null, hp: number | null, damage: number) {
   return call<AdminBoss>("admin_save_boss", { p_kind: kind, p_card_id: cardId, p_hp: hp, p_damage: damage });
 }
+
+// moderation insights (migration 0094)
+export type AdminPartner = {
+  id: string;
+  username: string;
+  bannedAt: string | null;
+  trades: number;
+  cardsIn: number;
+  cardsOut: number;
+  valueIn: number;
+  valueOut: number;
+  currencyNet: number;
+  linked: boolean;
+};
+export type FingerprintKind = "ip" | "device";
+export type AdminLinked = { id: string; username: string; bannedAt: string | null; kinds: FingerprintKind[]; lastAt: string; trades: number };
+export type AdminOverview = {
+  trades: {
+    proposed: number;
+    received: number;
+    accepted: number;
+    declined: number;
+    open: number;
+    partners: number;
+    cardsIn: number;
+    cardsOut: number;
+    valueIn: number;
+    valueOut: number;
+    currencyNet: number;
+    lastAt: string | null;
+  };
+  topPartners: AdminPartner[];
+  market: {
+    listingsSold: number;
+    listingsRevenue: number;
+    listingsBought: number;
+    listingsSpent: number;
+    listingsOpen: number;
+    auctionsSold: number;
+    auctionsRevenue: number;
+    auctionsWon: number;
+    auctionsSpent: number;
+    bids: number;
+    ordersFilled: number;
+    ordersSoldInto: number;
+    topSeller: { username: string; count: number; spent: number } | null;
+  };
+  boss: {
+    damage: number;
+    secretDamage: number;
+    weeks: number;
+    best: number;
+    bestRank: number | null;
+    claims: number;
+    recent: { week: string; card: string; damage: number; secretDamage: number; rank: number; defeated: boolean }[];
+  };
+  games: { game: string; mode: string; played: number; wins: number; losses: number; draws: number; lastAt: string }[];
+  arcade: { game: string; runs: number; best: number | null; tickets: number }[];
+  social: { friends: number; pendingFriends: number; chatMessages: number; dmsSent: number; dmsReceived: number; missionsClaimed: number; wishlist: number };
+  ledger: { kind: string; count: number; currency: number; cards: number }[];
+  recentLedger: { at: string; kind: string; currency: number; card: string | null; cards: number }[];
+  fingerprints: { ips: number; devices: { label: string | null; short: string; firstAt: string; lastAt: string; hits: number }[]; firstAt: string | null };
+  linked: AdminLinked[];
+};
+export type AdminTradePair = {
+  receiver: { id: string; username: string; bannedAt: string | null };
+  giver: { id: string; username: string; bannedAt: string | null };
+  trades: number;
+  lastAt: string;
+  received: number;
+  returned: number;
+  cardsReceived: number;
+  cardsReturned: number;
+  gap: number;
+  skew: number;
+  linked: FingerprintKind[];
+};
+
+export async function adminPlayerOverview(id: string) {
+  return call<AdminOverview>("admin_player_overview", { p_id: id });
+}

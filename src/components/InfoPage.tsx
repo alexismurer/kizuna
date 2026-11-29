@@ -1,7 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
 // the date shown as "Last updated" on the rules, rarities and legal pages
-export const INFO_UPDATED = new Date("2026-11-21T12:00:00Z");
+export const INFO_UPDATED = new Date("2026-11-29T12:00:00Z");
 
 // A plain reading page: eyebrow, title, intro, optional extra block, then titled sections.
 export async function InfoPage({

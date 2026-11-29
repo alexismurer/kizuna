@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, Coins, Gift, Images, MessagesSquare, Skull, Sparkles, Ticket, Users, Wand2, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Coins, Gift, Images, MessagesSquare, Skull, Sparkles, Ticket, Users, Wand2, type LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 const LOOK: Record<string, [Icon: LucideIcon, color: string]> = {
   players: [Users, "var(--color-legendary)"],
+  trades: [ArrowLeftRight, "var(--color-rare)"],
   invites: [Ticket, "var(--color-rare)"],
   currency: [Coins, "var(--color-legendary)"],
   cards: [Gift, "var(--color-epic)"],

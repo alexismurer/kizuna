@@ -1264,7 +1264,8 @@
       "awakenings": "Despertares",
       "bosses": "Chefes",
       "chat": "Chat",
-      "art": "Imagens das cartas"
+      "art": "Imagens das cartas",
+      "trades": "Trocas"
     },
     "errors": {
       "not_admin": "Você não é administrador.",
@@ -1634,6 +1635,113 @@
       "resetDamage": "Zerar",
       "save": "Salvar chefe",
       "saved": "Salvo."
+    },
+    "insights": {
+      "loading": "Carregando detalhes do jogador",
+      "loadError": "Não foi possível carregar a visão detalhada.",
+      "never": "nunca",
+      "banned": "Banido",
+      "kinds": {
+        "ip": "Mesmo IP",
+        "device": "Mesmo dispositivo",
+        "linked": "Vinculada"
+      },
+      "linked": {
+        "title": "Contas vinculadas",
+        "warning": "{count, plural, one {Compartilha IP ou dispositivo com # outra conta} other {Compartilha IP ou dispositivo com # outras contas}}",
+        "trades": "{count, plural, one {# troca} other {# trocas}}",
+        "none": "Nenhum IP ou dispositivo em comum. Monitorado desde {since}.",
+        "noData": "Nenhuma impressão digital de login registrada ainda."
+      },
+      "trades": {
+        "title": "Trocas",
+        "accepted": "Aceitas",
+        "split": "{proposed} enviadas · {received} recebidas",
+        "partners": "Parceiros",
+        "valueIn": "Valor recebido",
+        "valueOut": "Valor dado",
+        "cards": "{count, plural, one {# carta} other {# cartas}}",
+        "currencyNet": "Moedas líquidas",
+        "declined": "Recusadas",
+        "open": "{count} em aberto",
+        "top": "Mais trocas com",
+        "flowHint": "Parte verde: o que este jogador recebeu",
+        "got": "Recebeu {value} ({cards} cartas)",
+        "gave": "Deu {value} ({cards} cartas)",
+        "coins": "Moedas: {value}"
+      },
+      "market": {
+        "title": "Mercado",
+        "sold": "Vendidas",
+        "bought": "Compradas",
+        "coins": "{value} moedas",
+        "bids": "Lances",
+        "listed": "{count} à venda agora",
+        "orders": "Ordens preenchidas",
+        "soldInto": "{count} vendidas para ordens",
+        "topSeller": "Comprou {count} vezes de {name} ({value} moedas)"
+      },
+      "boss": {
+        "title": "Chefe",
+        "damage": "Dano total",
+        "secret": "+{value} no chefe secreto",
+        "best": "Melhor semana",
+        "rank": "Posição #{rank}",
+        "weeks": "Semanas lutadas",
+        "claims": "Recompensas resgatadas"
+      },
+      "games": {
+        "title": "Jogos",
+        "none": "Nenhuma partida jogada.",
+        "modes": {
+          "ai": "contra a IA",
+          "friend": "contra amigo"
+        },
+        "record": "{w}V {l}D {d}E",
+        "runs": "{count, plural, one {# partida} other {# partidas}}",
+        "best": "melhor {value}"
+      },
+      "social": {
+        "title": "Social",
+        "friends": "Amigos",
+        "pending": "{count} pendentes",
+        "chat": "Mensagens no chat",
+        "dms": "DMs enviadas",
+        "dmsReceived": "{count} recebidas",
+        "missions": "Missões",
+        "wishlist": "Lista de desejos"
+      },
+      "economy": {
+        "title": "Registro da economia",
+        "kind": "Tipo",
+        "count": "Vezes",
+        "coins": "Moedas",
+        "cards": "Cartas",
+        "recent": "Últimas {count} entradas"
+      },
+      "devices": {
+        "title": "Dispositivos",
+        "summary": "{ips, plural, one {# IP} other {# IPs}} · {devices, plural, one {# dispositivo} other {# dispositivos}} (com hash)",
+        "unknown": "Dispositivo desconhecido"
+      }
+    },
+    "tradePairs": {
+      "title": "Trocas desiguais",
+      "description": "Pares cujas trocas aceitas vão quase todas para um lado. Pares que compartilham IP ou dispositivo vêm primeiro.",
+      "onlyLinked": "Só vinculados",
+      "empty": "Ainda não há trocas unilaterais.",
+      "banned": "Banido",
+      "from": "recebido de",
+      "kinds": {
+        "ip": "Mesmo IP",
+        "device": "Mesmo dispositivo"
+      },
+      "trades": "{count, plural, one {# troca} other {# trocas}}",
+      "received": "Recebeu {value} ({cards} cartas)",
+      "returned": "Devolveu {value} ({cards} cartas)",
+      "skew": "{pct} unilateral",
+      "more": "Mostrar mais ({left} restantes)",
+      "hint": "O valor é o preço de mercado da carta (mediana das vendas recentes ou, na falta, o valor padrão) mais moedas. Um IP compartilhado pode ser uma família ou uma rede escolar; um dispositivo compartilhado é um sinal mais forte."
     }
   },
   "pages": {
@@ -1750,11 +1858,11 @@
       "intro": "Esta página explica o que o Kizuna guarda sobre você e por quê. Guardamos apenas o que o jogo precisa.",
       "collect": {
         "title": "O que guardamos",
-        "body": "Os dados que o Discord compartilha quando você entra (ID da conta, nome no Discord e e-mail); o nome de usuário e o avatar que você escolhe no Kizuna; seus dados de jogo, como coleção, boosters abertos, missões, lista de desejos e vitrine; sua atividade no mercado, trocas, amigos, chat e mensagens diretas; e quem convidou você ou quem você convidou."
+        "body": "Os dados que o Discord compartilha quando você entra (ID da conta, nome no Discord e e-mail); o nome de usuário e o avatar que você escolhe no Kizuna; seus dados de jogo, como coleção, boosters abertos, missões, lista de desejos e vitrine; sua atividade no mercado, trocas, amigos, chat e mensagens diretas; quem convidou você ou quem você convidou; e, para proteger o jogo contra várias contas, uma versão embaralhada (hash) do seu endereço IP e de um identificador de dispositivo quando você joga. Nunca guardamos o endereço IP em si."
       },
       "use": {
         "title": "Como usamos",
-        "body": "Apenas para fazer o jogo funcionar: fazer seu login, salvar seu progresso, mostrar seu perfil e operar o mercado, o chat e os amigos. Não vendemos seus dados, não exibimos anúncios e não usamos ferramentas de rastreamento ou análise."
+        "body": "Apenas para fazer o jogo funcionar: fazer seu login, salvar seu progresso, mostrar seu perfil, operar o mercado, o chat e os amigos, e identificar jogadores que quebram as regras com várias contas. Não vendemos seus dados, não exibimos anúncios e não usamos ferramentas de rastreamento ou análise."
       },
       "public": {
         "title": "O que outros jogadores veem",
@@ -1762,7 +1870,7 @@
       },
       "cookies": {
         "title": "Cookies e armazenamento local",
-        "body": "Usamos um cookie para manter você conectado, outro para lembrar seu idioma e outro para lembrar um link de convite. Suas configurações de som, animações e sala de chat ficam salvas no seu navegador."
+        "body": "Usamos um cookie para manter você conectado, outro para lembrar seu idioma, outro para lembrar um link de convite e outro que identifica seu dispositivo para verificações anti-trapaça. Suas configurações de som, animações e sala de chat ficam salvas no seu navegador."
       },
       "providers": {
         "title": "Serviços que usamos",

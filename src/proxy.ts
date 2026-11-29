@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import { recordFingerprint } from "./lib/fingerprint";
 import { refCookie } from "./lib/referrals/link";
 
 const intl = createMiddleware(routing);
@@ -94,6 +95,8 @@ export default async function proxy(request: NextRequest) {
     .maybeSingle();
   if (!player) return redirectTo("/invite");
   // a banned player's session may live on until its token expires: keep them out of the game
+  // recorded for banned players too: it is how a fresh alt gets linked to them
+  await recordFingerprint(request, response, supabase, user.id);
   if (player.banned_at) return redirectTo("/banned");
 
   return response;

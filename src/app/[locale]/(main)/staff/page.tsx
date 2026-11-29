@@ -12,15 +12,16 @@ import { PlayersPanel } from "@/components/admin/PlayersPanel";
 import { PoolsPanel } from "@/components/admin/PoolsPanel";
 import { SeasonalPanel } from "@/components/admin/SeasonalPanel";
 import { StaffTabs } from "@/components/admin/StaffTabs";
+import { TradePairsPanel } from "@/components/admin/TradePairsPanel";
 import { Link } from "@/i18n/navigation";
-import type { AdminAwakening, AdminBoss, AdminChatMessage, AdminInvite, AdminPlayers, AdminPool, AdminSeasonal } from "@/lib/actions/admin";
+import type { AdminAwakening, AdminBoss, AdminChatMessage, AdminInvite, AdminPlayers, AdminPool, AdminSeasonal, AdminTradePair } from "@/lib/actions/admin";
 import { createServerClient } from "@/lib/supabase/server";
 
-type Section = "players" | "invites" | "currency" | "cards" | "pools" | "seasonal" | "awakenings" | "bosses" | "chat";
-// moderators see players, seasonals and pools (read-only) and chat; admins see everything
-const MODERATOR: Section[] = ["players", "seasonal", "pools", "chat"];
+type Section = "players" | "trades" | "invites" | "currency" | "cards" | "pools" | "seasonal" | "awakenings" | "bosses" | "chat";
+// moderators see players, trade pairs, seasonals and pools (read-only) and chat; admins see everything
+const MODERATOR: Section[] = ["players", "trades", "seasonal", "pools", "chat"];
 
-const SECTIONS: Section[] = ["players", "invites", "currency", "cards", "seasonal", "pools", "awakenings", "bosses", "chat"];
+const SECTIONS: Section[] = ["players", "trades", "invites", "currency", "cards", "seasonal", "pools", "awakenings", "bosses", "chat"];
 
 const liveCount = (rows: AdminSeasonal[]) => {
   const now = Date.now();
@@ -37,7 +38,7 @@ async function StaffContent({ params }: { params: Promise<{ locale: string }> })
   const shows = (id: Section) => isAdmin || MODERATOR.includes(id);
 
   const t = await getTranslations("admin");
-  const [invites, chat, pools, seasonals, players, awakenings, boss] = await Promise.all([
+  const [invites, chat, pools, seasonals, players, awakenings, boss, tradePairs] = await Promise.all([
     isAdmin ? supabase.rpc("admin_invites") : Promise.resolve({ data: [] }),
     supabase.rpc("admin_chat_recent"),
     supabase.rpc("admin_pools"),
@@ -45,6 +46,7 @@ async function StaffContent({ params }: { params: Promise<{ locale: string }> })
     supabase.rpc("admin_players"),
     isAdmin ? supabase.rpc("admin_awakenings") : Promise.resolve({ data: [] }),
     isAdmin ? supabase.rpc("admin_boss") : Promise.resolve({ data: null }),
+    supabase.rpc("admin_trade_pairs"),
   ]);
   const inviteRows = (invites.data as AdminInvite[] | null) ?? [];
   const chatRows = (chat.data as AdminChatMessage[] | null) ?? [];
@@ -118,6 +120,7 @@ async function StaffContent({ params }: { params: Promise<{ locale: string }> })
         tabs={SECTIONS.filter((id) => shows(id)).map((id) => ({ id, label: t(`nav.${id}`) }))}
         panels={{
           players: <PlayersPanel data={playerData} canEdit={isAdmin} />,
+          trades: <TradePairsPanel initial={(tradePairs.data as AdminTradePair[] | null) ?? []} />,
           ...(isAdmin && { invites: <InvitesPanel initial={inviteRows} />, currency: <GrantPanel />, cards: <GrantCardPanel />, awakenings: <AwakeningsPanel initial={awakeningRows} />, bosses: <BossesPanel initial={boss.data as AdminBoss | null} /> }),
           seasonal: <SeasonalPanel initial={seasonalRows} seriesTitles={seriesTitles} readOnly={!isAdmin} />,
           pools: <PoolsPanel initial={poolRows} readOnly={!isAdmin} />,

@@ -1264,7 +1264,8 @@
       "awakenings": "觉醒",
       "bosses": "首领",
       "chat": "聊天",
-      "art": "卡牌图片"
+      "art": "卡牌图片",
+      "trades": "交易"
     },
     "errors": {
       "not_admin": "你不是管理员。",
@@ -1634,6 +1635,113 @@
       "resetDamage": "重置",
       "save": "保存首领",
       "saved": "已保存。"
+    },
+    "insights": {
+      "loading": "正在加载玩家详情",
+      "loadError": "无法加载详细概览。",
+      "never": "从未",
+      "banned": "已封禁",
+      "kinds": {
+        "ip": "相同 IP",
+        "device": "相同设备",
+        "linked": "已关联"
+      },
+      "linked": {
+        "title": "关联账户",
+        "warning": "{count, plural, other {与另外 # 个账户共用 IP 或设备}}",
+        "trades": "{count, plural, other {# 笔交易}}",
+        "none": "没有共用的 IP 或设备。自 {since} 起追踪。",
+        "noData": "尚未记录登录指纹。"
+      },
+      "trades": {
+        "title": "交易",
+        "accepted": "已接受",
+        "split": "已发送 {proposed} · 已收到 {received}",
+        "partners": "交易对象",
+        "valueIn": "收到的价值",
+        "valueOut": "给出的价值",
+        "cards": "{count, plural, other {# 张卡牌}}",
+        "currencyNet": "金币净额",
+        "declined": "已拒绝",
+        "open": "{count} 笔进行中",
+        "top": "交易最多的对象",
+        "flowHint": "绿色部分：该玩家收到的",
+        "got": "收到 {value}（{cards} 张卡牌）",
+        "gave": "给出 {value}（{cards} 张卡牌）",
+        "coins": "金币：{value}"
+      },
+      "market": {
+        "title": "市场",
+        "sold": "已售出",
+        "bought": "已购买",
+        "coins": "{value} 金币",
+        "bids": "出价",
+        "listed": "当前在售 {count} 件",
+        "orders": "已成交订单",
+        "soldInto": "{count} 件卖给了订单",
+        "topSeller": "向 {name} 购买了 {count} 次（{value} 金币）"
+      },
+      "boss": {
+        "title": "首领",
+        "damage": "总伤害",
+        "secret": "秘密首领 +{value}",
+        "best": "最佳一周",
+        "rank": "第 {rank} 名",
+        "weeks": "参战周数",
+        "claims": "已领取奖励"
+      },
+      "games": {
+        "title": "游戏",
+        "none": "没有游戏记录。",
+        "modes": {
+          "ai": "对战 AI",
+          "friend": "对战好友"
+        },
+        "record": "{w}胜 {l}负 {d}平",
+        "runs": "{count, plural, other {# 次}}",
+        "best": "最佳 {value}"
+      },
+      "social": {
+        "title": "社交",
+        "friends": "好友",
+        "pending": "{count} 个待处理",
+        "chat": "聊天发言",
+        "dms": "已发私信",
+        "dmsReceived": "已收到 {count} 条",
+        "missions": "任务",
+        "wishlist": "心愿单"
+      },
+      "economy": {
+        "title": "经济日志",
+        "kind": "类型",
+        "count": "次数",
+        "coins": "金币",
+        "cards": "卡牌",
+        "recent": "最近 {count} 条记录"
+      },
+      "devices": {
+        "title": "设备",
+        "summary": "{ips, plural, other {# 个 IP}} · {devices, plural, other {# 台设备}}（已哈希）",
+        "unknown": "未知设备"
+      }
+    },
+    "tradePairs": {
+      "title": "单向交易",
+      "description": "已接受的交易大多流向同一方的玩家对。共用 IP 或设备的玩家对排在最前。",
+      "onlyLinked": "仅显示已关联",
+      "empty": "暂无单向交易。",
+      "banned": "已封禁",
+      "from": "收自",
+      "kinds": {
+        "ip": "相同 IP",
+        "device": "相同设备"
+      },
+      "trades": "{count, plural, other {# 笔交易}}",
+      "received": "收到 {value}（{cards} 张卡牌）",
+      "returned": "回馈 {value}（{cards} 张卡牌）",
+      "skew": "{pct} 单向",
+      "more": "显示更多（还剩 {left}）",
+      "hint": "价值为卡牌的市场价（近期成交价的中位数，没有则用默认价值）加上金币。共用 IP 可能是一家人或学校网络；共用设备则是更强的迹象。"
     }
   },
   "pages": {
@@ -1750,11 +1858,11 @@
       "intro": "本页面说明 Kizuna 存储了你的哪些信息以及原因。我们只保存游戏所需的内容。",
       "collect": {
         "title": "我们存储的内容",
-        "body": "你登录时 Discord 共享的信息（账户 ID、Discord 名称和邮箱地址）；你在 Kizuna 中选择的用户名和头像；你的游戏数据，例如收藏、已开卡包、任务、心愿单和展示柜；你的市场动态、交易、好友、聊天和私信；以及谁邀请了你或你邀请了谁。"
+        "body": "你登录时 Discord 共享的信息（账户 ID、Discord 名称和邮箱地址）；你在 Kizuna 中选择的用户名和头像；你的游戏数据，例如收藏、已开卡包、任务、心愿单和展示柜；你的市场动态、交易、好友、聊天和私信；谁邀请了你或你邀请了谁；以及为防止多账号作弊，你游玩时 IP 地址和设备标识符的加密（哈希）版本。我们绝不会存储 IP 地址本身。"
       },
       "use": {
         "title": "我们如何使用",
-        "body": "仅用于运营游戏：为你登录、保存进度、展示主页，以及运行市场、聊天和好友功能。我们不出售你的数据，不展示广告，也不使用跟踪或分析工具。"
+        "body": "仅用于运营游戏：为你登录、保存进度、展示主页，运行市场、聊天和好友功能，以及发现使用多个账号违规的玩家。我们不出售你的数据，不展示广告，也不使用跟踪或分析工具。"
       },
       "public": {
         "title": "其他玩家能看到什么",
@@ -1762,7 +1870,7 @@
       },
       "cookies": {
         "title": "Cookie 和本地存储",
-        "body": "我们使用一个 Cookie 保持你的登录状态，一个记住你的语言，一个记住邀请链接。你的声音、动画和聊天室设置存储在你的浏览器中。"
+        "body": "我们使用一个 Cookie 保持你的登录状态，一个记住你的语言，一个记住邀请链接，还有一个用于识别你的设备以进行反作弊检查。你的声音、动画和聊天室设置存储在你的浏览器中。"
       },
       "providers": {
         "title": "我们依赖的服务",

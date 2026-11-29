@@ -21,7 +21,8 @@ import {
 } from "@/lib/actions/admin";
 import { packName } from "@/lib/game/packName";
 import { adminErrorKey } from "./errors";
-import { AdminSection, danger, errorText, input, label, primary, secondary, small } from "./ui";
+import { PlayerInsights } from "./PlayerInsights";
+import { AdminSection, danger, errorText, eyebrow, input, label, primary, secondary, small, Tile } from "./ui";
 
 const PAGE = 25;
 const ROLES: StaffRole[] = ["player", "moderator", "admin"];
@@ -32,7 +33,6 @@ const ROLE_STYLE: Record<StaffRole, string> = {
 };
 // name | currency | cards | opened | bonus | tickets | last seen (from md up; below it the stats wrap as chips)
 const ROW = "md:grid md:grid-cols-[minmax(0,1.7fr)_repeat(5,minmax(0,1fr))_minmax(0,1.1fr)] md:items-center md:gap-3";
-const eyebrow = "font-mono text-[11px] font-bold uppercase tracking-wider text-accent";
 
 // canEdit: admins can edit every stored field, change roles and ban; moderators only read
 export function PlayersPanel({ data, canEdit = false }: { data: AdminPlayers; canEdit?: boolean }) {
@@ -185,6 +185,7 @@ export function PlayersPanel({ data, canEdit = false }: { data: AdminPlayers; ca
           canEdit={canEdit}
           catalogSize={catalogSize}
           onClose={() => setOpenId(null)}
+          onOpenPlayer={setOpenId}
           onSaved={(next) => setPlayers((cur) => cur.map((p) => (p.id === next.id ? next : p)))}
         />
       )}
@@ -206,18 +207,6 @@ function Cell({ Icon, title, color, children }: { Icon: React.ComponentType<{ cl
   );
 }
 
-function Tile({ label: name, value, sub, color }: { label: string; value: React.ReactNode; sub?: React.ReactNode; color?: string }) {
-  return (
-    <div className="min-w-0 rounded-xl border border-border bg-bg/60 px-3 py-2">
-      <dt className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/45">{name}</dt>
-      <dd className="mt-0.5 truncate font-mono text-lg font-bold" style={color ? { color } : undefined}>
-        {value}
-      </dd>
-      {sub && <dd className="truncate text-[11px] text-white/45">{sub}</dd>}
-    </div>
-  );
-}
-
 // side panel on desktop, bottom sheet on mobile; admins get an Edit tab, moderators just read
 function PlayerDrawer({
   player,
@@ -225,11 +214,13 @@ function PlayerDrawer({
   catalogSize,
   onClose,
   onSaved,
+  onOpenPlayer,
 }: {
   player: AdminPlayer;
   canEdit: boolean;
   catalogSize: number;
   onClose: () => void;
+  onOpenPlayer: (id: string) => void;
   onSaved: (p: AdminPlayer) => void;
 }) {
   const t = useTranslations("admin.players");
@@ -390,6 +381,7 @@ function PlayerDrawer({
                   <Tile label={t("cols.invited")} value={player.invited} sub={player.invited > 0 ? t("rewarded", { count: player.invitedRewarded }) : undefined} />
                 </dl>
               </section>
+              <PlayerInsights playerId={player.id} onOpenPlayer={onOpenPlayer} />
             </div>
           ) : (
             <EditPlayer player={player} onSaved={onSaved} />

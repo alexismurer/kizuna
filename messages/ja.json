@@ -1264,7 +1264,8 @@
       "awakenings": "覚醒",
       "bosses": "ボス",
       "chat": "チャット",
-      "art": "カードの画像"
+      "art": "カードの画像",
+      "trades": "トレード"
     },
     "errors": {
       "not_admin": "管理者ではありません。",
@@ -1634,6 +1635,113 @@
       "resetDamage": "リセット",
       "save": "ボスを保存",
       "saved": "保存しました。"
+    },
+    "insights": {
+      "loading": "プレイヤーの詳細を読み込み中",
+      "loadError": "詳細な概要を読み込めませんでした。",
+      "never": "なし",
+      "banned": "BAN中",
+      "kinds": {
+        "ip": "同じIP",
+        "device": "同じ端末",
+        "linked": "関連"
+      },
+      "linked": {
+        "title": "関連アカウント",
+        "warning": "{count, plural, other {IPまたは端末を他の#個のアカウントと共有しています}}",
+        "trades": "{count, plural, other {#件のトレード}}",
+        "none": "共有しているIPや端末はありません。{since}から記録中。",
+        "noData": "ログインのフィンガープリントはまだ記録されていません。"
+      },
+      "trades": {
+        "title": "トレード",
+        "accepted": "成立",
+        "split": "送信 {proposed} · 受信 {received}",
+        "partners": "相手",
+        "valueIn": "受け取った価値",
+        "valueOut": "渡した価値",
+        "cards": "{count, plural, other {#枚}}",
+        "currencyNet": "コイン収支",
+        "declined": "拒否",
+        "open": "未処理 {count}",
+        "top": "最もトレードした相手",
+        "flowHint": "緑の割合：このプレイヤーが受け取った分",
+        "got": "受取 {value}（{cards}枚）",
+        "gave": "送出 {value}（{cards}枚）",
+        "coins": "コイン：{value}"
+      },
+      "market": {
+        "title": "マーケット",
+        "sold": "売却",
+        "bought": "購入",
+        "coins": "{value}コイン",
+        "bids": "入札",
+        "listed": "現在 {count} 件出品中",
+        "orders": "約定した注文",
+        "soldInto": "{count}件を注文に売却",
+        "topSeller": "{name}から{count}回購入（{value}コイン）"
+      },
+      "boss": {
+        "title": "ボス",
+        "damage": "総ダメージ",
+        "secret": "シークレットボスで+{value}",
+        "best": "ベストウィーク",
+        "rank": "{rank}位",
+        "weeks": "参加した週",
+        "claims": "受け取った報酬"
+      },
+      "games": {
+        "title": "ゲーム",
+        "none": "プレイ履歴なし。",
+        "modes": {
+          "ai": "対AI",
+          "friend": "対フレンド"
+        },
+        "record": "{w}勝{l}敗{d}分",
+        "runs": "{count, plural, other {#回}}",
+        "best": "ベスト {value}"
+      },
+      "social": {
+        "title": "ソーシャル",
+        "friends": "フレンド",
+        "pending": "保留中 {count}",
+        "chat": "チャット投稿",
+        "dms": "送信DM",
+        "dmsReceived": "受信 {count}",
+        "missions": "ミッション",
+        "wishlist": "ほしいものリスト"
+      },
+      "economy": {
+        "title": "エコノミーログ",
+        "kind": "種類",
+        "count": "回数",
+        "coins": "コイン",
+        "cards": "カード",
+        "recent": "直近{count}件"
+      },
+      "devices": {
+        "title": "端末",
+        "summary": "{ips, plural, other {#個のIP}} · {devices, plural, other {#台の端末}}（ハッシュ化）",
+        "unknown": "不明な端末"
+      }
+    },
+    "tradePairs": {
+      "title": "偏ったトレード",
+      "description": "成立したトレードの大半が一方向に偏っているペアです。IPまたは端末を共有しているペアが先に表示されます。",
+      "onlyLinked": "関連ありのみ",
+      "empty": "偏ったトレードはまだありません。",
+      "banned": "BAN中",
+      "from": "受取元",
+      "kinds": {
+        "ip": "同じIP",
+        "device": "同じ端末"
+      },
+      "trades": "{count, plural, other {#件のトレード}}",
+      "received": "受取 {value}（{cards}枚）",
+      "returned": "返却 {value}（{cards}枚）",
+      "skew": "{pct}が一方向",
+      "more": "さらに表示（残り{left}件）",
+      "hint": "価値は、カードのマーケット価格（直近の売却価格の中央値、なければ初期値）にコインを加えたものです。IPの共有は家族や学校のネットワークの場合もあり、端末の共有はより強い兆候です。"
     }
   },
   "pages": {
@@ -1750,11 +1858,11 @@
       "intro": "このページでは、Kizunaがあなたについて何を保存し、なぜ保存するのかを説明します。保存するのはゲームに必要なものだけです。",
       "collect": {
         "title": "保存する情報",
-        "body": "ログイン時にDiscordから共有される情報（アカウントID、Discordの名前、メールアドレス）、Kizunaで設定したユーザー名とアバター、コレクション・開けたブースター・ミッション・ほしいものリスト・ショーケースなどのゲームデータ、マーケットでの取引・トレード・フレンド・チャット・ダイレクトメッセージ、そして誰に招待されたか・誰を招待したか。"
+        "body": "ログイン時にDiscordから共有される情報（アカウントID、Discordの名前、メールアドレス）、Kizunaで設定したユーザー名とアバター、コレクション・開けたブースター・ミッション・ほしいものリスト・ショーケースなどのゲームデータ、マーケットでの取引・トレード・フレンド・チャット・ダイレクトメッセージ、誰に招待されたか・誰を招待したか、そして複数アカウントからゲームを守るため、プレイ時のIPアドレスと端末識別子をハッシュ化（変換）したものです。IPアドレスそのものは保存しません。"
       },
       "use": {
         "title": "利用目的",
-        "body": "ゲームを動かすためだけに使います。ログイン、進行状況の保存、プロフィールの表示、マーケット・チャット・フレンド機能の提供です。データの販売、広告の表示、トラッキングや解析ツールの使用は行いません。"
+        "body": "ゲームを動かすためだけに使います。ログイン、進行状況の保存、プロフィールの表示、マーケット・チャット・フレンド機能の提供、そして複数アカウントでルールを破るプレイヤーの発見です。データの販売、広告の表示、トラッキングや解析ツールの使用は行いません。"
       },
       "public": {
         "title": "他のプレイヤーに見えるもの",
@@ -1762,7 +1870,7 @@
       },
       "cookies": {
         "title": "Cookieとローカルストレージ",
-        "body": "ログイン状態を保つCookie、言語を覚えるCookie、招待リンクを覚えるCookieを使います。サウンド、アニメーション、チャットルームの設定はブラウザに保存されます。"
+        "body": "ログイン状態を保つCookie、言語を覚えるCookie、招待リンクを覚えるCookie、そして不正対策のために端末を識別するCookieを使います。サウンド、アニメーション、チャットルームの設定はブラウザに保存されます。"
       },
       "providers": {
         "title": "利用しているサービス",

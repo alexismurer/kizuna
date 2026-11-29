@@ -1264,7 +1264,8 @@
       "awakenings": "Awakenings",
       "bosses": "Bosses",
       "chat": "Chat",
-      "art": "Card art"
+      "art": "Card art",
+      "trades": "Trades"
     },
     "errors": {
       "not_admin": "You are not an admin.",
@@ -1634,6 +1635,113 @@
       "resetDamage": "Reset",
       "save": "Save boss",
       "saved": "Saved."
+    },
+    "insights": {
+      "loading": "Loading player details",
+      "loadError": "Couldn't load the detailed overview.",
+      "never": "never",
+      "banned": "Banned",
+      "kinds": {
+        "ip": "Same IP",
+        "device": "Same device",
+        "linked": "Linked"
+      },
+      "linked": {
+        "title": "Linked accounts",
+        "warning": "{count, plural, one {Shares an IP or device with # other account} other {Shares an IP or device with # other accounts}}",
+        "trades": "{count, plural, one {# trade} other {# trades}}",
+        "none": "No shared IP or device. Tracked since {since}.",
+        "noData": "No login fingerprint recorded yet."
+      },
+      "trades": {
+        "title": "Trades",
+        "accepted": "Accepted",
+        "split": "{proposed} sent · {received} received",
+        "partners": "Partners",
+        "valueIn": "Value received",
+        "valueOut": "Value given",
+        "cards": "{count, plural, one {# card} other {# cards}}",
+        "currencyNet": "Coins net",
+        "declined": "Declined",
+        "open": "{count} open",
+        "top": "Most traded with",
+        "flowHint": "Green share: what this player received",
+        "got": "Got {value} ({cards} cards)",
+        "gave": "Gave {value} ({cards} cards)",
+        "coins": "Coins: {value}"
+      },
+      "market": {
+        "title": "Market",
+        "sold": "Sold",
+        "bought": "Bought",
+        "coins": "{value} coins",
+        "bids": "Bids",
+        "listed": "{count} listed now",
+        "orders": "Orders filled",
+        "soldInto": "{count} sold into orders",
+        "topSeller": "Bought {count} times from {name} ({value} coins)"
+      },
+      "boss": {
+        "title": "Boss",
+        "damage": "Total damage",
+        "secret": "+{value} on the secret boss",
+        "best": "Best week",
+        "rank": "Rank #{rank}",
+        "weeks": "Weeks fought",
+        "claims": "Rewards claimed"
+      },
+      "games": {
+        "title": "Games",
+        "none": "No games played.",
+        "modes": {
+          "ai": "vs AI",
+          "friend": "vs friend"
+        },
+        "record": "{w}W {l}L {d}D",
+        "runs": "{count, plural, one {# run} other {# runs}}",
+        "best": "best {value}"
+      },
+      "social": {
+        "title": "Social",
+        "friends": "Friends",
+        "pending": "{count} pending",
+        "chat": "Chat posts",
+        "dms": "DMs sent",
+        "dmsReceived": "{count} received",
+        "missions": "Missions",
+        "wishlist": "Wishlist"
+      },
+      "economy": {
+        "title": "Economy log",
+        "kind": "Kind",
+        "count": "Times",
+        "coins": "Coins",
+        "cards": "Cards",
+        "recent": "Last {count} entries"
+      },
+      "devices": {
+        "title": "Devices",
+        "summary": "{ips, plural, one {# IP} other {# IPs}} · {devices, plural, one {# device} other {# devices}} (hashed)",
+        "unknown": "Unknown device"
+      }
+    },
+    "tradePairs": {
+      "title": "Lopsided trades",
+      "description": "Pairs whose accepted trades mostly go one way. Pairs sharing an IP or device come first.",
+      "onlyLinked": "Linked only",
+      "empty": "No one-sided trades yet.",
+      "banned": "Banned",
+      "from": "received from",
+      "kinds": {
+        "ip": "Same IP",
+        "device": "Same device"
+      },
+      "trades": "{count, plural, one {# trade} other {# trades}}",
+      "received": "Received {value} ({cards} cards)",
+      "returned": "Gave back {value} ({cards} cards)",
+      "skew": "{pct} one-sided",
+      "more": "Show more ({left} left)",
+      "hint": "Value is the card's market price (median of recent sales, else its default value) plus coins. A shared IP can be a family or a school network; a shared device is a stronger sign."
     }
   },
   "pages": {
@@ -1750,11 +1858,11 @@
       "intro": "This page explains what Kizuna stores about you and why. We keep only what the game needs.",
       "collect": {
         "title": "What we store",
-        "body": "The details Discord shares when you sign in (account ID, Discord name and email address); the username and avatar you pick in Kizuna; your game data such as your collection, boosters opened, missions, wishlist and showcase; your market activity, trades, friends, chat and direct messages; and who invited you or whom you invited."
+        "body": "The details Discord shares when you sign in (account ID, Discord name and email address); the username and avatar you pick in Kizuna; your game data such as your collection, boosters opened, missions, wishlist and showcase; your market activity, trades, friends, chat and direct messages; who invited you or whom you invited; and, to protect the game against multi-accounting, a scrambled (hashed) version of your IP address and of a device identifier when you play. We never store the IP address itself."
       },
       "use": {
         "title": "How we use it",
-        "body": "Only to run the game: signing you in, saving your progress, showing your profile and running the market, chat and friends. We don't sell your data, show ads or use tracking or analytics tools."
+        "body": "Only to run the game: signing you in, saving your progress, showing your profile and running the market, chat and friends, and spotting players who break the rules with several accounts. We don't sell your data, show ads or use tracking or analytics tools."
       },
       "public": {
         "title": "What other players see",
@@ -1762,7 +1870,7 @@
       },
       "cookies": {
         "title": "Cookies and local storage",
-        "body": "We use a cookie to keep you signed in, one to remember your language and one to remember an invite link. Your sound, animation and chat-room settings are stored in your browser."
+        "body": "We use a cookie to keep you signed in, one to remember your language, one to remember an invite link and one that identifies your device for anti-cheat checks. Your sound, animation and chat-room settings are stored in your browser."
       },
       "providers": {
         "title": "Services we rely on",

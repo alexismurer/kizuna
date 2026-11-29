@@ -55,3 +55,17 @@ export function AdminSection({
     </section>
   );
 }
+
+export const eyebrow = "font-mono text-[11px] font-bold uppercase tracking-wider text-accent";
+
+export function Tile({ label: name, value, sub, color }: { label: string; value: React.ReactNode; sub?: React.ReactNode; color?: string }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-border bg-bg/60 px-3 py-2">
+      <dt className="truncate text-[10px] font-semibold uppercase tracking-wider text-white/45">{name}</dt>
+      <dd className="mt-0.5 truncate font-mono text-lg font-bold" style={color ? { color } : undefined}>
+        {value}
+      </dd>
+      {sub && <dd className="truncate text-[11px] text-white/45">{sub}</dd>}
+    </div>
+  );
+}
