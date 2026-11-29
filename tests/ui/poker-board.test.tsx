@@ -112,4 +112,24 @@ describe("Poker board", () => {
     fireEvent.click(screen.getByRole("button", { name: /Bigger hand/ }));
     expect(screen.getByText("You hold 9 cards instead of 8.")).toBeInTheDocument();
   });
+
+  it("on mobile, scrolls the board into view when a run starts and after a perk pick", async () => {
+    const mm = (q: string) => ({ matches: true, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    vi.stubGlobal("matchMedia", vi.fn(mm));
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const offer: PkView["offer"] = [{ id: "extra_play" }, { id: "pairs_x2" }, { id: "big_hand" }];
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, roundScore: 300, cleared: 1, offer }, help: [] } });
+    vi.mocked(pokerPick).mockResolvedValue({ ok: true, data: { view: { ...view, round: 2, target: 440, cleared: 1, perks: [offer[0]] }, help: [] } });
+    try {
+      show("daily");
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+      expect(scroll).toHaveBeenCalledTimes(1);
+      await act(async () => fireEvent.click(within(screen.getByRole("dialog", { name: "Pick a perk" })).getAllByRole("button")[0]));
+      expect(scroll).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole("button", { name: "Play" }).closest(".fixed")).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

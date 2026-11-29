@@ -82,6 +82,13 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
   const [exit, setExit] = useState<Exit>("play");
   const [perkOpen, setPerkOpen] = useState<PerkId | null>(null);
   const timers = useRef<number[]>([]);
+  const board = useRef<HTMLDivElement>(null);
+  // bumped when a run or a round starts: on mobile the board scrolls up so both card rows clear the action bar
+  const [dealt, setDealt] = useState(0);
+
+  useEffect(() => {
+    if (dealt && compact) board.current?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }, [dealt, compact, calm]);
 
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
   const later = (fn: () => void, ms: number) => {
@@ -105,6 +112,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
       setResult(null);
       setCleared(false);
       setShaking(false);
+      setDealt((n) => n + 1);
       setCoach(mode === "practice" && !r.data.view.over && !r.data.view.offer && !coachDone() ? 0 : null);
       arcadeSfx("deal", prefs.sound);
     });
@@ -152,6 +160,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
       const r = await pokerPick(mode, run, i);
       if (!r.ok) return fail(r.error);
       setExit("round");
+      setDealt((n) => n + 1);
       setView(r.data.view);
       setHelp(r.data.help);
       setPicked([]);
@@ -291,11 +300,12 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
 
       {view && !done && !(result && view.over) && (
         <motion.div
-          className="flex min-h-[34rem] flex-col gap-3 p-3 sm:flex-row sm:gap-5 sm:p-5"
+          ref={board}
+          className="flex scroll-mt-2 flex-col gap-2 p-3 sm:min-h-[34rem] sm:flex-row sm:gap-5 sm:p-5"
           animate={shaking && !calm ? { x: [0, -12, 10, -7, 4, 0] } : { x: 0 }}
           transition={{ duration: 0.45 }}
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-3">
             {compact && <ComboLadder active={preview?.hand ?? null} perks={perks} compact />}
 
             <div className={`relative rounded-2xl ${coach === 2 ? "z-30 ring-2 ring-legendary ring-offset-4 ring-offset-panel" : ""}`}>
@@ -342,7 +352,7 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
               </div>
             )}
 
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-1.5 text-center sm:gap-2">
               {preview ? (
                 <>
                   <p className="flex flex-wrap items-center justify-center gap-2 font-mono text-lg font-bold">
@@ -356,13 +366,14 @@ export function Poker({ mode, best, tickets }: { mode: PokerMode; best: number |
                   {preview.scoring.length < picked.length && <p className="text-xs text-common">{tp("notCounting")}</p>}
                 </>
               ) : (
-                <p className="max-w-sm text-xs text-common sm:text-sm">{tp("hint")}</p>
+                // on mobile the hint goes once the player has played, to keep both card rows on screen
+                !(compact && view.played.length > 0) && <p className="max-w-sm text-xs text-common sm:text-sm">{tp("hint")}</p>
               )}
               {mode === "practice" && helpOn && help.length > 0 && (
-                <div className="mt-2 flex flex-wrap justify-center gap-2">
-                  <span className="w-full text-xs text-common">{tp("bestHands")}</span>
+                <div className="flex w-full items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] sm:mt-2 sm:flex-wrap sm:justify-center sm:overflow-visible">
+                  <span className="shrink-0 text-xs text-common sm:w-full">{tp("bestHands")}</span>
                   {help.map((h) => (
-                    <button key={h.hand} type="button" onClick={() => setPicked(h.idx)} className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold hover:border-white/40">
+                    <button key={h.hand} type="button" onClick={() => setPicked(h.idx)} className="shrink-0 rounded-full border border-white/15 px-3 py-1 text-xs font-bold hover:border-white/40">
                       {tp(`hand.${h.hand}`)} <span className="text-legendary">{h.score}</span>
                     </button>
                   ))}
