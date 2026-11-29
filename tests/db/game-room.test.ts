@@ -20,9 +20,9 @@ describe('tickets', () => {
     const win = await played(p)
     expect((await finish(p, win, 'win')).data).toMatchObject({ earned: 10, tickets: 10 })
     expect((await finish(p, win, 'win')).error?.message).toContain('already_finished')
-    expect((await finish(p, await played(p), 'loss')).data).toMatchObject({ earned: 3 })
+    expect((await finish(p, await played(p), 'loss')).data).toMatchObject({ earned: 1 })
     expect((await finish(p, await played(p, 'friend'), 'win')).data).toMatchObject({ earned: 15 })
-    expect(await tickets(p)).toBe(28)
+    expect(await tickets(p)).toBe(26)
   })
 
   it('pays nothing for a match under a minute, or for someone else’s match', async () => {
