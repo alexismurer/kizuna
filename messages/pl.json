@@ -2499,10 +2499,11 @@
       "sameSeries": "kart tej serii w ręce",
       "formula": "Zagranie daje punkty kombinacji plus bonus za karty w niej. Rzadsze karty dają większy bonus.",
       "rules": {
-        "goal": "Wybierz do 5 kart i naciśnij Zagraj. Masz 4 zagrania, a twój wynik to ich suma.",
-        "match": "Karty pasują do siebie, gdy są z tej samej serii (napisanej na dole karty). Im więcej kart z jednej serii, tym więcej punktów. 5 kart z tą samą pieczęcią gatunku też tworzy kombinację.",
-        "swap": "Nie podobają ci się karty? Zaznacz je i naciśnij Wymień, żeby dobrać nowe. Możesz to zrobić 3 razy.",
-        "bonus": "Rzadsze karty dodają bonus do kombinacji, w której są. Karty poza kombinacją się nie liczą."
+        "goal": "Gra ma 3 rundy. W każdej zdobądź wymagany wynik, zanim skończą ci się 4 zagrania.",
+        "match": "Wybierz do 5 kart i naciśnij Zagraj. Karty z tej samej serii pasują do siebie (nazwa jest na dole karty), tak samo 5 kart z tą samą pieczęcią gatunku.",
+        "swap": "Zaznacz karty, których nie chcesz, i naciśnij Wymień, żeby dostać nowe. Możesz to zrobić 3 razy na rundę.",
+        "bonus": "Punkty dają tylko karty z kombinacji, a rzadsze dają więcej. Lista kombinacji na ekranie pokazuje, ile każda jest warta.",
+        "perk": "Za wygraną rundę wybierasz atut na resztę gry. Niewykorzystane zagrania dają mały bonus."
       },
       "hand": {
         "five_of_a_series": "5 z serii",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Kombinacja {n}",
       "bonus": "Karty {n}",
-      "notCounting": "Przyciemnione karty nie liczą się w tej kombinacji."
+      "notCounting": "Przyciemnione karty nie liczą się w tej kombinacji.",
+      "round": "Runda {n}",
+      "target": "Cel {n}",
+      "roundCleared": "Runda wygrana",
+      "pickPerk": "Wybierz atut",
+      "pickPerkText": "Zostaje z tobą do końca gry.",
+      "roundsCleared": "Wygrane rundy: {n} / {total}",
+      "coachAgain": "Pokaż jeszcze raz",
+      "perk": {
+        "extra_play": {
+          "name": "Dodatkowe zagranie",
+          "text": "W każdej rundzie masz {n, plural, one {# zagranie} few {# zagrania} many {# zagrań} other {# zagrania}} więcej."
+        },
+        "extra_swaps": {
+          "name": "Więcej wymian",
+          "text": "W każdej rundzie masz {n, plural, one {# wymianę} few {# wymiany} many {# wymian} other {# wymiany}} więcej."
+        },
+        "big_hand": {
+          "name": "Większa ręka",
+          "text": "Trzymasz {n} kart zamiast 8."
+        },
+        "genre_boost": {
+          "name": "Fan: {genre}",
+          "text": "Kombinacje tylko z kart {genre} dają {pct}% więcej."
+        },
+        "pairs_x2": {
+          "name": "Podwójne pary",
+          "text": "„2 z serii” i „2 + 2” są warte dwa razy więcej punktów."
+        },
+        "rare_bonus": {
+          "name": "Siła rzadkich",
+          "text": "Karty rzadkie i lepsze dają podwójny bonus karty."
+        }
+      },
+      "coach": {
+        "pair": "Karty z tej samej serii pasują do siebie. Wybierz te 2.",
+        "play": "Świetnie. Teraz naciśnij Zagraj.",
+        "target": "Osiągnij cel, zanim skończą ci się zagrania.",
+        "next": "Dalej",
+        "skip": "Pomiń",
+        "done": "Jasne"
+      }
     },
     "dailyHand": {
       "name": "Ręka dnia",
       "chip": "Rankingowa",
-      "pitch": "Ta sama ręka dla wszystkich, nowa codziennie o północy (Paryż). Twój pierwszy wynik dnia liczy się w rankingu.",
+      "pitch": "Te same karty dla wszystkich, nowe codziennie o północy (Paryż). Osiągnij cel w każdej z 3 rund. Twój pierwszy wynik dnia trafia do rankingu.",
       "already": "Dzisiejszą rękę już zagrałeś:",
       "comeBack": "Nowa ręka o północy (Paryż). Do tego czasu ćwicz z Ręką Kizuna.",
       "practice": "Zagraj w Rękę Kizuna",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Ręka Kizuna",
       "chip": "Trening",
-      "pitch": "Pokerowe karty na losowej ręce: łącz serie i gatunki ile razy chcesz, w razie potrzeby z podpowiedziami.",
+      "pitch": "Ćwicz na losowej talii: 3 rundy, w każdej cel do osiągnięcia, a za każdą wygraną rundę atut. Pomoc jest pod ręką, jeśli chcesz.",
       "share": "Zdobyłem {score} w Ręce Kizuna!"
     },
     "genres": {

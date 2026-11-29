@@ -2499,10 +2499,11 @@
       "sameSeries": "cartas de esta serie en tu mano",
       "formula": "Una jugada suma los puntos del combo más un bonus por las cartas que lo forman. Las cartas más raras dan más bonus.",
       "rules": {
-        "goal": "Elige hasta 5 cartas y pulsa Jugar. Tienes 4 jugadas y tu puntuación es la suma de todas.",
-        "match": "Las cartas combinan si son de la misma serie (aparece abajo en la carta). Cuantas más cartas de una serie, más puntos. 5 cartas con el mismo sello de género también forman un combo.",
-        "swap": "¿No te gustan tus cartas? Selecciónalas y pulsa Cambiar para robar otras nuevas. Puedes hacerlo 3 veces.",
-        "bonus": "Las cartas más raras añaden un bonus al combo en el que están. Las cartas fuera del combo no cuentan."
+        "goal": "Hay 3 rondas. En cada una, alcanza la puntuación objetivo antes de gastar tus 4 jugadas.",
+        "match": "Elige hasta 5 cartas y pulsa Jugar. Las cartas de la misma serie combinan (el nombre está abajo en la carta), y 5 cartas con el mismo sello de género también.",
+        "swap": "Selecciona las cartas que no quieras y pulsa Cambiar para recibir otras. Puedes hacerlo 3 veces por ronda.",
+        "bonus": "Solo puntúan las cartas del combo, y las más raras dan más. La lista de combos en pantalla muestra cuánto vale cada uno.",
+        "perk": "Al superar una ronda eliges una ventaja para el resto de la partida. Las jugadas que no uses dan un pequeño extra."
       },
       "hand": {
         "five_of_a_series": "5 de una serie",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Combo {n}",
       "bonus": "Cartas {n}",
-      "notCounting": "Las cartas atenuadas no cuentan en este combo."
+      "notCounting": "Las cartas atenuadas no cuentan en este combo.",
+      "round": "Ronda {n}",
+      "target": "Objetivo {n}",
+      "roundCleared": "Ronda superada",
+      "pickPerk": "Elige una ventaja",
+      "pickPerkText": "Te acompaña hasta el final de la partida.",
+      "roundsCleared": "Rondas superadas: {n} / {total}",
+      "coachAgain": "Ver de nuevo",
+      "perk": {
+        "extra_play": {
+          "name": "Una jugada más",
+          "text": "Tienes {n, plural, one {# jugada} other {# jugadas}} más en cada ronda."
+        },
+        "extra_swaps": {
+          "name": "Más cambios",
+          "text": "Tienes {n, plural, one {# cambio} other {# cambios}} más en cada ronda."
+        },
+        "big_hand": {
+          "name": "Mano más grande",
+          "text": "Tienes {n} cartas en la mano en vez de 8."
+        },
+        "genre_boost": {
+          "name": "Fan de {genre}",
+          "text": "Los combos hechos solo con cartas de {genre} dan un {pct} % más."
+        },
+        "pairs_x2": {
+          "name": "Parejas dobles",
+          "text": "«2 de una serie» y «2 + 2» valen el doble de puntos."
+        },
+        "rare_bonus": {
+          "name": "Poder raro",
+          "text": "Las cartas raras o mejores dan el doble de bonus de carta."
+        }
+      },
+      "coach": {
+        "pair": "Las cartas de la misma serie combinan. Elige estas 2.",
+        "play": "Bien. Ahora pulsa Jugar.",
+        "target": "Alcanza el objetivo antes de quedarte sin jugadas.",
+        "next": "Siguiente",
+        "skip": "Saltar",
+        "done": "Entendido"
+      }
     },
     "dailyHand": {
       "name": "Mano del día",
       "chip": "Clasificatoria",
-      "pitch": "La misma mano para todos, una nueva cada día a medianoche (París). Tu primera puntuación del día cuenta en la clasificación.",
+      "pitch": "Las mismas cartas para todos, nuevas cada día a medianoche (París). Alcanza el objetivo en cada una de las 3 rondas. Tu primera puntuación del día cuenta para el ranking.",
       "already": "Ya jugaste la mano de hoy:",
       "comeBack": "Nueva mano a medianoche (París). Mientras, practica con Mano Kizuna.",
       "practice": "Jugar a Mano Kizuna",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Mano Kizuna",
       "chip": "Práctica",
-      "pitch": "Póker de cartas con una mano aleatoria: combina series y géneros tantas veces como quieras, con ayuda si la necesitas.",
+      "pitch": "Practica con una baraja al azar: 3 rondas, un objetivo en cada una y una ventaja cada vez que superas una. Hay ayuda si la quieres.",
       "share": "¡Hice {score} en Mano Kizuna!"
     },
     "genres": {

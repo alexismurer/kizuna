@@ -2499,10 +2499,11 @@
       "sameSeries": "cartas desta série na sua mão",
       "formula": "Uma jogada vale os pontos do combo mais um bónus pelas cartas que o formam. Cartas mais raras dão um bónus maior.",
       "rules": {
-        "goal": "Escolhe até 5 cartas e carrega em Jogar. Tens 4 jogadas e a tua pontuação é a soma delas.",
-        "match": "As cartas combinam quando são da mesma série (escrita em baixo na carta). Quantas mais cartas de uma série, mais pontos. 5 cartas com o mesmo selo de género também fazem um combo.",
-        "swap": "Não gostas das tuas cartas? Seleciona-as e carrega em Trocar para tirar novas. Podes fazê-lo 3 vezes.",
-        "bonus": "Cartas mais raras juntam um bónus ao combo em que estão. As cartas fora do combo não contam."
+        "goal": "Há 3 rondas. Em cada uma, atinge a pontuação pedida antes de gastares as tuas 4 jogadas.",
+        "match": "Escolhe até 5 cartas e carrega em Jogar. Cartas da mesma série combinam (o nome está em baixo na carta), tal como 5 cartas com o mesmo selo de género.",
+        "swap": "Seleciona as cartas que não queres e carrega em Trocar para receberes outras. Podes fazê-lo 3 vezes por ronda.",
+        "bonus": "Só pontuam as cartas do combo, e as mais raras dão mais. A lista de combos no ecrã mostra quanto vale cada um.",
+        "perk": "Ao passares uma ronda escolhes uma vantagem para o resto do jogo. As jogadas que não usaste dão um pequeno extra."
       },
       "hand": {
         "five_of_a_series": "5 de uma série",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Combo {n}",
       "bonus": "Cartas {n}",
-      "notCounting": "As cartas esbatidas não contam neste combo."
+      "notCounting": "As cartas esbatidas não contam neste combo.",
+      "round": "Ronda {n}",
+      "target": "Objetivo {n}",
+      "roundCleared": "Ronda passada",
+      "pickPerk": "Escolhe uma vantagem",
+      "pickPerkText": "Fica contigo até ao fim do jogo.",
+      "roundsCleared": "Rondas passadas: {n} / {total}",
+      "coachAgain": "Ver outra vez",
+      "perk": {
+        "extra_play": {
+          "name": "Mais uma jogada",
+          "text": "Tens {n, plural, one {# jogada} other {# jogadas}} a mais em cada ronda."
+        },
+        "extra_swaps": {
+          "name": "Mais trocas",
+          "text": "Tens {n, plural, one {# troca} other {# trocas}} a mais em cada ronda."
+        },
+        "big_hand": {
+          "name": "Mão maior",
+          "text": "Tens {n} cartas na mão em vez de 8."
+        },
+        "genre_boost": {
+          "name": "Fã de {genre}",
+          "text": "Combos feitos só com cartas de {genre} dão mais {pct}%."
+        },
+        "pairs_x2": {
+          "name": "Pares a dobrar",
+          "text": "«2 de uma série» e «2 + 2» valem o dobro dos pontos."
+        },
+        "rare_bonus": {
+          "name": "Força rara",
+          "text": "Cartas raras ou melhores dão o dobro do bónus de carta."
+        }
+      },
+      "coach": {
+        "pair": "Cartas da mesma série combinam. Escolhe estas 2.",
+        "play": "Boa. Agora carrega em Jogar.",
+        "target": "Atinge o objetivo antes de ficares sem jogadas.",
+        "next": "Seguinte",
+        "skip": "Saltar",
+        "done": "Percebi"
+      }
     },
     "dailyHand": {
       "name": "Mão do dia",
       "chip": "Ranqueado",
-      "pitch": "A mesma mão para todos, uma nova todo dia à meia-noite (Paris). Sua primeira pontuação do dia conta no ranking.",
+      "pitch": "As mesmas cartas para todos, novas todos os dias à meia-noite (Paris). Atinge o objetivo em cada uma das 3 rondas. A tua primeira pontuação do dia conta para o ranking.",
       "already": "Você já jogou a mão de hoje:",
       "comeBack": "Nova mão à meia-noite (Paris). Enquanto isso, treine com a Mão Kizuna.",
       "practice": "Jogar Mão Kizuna",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Mão Kizuna",
       "chip": "Treino",
-      "pitch": "Póquer de cartas numa mão aleatória: combina séries e géneros quantas vezes quiseres, com ajuda se precisares.",
+      "pitch": "Treina com um baralho ao acaso: 3 rondas, um objetivo em cada uma e uma vantagem sempre que passas uma. Há ajuda se quiseres.",
       "share": "Fiz {score} na Mão Kizuna!"
     },
     "genres": {

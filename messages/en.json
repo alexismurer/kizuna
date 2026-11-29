@@ -2499,10 +2499,11 @@
       "sameSeries": "cards of this series in your hand",
       "formula": "A play scores the combo's points plus a bonus for the cards in it. Rarer cards give a bigger bonus.",
       "rules": {
-        "goal": "Pick up to 5 cards and press Play. You get 4 plays, and your score is what they add up to.",
-        "match": "Cards match when they come from the same series (written at the bottom of the card). The more cards of one series, the more points. 5 cards with the same genre seal also make a combo.",
-        "swap": "Don't like your cards? Select them and press Swap to draw new ones. You can do that 3 times.",
-        "bonus": "Rarer cards add a bonus to the combo they're in. Cards outside the combo don't count."
+        "goal": "There are 3 rounds. In each one, reach the target score before your 4 plays run out.",
+        "match": "Pick up to 5 cards and press Play. Cards from the same series match (the name is at the bottom of the card). 5 cards with the same genre seal match too.",
+        "swap": "Select cards you don't want and press Swap to get new ones. You can do it 3 times a round.",
+        "bonus": "Only the cards in the combo score, and rarer cards add more. The combo list on screen shows what each one is worth.",
+        "perk": "Clear a round to pick a perk that lasts the whole game. Plays you didn't need give a small bonus."
       },
       "hand": {
         "five_of_a_series": "5 of a series",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Combo {n}",
       "bonus": "Cards {n}",
-      "notCounting": "The dimmed cards don't count in this combo."
+      "notCounting": "The dimmed cards don't count in this combo.",
+      "round": "Round {n}",
+      "target": "Target {n}",
+      "roundCleared": "Round cleared",
+      "pickPerk": "Pick a perk",
+      "pickPerkText": "It stays with you until the end of the game.",
+      "roundsCleared": "Rounds cleared: {n} / {total}",
+      "coachAgain": "Show me again",
+      "perk": {
+        "extra_play": {
+          "name": "One more play",
+          "text": "You get {n, plural, one {# extra play} other {# extra plays}} every round."
+        },
+        "extra_swaps": {
+          "name": "More swaps",
+          "text": "You get {n, plural, one {# extra swap} other {# extra swaps}} every round."
+        },
+        "big_hand": {
+          "name": "Bigger hand",
+          "text": "You hold {n} cards instead of 8."
+        },
+        "genre_boost": {
+          "name": "{genre} fan",
+          "text": "Combos made only of {genre} cards score {pct}% more."
+        },
+        "pairs_x2": {
+          "name": "Double pairs",
+          "text": "\"2 of a series\" and \"2 + 2\" are worth twice the points."
+        },
+        "rare_bonus": {
+          "name": "Rare power",
+          "text": "Rare cards and above give twice the card bonus."
+        }
+      },
+      "coach": {
+        "pair": "Cards from the same series match. Pick these 2.",
+        "play": "Nice. Now press Play to score them.",
+        "target": "Reach the target before your plays run out.",
+        "next": "Next",
+        "skip": "Skip",
+        "done": "Got it"
+      }
     },
     "dailyHand": {
       "name": "Daily hand",
       "chip": "Ranked",
-      "pitch": "The same hand for everyone, a new one every day at midnight (Paris). Your first score of the day counts in the ranking.",
+      "pitch": "The same cards for everyone, new every day at midnight (Paris). Reach the target in each of the 3 rounds. Your first score of the day goes in the ranking.",
       "already": "You already played today's hand:",
       "comeBack": "A new hand at midnight (Paris). Meanwhile, practise with Kizuna Hand.",
       "practice": "Play Kizuna Hand",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Kizuna Hand",
       "chip": "Practice",
-      "pitch": "Card poker on a random hand: match series and genres as often as you like, with help if you need it.",
+      "pitch": "Practise on a random deck: 3 rounds, a target to reach in each, and a perk every time you clear one. Help is there if you want it.",
       "share": "I scored {score} at Kizuna Hand!"
     },
     "genres": {

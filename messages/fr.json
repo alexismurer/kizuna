@@ -2499,10 +2499,11 @@
       "sameSeries": "cartes de cette série dans ta main",
       "formula": "Un coup rapporte les points du combo plus un bonus pour les cartes qui le composent. Les cartes plus rares donnent un plus gros bonus.",
       "rules": {
-        "goal": "Choisis jusqu'à 5 cartes et appuie sur Jouer. Tu as 4 coups, et ton score est leur total.",
-        "match": "Des cartes vont ensemble si elles viennent de la même série (écrite en bas de la carte). Plus il y a de cartes d'une série, plus tu gagnes de points. 5 cartes avec le même sceau de genre forment aussi un combo.",
-        "swap": "Tes cartes ne te plaisent pas ? Sélectionne-les et appuie sur Échanger pour en piocher de nouvelles. Tu peux le faire 3 fois.",
-        "bonus": "Les cartes plus rares ajoutent un bonus au combo dont elles font partie. Les cartes hors combo ne comptent pas."
+        "goal": "La partie se joue en 3 manches. Dans chacune, atteins le score demandé avant d'avoir utilisé tes 4 coups.",
+        "match": "Choisis jusqu'à 5 cartes et appuie sur Jouer. Les cartes d'une même série vont ensemble (son nom est en bas de la carte), tout comme 5 cartes avec le même sceau de genre.",
+        "swap": "Sélectionne les cartes dont tu ne veux pas et appuie sur Échanger pour en avoir d'autres. Tu peux le faire 3 fois par manche.",
+        "bonus": "Seules les cartes du combo comptent, et les plus rares rapportent plus. La liste des combos à l'écran montre ce que chacun vaut.",
+        "perk": "Chaque manche gagnée te laisse choisir un bonus qui dure toute la partie. Les coups que tu n'as pas utilisés rapportent un petit plus."
       },
       "hand": {
         "five_of_a_series": "5 d'une série",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Combo {n}",
       "bonus": "Cartes {n}",
-      "notCounting": "Les cartes grisées ne comptent pas dans ce combo."
+      "notCounting": "Les cartes grisées ne comptent pas dans ce combo.",
+      "round": "Manche {n}",
+      "target": "Objectif {n}",
+      "roundCleared": "Manche gagnée",
+      "pickPerk": "Choisis un bonus",
+      "pickPerkText": "Il te suit jusqu'à la fin de la partie.",
+      "roundsCleared": "Manches gagnées : {n} / {total}",
+      "coachAgain": "Revoir le tuto",
+      "perk": {
+        "extra_play": {
+          "name": "Un coup de plus",
+          "text": "Tu as {n, plural, one {# coup} other {# coups}} en plus à chaque manche."
+        },
+        "extra_swaps": {
+          "name": "Plus d'échanges",
+          "text": "Tu as {n, plural, one {# échange} other {# échanges}} en plus à chaque manche."
+        },
+        "big_hand": {
+          "name": "Main plus grande",
+          "text": "Tu as {n} cartes en main au lieu de 8."
+        },
+        "genre_boost": {
+          "name": "Fan de {genre}",
+          "text": "Les combos faits uniquement de cartes {genre} rapportent {pct} % de plus."
+        },
+        "pairs_x2": {
+          "name": "Paires doublées",
+          "text": "« 2 d'une série » et « 2 + 2 » valent deux fois plus de points."
+        },
+        "rare_bonus": {
+          "name": "Force des rares",
+          "text": "Les cartes rares et au-dessus donnent un bonus de carte doublé."
+        }
+      },
+      "coach": {
+        "pair": "Les cartes d'une même série vont ensemble. Prends ces 2-là.",
+        "play": "Bien vu. Appuie maintenant sur Jouer pour marquer.",
+        "target": "Atteins l'objectif avant d'avoir épuisé tes coups.",
+        "next": "Suivant",
+        "skip": "Passer",
+        "done": "C'est parti"
+      }
     },
     "dailyHand": {
       "name": "Main du jour",
       "chip": "Classé",
-      "pitch": "La même main pour tout le monde, une nouvelle chaque jour à minuit (Paris). Ton premier score du jour compte au classement.",
+      "pitch": "Les mêmes cartes pour tout le monde, renouvelées chaque jour à minuit (Paris). Atteins l'objectif de chacune des 3 manches. Ton premier score du jour compte au classement.",
       "already": "Tu as déjà joué la main du jour :",
       "comeBack": "Nouvelle main à minuit (Paris). En attendant, entraîne-toi avec Main Kizuna.",
       "practice": "Jouer à Main Kizuna",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Main Kizuna",
       "chip": "Entraînement",
-      "pitch": "Poker de cartes sur une main aléatoire : associe séries et genres autant de fois que tu veux, avec de l'aide si besoin.",
+      "pitch": "Entraîne-toi sur un paquet au hasard : 3 manches, un objectif à atteindre dans chacune, et un bonus à choisir à chaque manche gagnée. De l'aide est là si tu veux.",
       "share": "J’ai fait {score} à Main Kizuna !"
     },
     "genres": {

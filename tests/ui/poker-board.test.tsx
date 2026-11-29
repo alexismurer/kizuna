@@ -1,13 +1,13 @@
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Poker } from "@/components/arcade/poker/Poker";
-import { pokerAct, pokerStart } from "@/lib/actions/arcade";
+import { pokerAct, pokerPick, pokerStart } from "@/lib/actions/arcade";
 import { HANDS, type PkCard, type PkView } from "@/lib/arcade/poker/engine";
 import messages from "../../messages/en.json";
 
-vi.mock("@/lib/actions/arcade", () => ({ pokerStart: vi.fn(), pokerAct: vi.fn(), arcadeRanking: vi.fn() }));
+vi.mock("@/lib/actions/arcade", () => ({ pokerStart: vi.fn(), pokerAct: vi.fn(), pokerPick: vi.fn(), arcadeRanking: vi.fn() }));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
   Link: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>,
@@ -18,7 +18,7 @@ afterEach(cleanup);
 let n = 1;
 const c = (seriesId: number, name: string): PkCard => ({ id: n++, name, rarity: "rare", imageUrl: null, series: `Series ${seriesId}`, seriesId, genre: "battle", pow: 50 });
 const hand = [c(1, "Gojo"), c(1, "Itadori"), c(2, "Mai"), c(3, "Marin"), c(4, "Anya"), c(5, "Levi"), c(6, "Rem"), c(7, "Zoro")];
-const view: PkView = { v: 2, round: 1, rounds: 3, target: 0, roundScore: 0, perks: [], offer: null, cleared: 0, hand, handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false, deckLeft: 44 };
+const view: PkView = { v: 2, round: 1, rounds: 3, target: 260, roundScore: 0, perks: [], offer: null, cleared: 0, hand, handsLeft: 4, discardsLeft: 3, score: 0, played: [], over: false, deckLeft: 44 };
 
 const show = (mode: "daily" | "practice") =>
   render(
@@ -48,5 +48,39 @@ describe("Poker board", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
     expect(screen.getByText(/already played today/)).toBeInTheDocument();
     expect(screen.getAllByText("1,119").length).toBeGreaterThan(0);
+  });
+
+  it('shows the target bar "Round 1"', async () => {
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, roundScore: 40 }, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    expect(screen.getByText(/Round 1/)).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "260");
+  });
+
+  it("highlights the combo of the picked cards in the ladder", async () => {
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    const row = (name: string) => screen.getByText(name).closest("li");
+    expect(row("2 of a series")).not.toHaveAttribute("aria-current");
+    fireEvent.click(screen.getByRole("button", { name: /Gojo/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Itadori/ }));
+    expect(row("2 of a series")).toHaveAttribute("aria-current", "true");
+    expect(row("3 of a series")).not.toHaveAttribute("aria-current");
+  });
+
+  it("shows 3 perks when the view has an offer and calls pokerPick with the index", async () => {
+    const offer: PkView["offer"] = [{ id: "extra_play" }, { id: "genre_boost", genre: "romance" }, { id: "big_hand" }];
+    vi.mocked(pokerStart).mockResolvedValue({ ok: true, data: { run: "r1", view: { ...view, roundScore: 300, cleared: 1, offer }, help: [] } });
+    vi.mocked(pokerPick).mockResolvedValue({ ok: true, data: { view: { ...view, round: 2, target: 440, cleared: 1, perks: [offer[1]] }, help: [] } });
+    show("daily");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Play solo/ })));
+    const perks = within(screen.getByRole("dialog", { name: "Pick a perk" })).getAllByRole("button");
+    expect(perks).toHaveLength(3);
+    expect(perks[1]).toHaveTextContent("Romance");
+    await act(async () => fireEvent.click(perks[1]));
+    expect(pokerPick).toHaveBeenCalledWith("daily", "r1", 1);
+    expect(screen.getByText(/Round 2/)).toBeInTheDocument();
   });
 });

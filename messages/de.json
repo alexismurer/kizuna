@@ -2499,10 +2499,11 @@
       "sameSeries": "Karten dieser Serie auf deiner Hand",
       "formula": "Ein Zug bringt die Punkte der Kombo plus einen Bonus für die Karten darin. Seltenere Karten geben mehr Bonus.",
       "rules": {
-        "goal": "Wähle bis zu 5 Karten und drück auf Spielen. Du hast 4 Züge, deine Punktzahl ist ihre Summe.",
-        "match": "Karten passen zusammen, wenn sie aus derselben Serie sind (steht unten auf der Karte). Je mehr Karten einer Serie, desto mehr Punkte. 5 Karten mit demselben Genre-Siegel ergeben auch eine Kombo.",
-        "swap": "Gefallen dir deine Karten nicht? Wähle sie aus und drück auf Tauschen, um neue zu ziehen. Das geht 3-mal.",
-        "bonus": "Seltenere Karten geben der Kombo, in der sie sind, einen Bonus. Karten außerhalb der Kombo zählen nicht."
+        "goal": "Es gibt 3 Runden. Erreiche in jeder die Zielpunktzahl, bevor deine 4 Züge aufgebraucht sind.",
+        "match": "Wähle bis zu 5 Karten und drück auf Spielen. Karten aus derselben Serie passen zusammen (der Name steht unten auf der Karte), ebenso 5 Karten mit demselben Genre-Siegel.",
+        "swap": "Markiere Karten, die du nicht willst, und drück auf Tauschen, um neue zu bekommen. Das geht 3-mal pro Runde.",
+        "bonus": "Nur die Karten der Kombo zählen, seltenere bringen mehr. Die Kombo-Liste auf dem Bildschirm zeigt, was jede wert ist.",
+        "perk": "Schaffst du eine Runde, wählst du einen Vorteil für den Rest des Spiels. Nicht gebrauchte Züge geben einen kleinen Bonus."
       },
       "hand": {
         "five_of_a_series": "5 einer Serie",
@@ -2528,12 +2529,53 @@
       },
       "combo": "Kombo {n}",
       "bonus": "Karten {n}",
-      "notCounting": "Die abgedunkelten Karten zählen in dieser Kombo nicht."
+      "notCounting": "Die abgedunkelten Karten zählen in dieser Kombo nicht.",
+      "round": "Runde {n}",
+      "target": "Ziel {n}",
+      "roundCleared": "Runde geschafft",
+      "pickPerk": "Wähle einen Vorteil",
+      "pickPerkText": "Er bleibt bis zum Ende des Spiels.",
+      "roundsCleared": "Geschaffte Runden: {n} / {total}",
+      "coachAgain": "Nochmal zeigen",
+      "perk": {
+        "extra_play": {
+          "name": "Ein Zug mehr",
+          "text": "Du hast jede Runde {n, plural, one {# Zug} other {# Züge}} mehr."
+        },
+        "extra_swaps": {
+          "name": "Mehr Tausche",
+          "text": "Du hast jede Runde {n, plural, one {# Tausch} other {# Tausche}} mehr."
+        },
+        "big_hand": {
+          "name": "Größere Hand",
+          "text": "Du hältst {n} Karten statt 8."
+        },
+        "genre_boost": {
+          "name": "{genre}-Fan",
+          "text": "Kombos nur aus {genre}-Karten bringen {pct} % mehr."
+        },
+        "pairs_x2": {
+          "name": "Doppelte Paare",
+          "text": "„2 einer Serie“ und „2 + 2“ zählen doppelt so viele Punkte."
+        },
+        "rare_bonus": {
+          "name": "Kraft der Seltenen",
+          "text": "Seltene und bessere Karten geben den doppelten Kartenbonus."
+        }
+      },
+      "coach": {
+        "pair": "Karten aus derselben Serie passen zusammen. Nimm diese 2.",
+        "play": "Gut. Jetzt drück auf Spielen.",
+        "target": "Erreiche das Ziel, bevor deine Züge aufgebraucht sind.",
+        "next": "Weiter",
+        "skip": "Überspringen",
+        "done": "Verstanden"
+      }
     },
     "dailyHand": {
       "name": "Tageshand",
       "chip": "Gewertet",
-      "pitch": "Dieselbe Hand für alle, jeden Tag um Mitternacht (Paris) eine neue. Dein erstes Ergebnis des Tages zählt in der Rangliste.",
+      "pitch": "Die gleichen Karten für alle, jeden Tag um Mitternacht (Paris) neu. Erreiche das Ziel in jeder der 3 Runden. Dein erstes Ergebnis des Tages zählt für die Rangliste.",
       "already": "Du hast die Tageshand schon gespielt:",
       "comeBack": "Neue Hand um Mitternacht (Paris). Übe bis dahin mit der Kizuna-Hand.",
       "practice": "Kizuna-Hand spielen",
@@ -2542,7 +2584,7 @@
     "kizunaHand": {
       "name": "Kizuna-Hand",
       "chip": "Übung",
-      "pitch": "Kartenpoker auf einer zufälligen Hand: kombiniere Serien und Genres, so oft du willst, bei Bedarf mit Hilfe.",
+      "pitch": "Übe mit einem zufälligen Deck: 3 Runden, in jeder ein Ziel, und für jede geschaffte Runde ein Vorteil. Hilfe gibt es, wenn du sie willst.",
       "share": "Ich habe {score} bei der Kizuna-Hand geschafft!"
     },
     "genres": {
