@@ -160,7 +160,7 @@ export function play(s: PkState, idx: number[]): PkState {
   if (roundScore >= s.target) {
     const done = { ...next, score: next.score + handsLeft * TUNE.leftoverPerPlay, cleared: s.cleared + 1 };
     if (s.round >= TUNE.rounds) return { ...done, over: true };
-    return { ...done, offer: drawOffer(s.base, s.perks, rng(s.seed + 1000 + s.round)) };
+    return { ...done, offer: drawOffer(s.base, s.perks, rng(s.seed + 100 + s.round)) };
   }
   return { ...next, over: handsLeft === 0 || next.hand.length === 0 };
 }
@@ -169,7 +169,8 @@ export function discard(s: PkState, idx: number[]): PkState {
   checkPick(s, idx);
   if (s.discardsLeft < 1) return fail();
   const rest = s.hand.filter((_, i) => !idx.includes(i));
-  return { ...s, ...refill(s, rest), discardsLeft: s.discardsLeft - 1 };
+  const next = { ...s, ...refill(s, rest), discardsLeft: s.discardsLeft - 1 };
+  return { ...next, over: next.hand.length === 0 };
 }
 
 export function pickPerk(s: PkState, i: number): PkState {

@@ -110,6 +110,14 @@ describe("a game", () => {
     expect(s.hand).toHaveLength(0);
   });
 
+  it("discarding the whole hand with a dry pile ends the game, no offer", () => {
+    let s: PkState = { ...startPoker(fixed.slice(0, 10), 7), target: 1e9 };
+    s = discard(s, [0, 1, 2, 3, 4]);
+    s = discard(s, s.hand.map((_, i) => i));
+    expect(s).toMatchObject({ over: true, offer: null });
+    expect(s.hand).toHaveLength(0);
+  });
+
   it("daily offers are the same for the same seed", () => {
     expect(cleared().offer).toEqual(cleared().offer);
   });
