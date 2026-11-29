@@ -232,6 +232,19 @@ describe("engine", () => {
     expect(m.players[0].discard.map((u) => u.uid)).toEqual(["a50"]);
   });
 
+  it("cards brought by gather use their own ability (a healer revives)", () => {
+    let s = started(
+      [unit(1, { seriesId: 9, ability: "muster" }), unit(2, { seriesId: 9, ability: "medic", row: 1 }), unit(3)],
+      filler(100, 4),
+    );
+    s.players[0].discard = [toUnitCard(unit(50, { base: 8 }), "a50")];
+    s = apply(s, 0, { type: "play", uid: uid(0, 0) });
+    expect(s.players[0].rows[1].map((u) => u.uid)).toEqual([uid(0, 1)]);
+    expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50"]);
+    expect(s.players[0].discard).toHaveLength(0);
+    expect(s.log.some((e) => e.kind === "revive")).toBe(true);
+  });
+
   it("offers a horn on each free row", () => {
     const s = started([{ kind: "tactic", tactic: "horn" }], filler(100, 2));
     expect(legalActions(s, 0).filter((a) => a.type === "play")).toHaveLength(3);

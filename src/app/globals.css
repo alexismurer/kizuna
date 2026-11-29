@@ -579,6 +579,22 @@ main:not([style*="display: none"]):has(.page-loader) ~ footer {
 }
 button.duel-chip:hover::after { transform: translateX(120%); }
 button.duel-chip:hover { box-shadow: 0 6px 18px rgb(0 0 0 / 0.5), 0 0 14px rgb(255 210 63 / 0.25); }
+/* heroes: a turning mythic border and a slow glow, so they stand out from legendaries */
+@property --hero-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.duel-hero {
+  border-color: transparent !important;
+  background:
+    linear-gradient(#1c1a23, #1c1a23) padding-box,
+    conic-gradient(from var(--hero-a), var(--mythic-a), var(--mythic-b), var(--mythic-c), var(--mythic-a)) border-box;
+  animation: hero-spin 3s linear infinite, hero-glow 1.8s ease-in-out infinite;
+}
+@keyframes hero-spin { to { --hero-a: 360deg; } }
+@keyframes hero-glow {
+  0%, 100% { box-shadow: 0 0 8px rgb(255 61 127 / 0.55); }
+  50% { box-shadow: 0 0 16px rgb(255 210 63 / 0.75), 0 0 4px rgb(59 130 246 / 0.6); }
+}
+.duel-hero-badge { background: linear-gradient(135deg, #ffe58a, #f5b301 55%, #c98a00); box-shadow: 0 0 6px rgb(245 179 1 / 0.8); }
+@media (prefers-reduced-motion: reduce) { .duel-hero { animation: none; box-shadow: 0 0 10px rgb(255 61 127 / 0.6); } }
 .duel-wx-storm {
   background:
     repeating-linear-gradient(105deg, transparent 0 9px, rgb(165 180 252 / 0.22) 9px 10px, transparent 10px 22px),

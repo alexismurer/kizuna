@@ -210,13 +210,14 @@ function playUnit(state: GameState, side: Side, card: UnitCard, fromHand: boolea
     }
   } else if (card.ability === "muster" && fromHand) {
     // every other card of the series in the deck or the hand joins (spies stay put)
+    // and uses its own ability; a gathered gatherer doesn't gather again
     const isKin = (c: DuelCard): c is UnitCard => c.kind === "unit" && c.seriesId === card.seriesId && c.ability !== "spy";
     const kin = [...me.deck.filter(isKin), ...me.hand.filter(isKin)];
     if (kin.length) {
       me.deck = me.deck.filter((c) => !kin.includes(c as UnitCard));
       me.hand = me.hand.filter((c) => !kin.includes(c as UnitCard));
-      for (const k of kin) me.rows[k.row].push(k);
       state.log.push({ kind: "muster", side, count: kin.length });
+      for (const k of kin) playUnit(state, side, k, false);
     }
   } else if (card.ability === "medic") {
     const pick = [...me.discard].filter((u) => !u.hero).sort((a, b) => b.base - a.base)[0];

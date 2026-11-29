@@ -109,9 +109,9 @@ export function DuelCardChip({
     );
   }
 
-  const color = card.hero ? "var(--color-legendary)" : COLOR[card.rarity];
+  const color = COLOR[card.rarity];
   const shown = strength ?? card.base;
-  const tone = card.hero || shown === card.base ? "bg-white text-black" : shown > card.base ? "bg-uncommon text-black" : "bg-accent text-white";
+  const tone = card.hero ? "duel-hero-badge text-black" : shown === card.base ? "bg-white text-black" : shown > card.base ? "bg-uncommon text-black" : "bg-accent text-white";
   const AbilityIcon = card.ability ? ABILITY_ICON[card.ability] : null;
   const RowIcon = ROW_ICON[card.row];
   const badge = big ? "h-9 w-9 text-lg" : look === "hand" ? "h-6 w-6 text-xs sm:h-7 sm:w-7 sm:text-sm" : "h-4 w-4 text-[9px] sm:h-5 sm:w-5 sm:text-[11px]";
@@ -121,19 +121,24 @@ export function DuelCardChip({
     <Tag
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      aria-label={`${card.name}, ${shown}`}
+      aria-label={`${card.name}, ${shown}${card.hero ? `, ${t("hero")}` : ""}`}
       aria-pressed={onClick ? selected : undefined}
-      className={`${box} border-2 bg-[#1c1a23] text-left`}
-      style={{ borderColor: color, boxShadow: card.hero ? `0 0 10px ${color}` : undefined }}
+      className={`${box} border-2 bg-[#1c1a23] text-left ${card.hero ? "duel-hero" : ""}`}
+      style={{ borderColor: color }}
     >
       {card.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={card.imageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       )}
+      {card.hero && <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f5b301]/25 to-transparent to-40%" aria-hidden />}
       <span className={`absolute left-0.5 top-0.5 flex items-center justify-center rounded-full font-display font-extrabold shadow ${badge} ${tone}`}>
-        {card.hero ? <Crown className="absolute -top-2 h-3 w-3 text-legendary" aria-hidden /> : null}
         {shown}
       </span>
+      {card.hero && (
+        <span className={`duel-hero-badge absolute right-0.5 top-0.5 flex items-center justify-center rounded-full ${badge}`} aria-hidden>
+          <Crown className="h-[65%] w-[65%] fill-[#7a4f00] text-[#7a4f00]" />
+        </span>
+      )}
       {AbilityIcon && (
         <AbilityIcon className={`absolute bottom-0.5 right-0.5 rounded-full bg-black/70 text-cta ${icon}`} aria-hidden />
       )}
