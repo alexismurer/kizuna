@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Señuelo",
-        "text": "Devuelve a tu mano una de tus unidades del tablero para jugarla de nuevo más tarde. También funciona con un Infiltrado enemigo. No se puede retirar a los héroes."
+        "text": "Devuelve a tu mano una de tus unidades del tablero para jugarla de nuevo más tarde. También funciona con un Infiltrado enemigo. No se puede retirar a los héroes. El Señuelo ocupa su lugar con fuerza 0 hasta el final de la ronda."
       }
     },
     "log": {

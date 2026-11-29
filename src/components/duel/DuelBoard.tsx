@@ -15,7 +15,7 @@ import { BattleLog, useSay } from "./board/BattleLog";
 import { GameOver, RoundBanner, TurnSweep } from "./board/Cinematics";
 import { AnimatedNumber, MiniPlate, Plate } from "./board/Plate";
 import { Redraw } from "./board/Redraw";
-import { ABILITY_ICON, DuelCardChip, ROW_ICON, TACTIC_ICON, TACTIC_TINT } from "./DuelCardChip";
+import { ABILITY_ICON, asShown, DuelCardChip, ROW_ICON, TACTIC_ICON, TACTIC_TINT } from "./DuelCardChip";
 import type { DuelSession } from "./useDuel";
 
 type RoundEntry = Extract<LogEntry, { kind: "round" }>;
@@ -721,8 +721,9 @@ function Lane({
   );
 }
 
-function CardText({ card }: { card: Exclude<DuelCard, { kind: "hidden" }> }) {
+function CardText({ card: given }: { card: Exclude<DuelCard, { kind: "hidden" }> }) {
   const t = useTranslations("duel");
+  const card = asShown(given);
   if (card.kind === "tactic") {
     return (
       <>

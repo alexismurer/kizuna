@@ -126,6 +126,7 @@ export function createGame(opts: { decks: [DeckCard[], DeckCard[]]; names: [stri
 // ---------- scoring ----------
 
 export function unitStrength(state: GameState, side: Side, row: Row, unit: UnitCard): number {
+  if (unit.decoy) return 0;
   if (unit.hero) return unit.base;
   const p = state.players[side];
   const units = p.rows[row];
@@ -209,12 +210,12 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
 
 // fallen units a Healer can bring back (heroes stay down)
 export function reviveTargets(state: GameState, side: Side): UnitCard[] {
-  return state.players[side].discard.filter((u) => !u.hero);
+  return state.players[side].discard.filter((u) => !u.hero && !u.decoy);
 }
 
 // units a Decoy can take back into the hand: any non-hero on your side, an enemy Infiltrator too
 export function decoyTargets(state: GameState, side: Side): UnitCard[] {
-  return state.players[side].rows.flat().filter((u) => !u.hero);
+  return state.players[side].rows.flat().filter((u) => !u.hero && !u.decoy);
 }
 
 // pick: who a Healer played from the hand revives; a healer brought in any other way takes the strongest
@@ -280,11 +281,12 @@ function playTactic(state: GameState, side: Side, card: TacticCard, row?: Row, t
       burn(state, side, ROWS.map((r): [Side, Row] => [other(side), r]));
       break;
     case "decoy": {
-      // the unit leaves the board for your hand: play it again later, ability and all
+      // the unit leaves the board for your hand (play it again later, ability and all)
+      // and the Decoy takes its place, worth 0 until the end of the round
       const me = state.players[side];
       const r = ROWS.find((x) => me.rows[x].some((u) => u.uid === target))!;
       const unit = me.rows[r].find((u) => u.uid === target)!;
-      me.rows[r] = me.rows[r].filter((u) => u !== unit);
+      me.rows[r] = me.rows[r].map((u) => (u === unit ? decoyUnit(card.uid, r) : u));
       me.hand.push(unit);
       state.log.push({ kind: "decoy", side, card: unit.name });
       break;
@@ -292,13 +294,18 @@ function playTactic(state: GameState, side: Side, card: TacticCard, row?: Row, t
   }
 }
 
-// The strongest non-hero unit(s) among the given rows (all ties go).
+// the stand-in a played Decoy leaves on the board
+function decoyUnit(uid: string, row: Row): UnitCard {
+  return { kind: "unit", uid, cardId: -1, number: 0, name: "", imageUrl: null, seriesId: -1, seriesTitle: "", rarity: "common", base: 0, row, ability: null, hero: false, decoy: true };
+}
+
+// The strongest non-hero unit(s) among the given rows (all ties go). Decoys are never hit.
 function burnTargets(state: GameState, where: [Side, Row][]): [Side, Row, UnitCard][] {
   let best = 0;
   const hits: [Side, Row, UnitCard][] = [];
   for (const [s, r] of where) {
     for (const u of state.players[s].rows[r]) {
-      if (u.hero) continue;
+      if (u.hero || u.decoy) continue;
       const v = unitStrength(state, s, r, u);
       if (v > best) {
         best = v;
@@ -363,7 +370,8 @@ function endRound(state: GameState) {
 
   for (const p of state.players) {
     for (const r of ROWS) {
-      for (const u of p.rows[r]) state.players[u.uid.startsWith("a") ? 0 : 1].discard.push(u);
+      // a Decoy is spent: it leaves with the round instead of going to the discard
+      for (const u of p.rows[r]) if (!u.decoy) state.players[u.uid.startsWith("a") ? 0 : 1].discard.push(u);
       p.rows[r] = [];
     }
     p.horns = [false, false, false];

@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Köder",
-        "text": "Nimmt eine deiner Einheiten vom Feld zurück auf die Hand, damit du sie später erneut spielen kannst. Funktioniert auch bei einem gegnerischen Infiltrator. Helden können nicht genommen werden."
+        "text": "Nimmt eine deiner Einheiten vom Feld zurück auf die Hand, damit du sie später erneut spielen kannst. Funktioniert auch bei einem gegnerischen Infiltrator. Helden können nicht genommen werden. Der Köder nimmt bis zum Ende der Runde ihren Platz mit Stärke 0 ein."
       }
     },
     "log": {

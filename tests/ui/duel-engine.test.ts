@@ -3,7 +3,7 @@ import type { CardData } from "@/components/card/CardView";
 import { chooseAction } from "@/lib/duel/ai";
 import { abilityOf, strengthOf, toUnit, type DeckCard, type UnitCard } from "@/lib/duel/cards";
 import { autoList, toDeck } from "@/lib/duel/deck";
-import { apply, burnPreview, createGame, legalActions, score, unitStrength, type GameState, type Side } from "@/lib/duel/engine";
+import { apply, burnPreview, createGame, decoyTargets, legalActions, score, unitStrength, type GameState, type Side } from "@/lib/duel/engine";
 import { viewFor } from "@/lib/duel/view";
 import type { Rarity } from "@/lib/game/types";
 
@@ -251,7 +251,7 @@ describe("engine", () => {
     expect(unitStrength(s, 0, 0, s.players[0].rows[0][0])).toBe(5);
   });
 
-  it("a decoy takes one of your units (or an enemy spy) back into your hand", () => {
+  it("a decoy takes one of your units (or an enemy spy) back into your hand and stays in its place", () => {
     let s = started([unit(1, { base: 4 }), { kind: "tactic", tactic: "decoy" }, unit(3)], [unit(10, { ability: "spy", base: 6 }), ...filler(100, 3)]);
     // nothing on your side yet: the decoy can't be played
     expect(legalActions(s, 0).some((a) => a.type === "play" && a.uid === uid(0, 1))).toBe(false);
@@ -261,7 +261,11 @@ describe("engine", () => {
     expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), uid(1, 0)]);
     expect(() => apply(s, 0, { type: "play", uid: uid(0, 1) })).toThrow("pickTarget");
     s = apply(s, 0, { type: "play", uid: uid(0, 1), target: uid(1, 0) });
-    expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0)]);
+    expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), uid(0, 1)]);
+    const decoy = s.players[0].rows[0][1];
+    expect(decoy).toMatchObject({ decoy: true, base: 0 });
+    expect(unitStrength(s, 0, 0, decoy)).toBe(0);
+    expect(score(s, 0)).toBe(4);
     expect(s.players[0].hand.map((c) => c.uid)).toEqual([uid(0, 2), uid(1, 0)]);
     expect(s.log.at(-1)).toMatchObject({ kind: "decoy", side: 0 });
     // and the spy now works for us: it goes to their side and we draw
@@ -270,6 +274,31 @@ describe("engine", () => {
     s = apply(s, 0, { type: "play", uid: uid(1, 0) });
     expect(s.players[1].rows[0].map((u) => u.uid)).toEqual([uid(1, 0)]);
     expect(s.players[0].hand.map((c) => c.uid)).toContain("a60");
+  });
+
+  it("a decoy on the board stays at 0, can't be burned, revived or decoyed, and leaves with the round", () => {
+    let s = started(
+      [unit(1, { base: 4 }), { kind: "tactic", tactic: "decoy" }, unit(3, { ability: "morale" }), { kind: "tactic", tactic: "frost" }, { kind: "tactic", tactic: "decoy" }],
+      [{ kind: "tactic", tactic: "burn" }, ...filler(100, 4)],
+    );
+    s = apply(s, 0, { type: "play", uid: uid(0, 0) });
+    s = apply(s, 1, { type: "play", uid: uid(1, 1) });
+    s = apply(s, 0, { type: "play", uid: uid(0, 1), target: uid(0, 0) });
+    s = apply(s, 1, { type: "play", uid: uid(1, 2) });
+    s = apply(s, 0, { type: "play", uid: uid(0, 2) }); // Cheer next to the decoy
+    s = apply(s, 1, { type: "play", uid: uid(1, 3) });
+    s = apply(s, 0, { type: "play", uid: uid(0, 3) }); // Blizzard on the front row
+    const decoy = s.players[0].rows[0].find((u) => u.decoy)!;
+    expect(unitStrength(s, 0, 0, decoy)).toBe(0);
+    // the second decoy may take the Cheer unit back, not the first decoy
+    expect(decoyTargets(s, 0).map((u) => u.uid)).toEqual([uid(0, 2)]);
+    // their burn hits the Cheer unit, never the decoy
+    s = apply(s, 1, { type: "play", uid: uid(1, 0) });
+    expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 1)]);
+    s = apply(s, 0, { type: "pass" });
+    s = apply(s, 1, { type: "pass" });
+    expect(s.players[0].rows[0]).toHaveLength(0);
+    expect(s.players[0].discard.map((u) => u.uid)).toEqual([uid(0, 2)]);
   });
 
   it("cards brought by gather use their own ability (a healer revives)", () => {

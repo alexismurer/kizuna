@@ -65,4 +65,15 @@ describe("duel board", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Front/ }));
     expect(act).toHaveBeenCalledWith({ type: "play", uid: "a1", row: undefined, target: "a0" });
   });
+
+  it("a played decoy shows on the board as the Decoy card", () => {
+    let s = game([unit(1, { name: "Front" }), { kind: "tactic", tactic: "decoy" }, unit(3)]);
+    s = apply(s, 0, { type: "play", uid: "a0" });
+    s.turn = 0;
+    s = apply(s, 0, { type: "play", uid: "a1", target: "a0" });
+    show(s);
+    expect(screen.getByLabelText("Decoy")).toBeInTheDocument();
+    // Front is back in the hand
+    expect(screen.getByRole("button", { name: /^Front/ })).toBeInTheDocument();
+  });
 });

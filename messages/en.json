@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Decoy",
-        "text": "Takes one of your units on the board back into your hand to play it again later. Works on an enemy Infiltrator too. Heroes can't be taken."
+        "text": "Takes one of your units on the board back into your hand to play it again later. Works on an enemy Infiltrator too. Heroes can't be taken. The Decoy stays in its place with 0 strength until the end of the round."
       }
     },
     "log": {

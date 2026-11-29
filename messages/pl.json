@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Wabik",
-        "text": "Zabiera jedną z twoich jednostek z planszy z powrotem na rękę, by zagrać ją później jeszcze raz. Działa też na wrogiego Infiltratora. Bohaterów nie da się zabrać."
+        "text": "Zabiera jedną z twoich jednostek z planszy z powrotem na rękę, by zagrać ją później jeszcze raz. Działa też na wrogiego Infiltratora. Bohaterów nie da się zabrać. Wabik zajmuje jej miejsce z siłą 0 do końca rundy."
       }
     },
     "log": {

@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Leurre",
-        "text": "Reprend en main l’une de tes unités du plateau pour la rejouer plus tard. Fonctionne aussi sur un Infiltré adverse. Les héros ne peuvent pas être repris."
+        "text": "Reprend en main l’une de tes unités du plateau pour la rejouer plus tard. Fonctionne aussi sur un Infiltré adverse. Les héros ne peuvent pas être repris. Le Leurre prend sa place avec une force de 0 jusqu’à la fin de la manche."
       }
     },
     "log": {

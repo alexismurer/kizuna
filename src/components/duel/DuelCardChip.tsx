@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { COLOR } from "@/components/card/rarityColor";
-import type { Ability, DuelCard, Row, Tactic } from "@/lib/duel/cards";
+import type { Ability, DuelCard, Row, Tactic, TacticCard } from "@/lib/duel/cards";
 
 export const ABILITY_ICON: Record<Ability, LucideIcon> = {
   spy: VenetianMask,
@@ -63,8 +63,12 @@ const LOOK = { board: "board", hand: "hand", big: "big", lane: "board", fan: "ha
 
 // One duel card. `strength` is the live value on the board (green above the
 // card's base, red below); the hand and the preview show the base.
+// a Decoy on the board is a unit for the rules but looks like the tactic card it came from
+export const asShown = <C extends DuelCard>(card: C): C | TacticCard =>
+  card.kind === "unit" && card.decoy ? { kind: "tactic", uid: card.uid, tactic: "decoy" } : card;
+
 export function DuelCardChip({
-  card,
+  card: given,
   size = "board",
   strength,
   selected = false,
@@ -79,6 +83,7 @@ export function DuelCardChip({
   onClick?: () => void;
 }) {
   const t = useTranslations("duel");
+  const card = asShown(given);
   const Tag = onClick ? "button" : "div";
   const look = LOOK[size];
   const box = `duel-chip relative ${SIZE[size]} aspect-[5/7] shrink-0 overflow-hidden rounded-md transition-[transform,filter,box-shadow] duration-200 ${

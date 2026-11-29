@@ -22,6 +22,8 @@ export type UnitCard = {
   row: Row;
   ability: Ability | null;
   hero: boolean;
+  // a played Decoy: it holds the place of the unit it took back, always worth 0
+  decoy?: true;
 };
 export type TacticCard = { kind: "tactic"; uid: string; tactic: Tactic };
 // what a player sees in place of the opponent's hand and either deck

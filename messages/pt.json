@@ -2032,7 +2032,7 @@
       },
       "decoy": {
         "name": "Isca",
-        "text": "Devolve à sua mão uma das suas unidades do tabuleiro para jogá-la de novo mais tarde. Também funciona com um Infiltrado inimigo. Heróis não podem ser retirados."
+        "text": "Devolve à sua mão uma das suas unidades do tabuleiro para jogá-la de novo mais tarde. Também funciona com um Infiltrado inimigo. Heróis não podem ser retirados. A Isca fica no lugar dela com força 0 até o fim da rodada."
       }
     },
     "log": {
