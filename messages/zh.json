@@ -2040,13 +2040,14 @@
       "pass": "{who}跳过了",
       "destroy": "焚烧：{cards}",
       "destroyNone": "没有可焚烧的目标",
-      "revive": "治疗者带回了{card}",
-      "muster": "集结从牌库召唤了{cards}",
+      "revive": "<b>{by}</b>的<ab>治疗者</ab>带回了{card}",
+      "muster": "<b>{by}</b>的<ab>集结</ab>从牌库召唤了{cards}",
       "draw": "{who}抽了{n, plural, other {#张牌}}",
       "round": "第{n}回合：{a} – {b}",
       "decoy": "{card}回到了{who}的手牌",
       "spy": "{who}把{card}潜入了{foe}的阵中",
-      "spyJoins": "{card}潜入了{foe}的阵中"
+      "spyJoins": "{card}潜入了{foe}的阵中",
+      "destroyBy": "<b>{by}</b>的<ab>终结者</ab>烧毁了{cards}"
     },
     "redraw": {
       "title": "你的起手牌",

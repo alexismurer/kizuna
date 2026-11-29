@@ -2040,13 +2040,14 @@
       "pass": "{who}がパスした",
       "destroy": "焼却：{cards}",
       "destroyNone": "焼却する対象なし",
-      "revive": "ヒーラーが{card}を呼び戻した",
-      "muster": "集結が山札から{cards}を呼び出した",
+      "revive": "<b>{by}</b>の<ab>ヒーラー</ab>が{card}を呼び戻した",
+      "muster": "<b>{by}</b>の<ab>集結</ab>が山札から{cards}を呼び出した",
       "draw": "{who}が{n, plural, other {#枚}}引いた",
       "round": "ラウンド{n}：{a} – {b}",
       "decoy": "{card}が{who}の手札に戻った",
       "spy": "{who}が{card}を{foe}の陣に潜り込ませた",
-      "spyJoins": "{card}が{foe}の陣に潜り込んだ"
+      "spyJoins": "{card}が{foe}の陣に潜り込んだ",
+      "destroyBy": "<b>{by}</b>の<ab>フィニッシャー</ab>が{cards}を焼き払った"
     },
     "redraw": {
       "title": "最初の手札",

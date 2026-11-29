@@ -2040,13 +2040,14 @@
       "pass": "{who} спасовал(а)",
       "destroy": "Сожжено: {cards}",
       "destroyNone": "Нечего жечь",
-      "revive": "Целитель возвращает: {card}",
-      "muster": "Сбор призывает из колоды: {cards}",
+      "revive": "<ab>Целитель</ab> — <b>{by}</b> возвращает: {card}",
+      "muster": "<ab>Сбор</ab> — <b>{by}</b> призывает из колоды: {cards}",
       "draw": "{who} берёт {n, plural, one {# карту} few {# карты} many {# карт} other {# карты}}",
       "round": "Раунд {n}: {a} – {b}",
       "decoy": "{card} возвращается в руку: {who}",
       "spy": "{who} подсылает {card} в ряды соперника {foe}",
-      "spyJoins": "{card} проникает в ряды соперника {foe}"
+      "spyJoins": "{card} проникает в ряды соперника {foe}",
+      "destroyBy": "<ab>Добивание</ab> — <b>{by}</b> сжигает: {cards}"
     },
     "redraw": {
       "title": "Твоя стартовая рука",

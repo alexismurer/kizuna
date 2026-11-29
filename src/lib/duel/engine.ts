@@ -33,9 +33,10 @@ export type LogEntry =
   | { kind: "play"; side: Side; card: string; row?: Row; tactic?: TacticCard["tactic"]; via?: "gather" | "revive"; spy?: true }
   | { kind: "pass"; side: Side }
   // side: who burned; cards is empty when the burn found nothing to destroy
-  | { kind: "destroy"; side: Side; cards: string[] }
-  | { kind: "revive"; side: Side; card: string }
-  | { kind: "muster"; side: Side; count: number; cards: string[] }
+  // by: the card whose ability did it (a Finisher, a Healer, a Gatherer)
+  | { kind: "destroy"; side: Side; cards: string[]; by?: string }
+  | { kind: "revive"; side: Side; card: string; by: string }
+  | { kind: "muster"; side: Side; count: number; cards: string[]; by: string }
   | { kind: "decoy"; side: Side; card: string }
   | { kind: "draw"; side: Side; count: number }
   | { kind: "round"; round: number; scores: [number, number]; winner: Side | null };
@@ -54,9 +55,9 @@ export type GameState = {
   winner: Side | null;
   log: LogEntry[];
   seed: number;
-  // Healers waiting for the player whose turn it is to pick who comes back
+  // Healers (by name) waiting for the player whose turn it is to pick who comes back
   // (the turn doesn't move on until every one is settled)
-  revives?: number;
+  revives?: string[];
 };
 
 export type Action =
@@ -193,14 +194,14 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
   }
 
   if (state.turn !== side) throw new DuelError("notYourTurn");
-  if (state.revives) {
+  if (state.revives?.length) {
     // a Healer is waiting: nothing else happens until it has picked
     if (action.type !== "revive") throw new DuelError("pickRevive");
     const target = reviveTargets(state, side).find((u) => u.uid === action.target);
     if (!target) throw new DuelError("pickTarget");
-    state.revives -= 1;
+    const by = state.revives.shift()!;
     me.discard.splice(me.discard.indexOf(target), 1);
-    state.log.push({ kind: "revive", side, card: target.name });
+    state.log.push({ kind: "revive", side, card: target.name, by });
     playUnit(state, side, target, "revive");
   } else if (action.type === "pass") {
     me.passed = true;
@@ -225,8 +226,8 @@ export function apply(prev: GameState, side: Side, action: Action): GameState {
   } else throw new DuelError("playPhase");
 
   // Healers still waiting for a pick keep the turn (unless nobody is left to bring back)
-  if (state.revives && reviveTargets(state, side).length) return state;
-  state.revives = 0;
+  if (state.revives?.length && reviveTargets(state, side).length) return state;
+  state.revives = [];
   advance(state);
   return state;
 }
@@ -259,7 +260,7 @@ function playUnit(state: GameState, side: Side, card: UnitCard, via?: "gather" |
   if (card.ability === "scorch") {
     // Finisher: hits the enemy's matching row when it totals 10 or more
     if (rowScore(state, other(side), card.row) >= 10) {
-      burn(state, side, [[other(side), card.row]]);
+      burn(state, side, [[other(side), card.row]], card.name);
     }
   } else if (card.ability === "muster") {
     // the next GATHER_MAX cards of the series in the deck join and use their own ability:
@@ -268,12 +269,12 @@ function playUnit(state: GameState, side: Side, card: UnitCard, via?: "gather" |
     const kin = me.deck.filter(isKin).slice(0, GATHER_MAX);
     if (kin.length) {
       me.deck = me.deck.filter((c) => !kin.includes(c as UnitCard));
-      state.log.push({ kind: "muster", side, count: kin.length, cards: kin.map((k) => k.name) });
+      state.log.push({ kind: "muster", side, count: kin.length, cards: kin.map((k) => k.name), by: card.name });
       for (const k of kin) playUnit(state, side, k, "gather");
     }
   } else if (card.ability === "medic") {
     // the player picks who comes back with a "revive" action
-    if (reviveTargets(state, side).length) state.revives = (state.revives ?? 0) + 1;
+    if (reviveTargets(state, side).length) (state.revives ??= []).push(card.name);
   }
 }
 
@@ -349,7 +350,8 @@ export function burnPreview(state: GameState, side: Side, card: DuelCard): UnitC
 }
 
 // Destroys the strongest non-hero unit(s) among the given rows.
-function burn(state: GameState, side: Side, where: [Side, Row][]) {
+// by: the Finisher that did it (a Burn tactic leaves it out)
+function burn(state: GameState, side: Side, where: [Side, Row][], by?: string) {
   const hits = burnTargets(state, where);
   for (const [s, r, u] of hits) {
     const rows = state.players[s].rows;
@@ -357,7 +359,7 @@ function burn(state: GameState, side: Side, where: [Side, Row][]) {
     // a unit falls into the discard of the side it stood on (an Infiltrator joins the opponent's)
     state.players[s].discard.push(u);
   }
-  state.log.push({ kind: "destroy", side, cards: hits.map(([, , u]) => u.name) });
+  state.log.push({ kind: "destroy", side, cards: hits.map(([, , u]) => u.name), ...(by && { by }) });
 }
 
 function advance(state: GameState) {
@@ -413,7 +415,7 @@ function endRound(state: GameState) {
 // Every action the side could take right now (for the AI and the UI).
 export function legalActions(state: GameState, side: Side): Action[] {
   if (state.phase !== "play" || state.turn !== side) return [];
-  if (state.revives) return reviveTargets(state, side).map((u): Action => ({ type: "revive", target: u.uid }));
+  if (state.revives?.length) return reviveTargets(state, side).map((u): Action => ({ type: "revive", target: u.uid }));
   const me = state.players[side];
   const out: Action[] = [{ type: "pass" }];
   for (const c of me.hand) {

@@ -2040,13 +2040,14 @@
       "pass": "{who} passou",
       "destroy": "Queimado: {cards}",
       "destroyNone": "Nada para queimar",
-      "revive": "O Curandeiro traz {card} de volta",
-      "muster": "Reunir chama {cards} do baralho",
+      "revive": "<ab>Curandeiro</ab> <b>{by}</b> traz {card} de volta",
+      "muster": "<ab>Reunir</ab> de <b>{by}</b> chama {cards} do baralho",
       "draw": "{who} compra {n, plural, one {# carta} other {# cartas}}",
       "round": "Rodada {n}: {a} – {b}",
       "decoy": "{card} volta para a mão de {who}",
       "spy": "{who} infiltrou {card} nas fileiras de {foe}",
-      "spyJoins": "{card} se infiltra nas fileiras de {foe}"
+      "spyJoins": "{card} se infiltra nas fileiras de {foe}",
+      "destroyBy": "<ab>Finalizador</ab> de <b>{by}</b> queima {cards}"
     },
     "redraw": {
       "title": "Sua mão inicial",

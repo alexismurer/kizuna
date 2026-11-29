@@ -69,7 +69,7 @@ export function DuelBoard({ session, onExit }: { session: DuelSession; onExit: (
   const decoyPick = myTurn && card?.kind === "tactic" && card.tactic === "decoy";
   const decoyable = new Set(decoyPick ? decoyTargets(view, side).map((u) => u.uid) : []);
   // a Healer on the board is waiting for you to pick who comes back
-  const reviving = myTurn && !!view.revives;
+  const reviving = myTurn && !!view.revives?.length;
   const needsPick = (c: DuelCard) => c.kind === "tactic" && (c.tactic === "horn" || c.tactic === "decoy");
   // the turn just came back to us (the other side moved, or a round began)
   const turnStarts = myTurn && (!lastEntry || lastEntry.kind === "round" || ("side" in lastEntry && lastEntry.side !== side));

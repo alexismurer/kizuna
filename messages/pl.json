@@ -2040,13 +2040,14 @@
       "pass": "{who} spasował(a)",
       "destroy": "Spalono: {cards}",
       "destroyNone": "Nie ma co spalić",
-      "revive": "Medyk przywraca {card}",
-      "muster": "Zbiórka przywołuje {cards} z talii",
+      "revive": "<ab>Medyk</ab>: <b>{by}</b> przywraca {card}",
+      "muster": "<ab>Zbiórka</ab>: <b>{by}</b> przywołuje {cards} z talii",
       "draw": "{who} dobiera {n, plural, one {# kartę} few {# karty} many {# kart} other {# karty}}",
       "round": "Runda {n}: {a} – {b}",
       "decoy": "{card} wraca na rękę gracza {who}",
       "spy": "{who} wsunął(ęła) {card} w szeregi gracza {foe}",
-      "spyJoins": "{card} wsuwa się w szeregi gracza {foe}"
+      "spyJoins": "{card} wsuwa się w szeregi gracza {foe}",
+      "destroyBy": "<ab>Egzekutor</ab>: <b>{by}</b> spala {cards}"
     },
     "redraw": {
       "title": "Twoja ręka startowa",

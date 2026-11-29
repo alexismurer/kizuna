@@ -11,7 +11,7 @@ vi.mock("@/lib/actions/games", () => ({
   gameFinish: vi.fn().mockResolvedValue({ ok: true, data: { earned: 0, tickets: 0, today: 0, week: 0 } }),
 }));
 
-import { groupLog } from "@/components/duel/board/BattleLog";
+import { BattleLog, groupLog } from "@/components/duel/board/BattleLog";
 import { DuelBoard } from "@/components/duel/DuelBoard";
 
 const unit = (n: number, over: Partial<UnitCard> = {}): DeckCard => ({
@@ -80,7 +80,7 @@ describe("battle log", () => {
   it("groups each move with what its abilities set off, without repeating gathered cards", () => {
     const log: LogEntry[] = [
       { kind: "play", side: 0, card: "Naruto", row: 0 },
-      { kind: "muster", side: 0, count: 2, cards: ["Sakura", "Kiba"] },
+      { kind: "muster", side: 0, count: 2, cards: ["Sakura", "Kiba"], by: "Naruto" },
       { kind: "play", side: 0, card: "Sakura", row: 1, via: "gather" },
       { kind: "play", side: 0, card: "Kiba", row: 2, via: "gather", spy: true },
       { kind: "draw", side: 0, count: 2 },
@@ -90,5 +90,24 @@ describe("battle log", () => {
       ["play", ["muster", "play", "draw"]],
       ["pass", []],
     ]);
+  });
+});
+
+describe("battle log lines", () => {
+  it("names the card whose ability did it", () => {
+    const s = game([unit(1)]);
+    s.log = [
+      { kind: "play", side: 0, card: "Iruka", row: 0 },
+      { kind: "muster", side: 0, count: 2, cards: ["Sakura", "Kiba"], by: "Iruka" },
+      { kind: "play", side: 0, card: "Kakashi", row: 0 },
+      { kind: "revive", side: 0, card: "Sakura", by: "Kakashi" },
+    ];
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <BattleLog state={s} side={0} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText((_, el) => el?.tagName === "SPAN" && el.textContent === "Iruka's Gather calls Sakura, Kiba from the deck")).toBeInTheDocument();
+    expect(screen.getByText((_, el) => el?.tagName === "SPAN" && el.textContent === "Kakashi's Healer brings back Sakura")).toBeInTheDocument();
   });
 });

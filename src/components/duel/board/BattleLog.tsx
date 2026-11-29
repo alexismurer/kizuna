@@ -4,7 +4,9 @@ import { CornerDownRight, Flag, Flame, HeartPulse, Layers, Trophy, Undo2, Users,
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { other, type GameState, type LogEntry, type Side } from "@/lib/duel/engine";
-import { ROW_ICON, TACTIC_ICON, TACTIC_TINT } from "../DuelCardChip";
+import type { ReactNode } from "react";
+import { ABILITY_ICON, ROW_ICON, TACTIC_ICON, TACTIC_TINT } from "../DuelCardChip";
+import type { Ability } from "@/lib/duel/cards";
 
 // One move and what it set off: the card played (or a pass, or a round's end),
 // then the abilities it triggered, nested under it.
@@ -26,11 +28,41 @@ export function groupLog(log: LogEntry[]): LogGroup[] {
   return groups;
 }
 
+// A line set off by a card's ability names that card: "Iruka's Gather calls …"
+// (a Burn tactic's hits have no source card and read as a plain line).
+type Sourced = [key: "log.muster" | "log.revive" | "log.destroyBy", values: Record<string, string>, ability: Ability];
+function sourceOf(e: LogEntry): Sourced | null {
+  if (e.kind === "muster") return ["log.muster", { by: e.by, cards: e.cards.join(", ") }, "muster"];
+  if (e.kind === "revive") return ["log.revive", { by: e.by, card: e.card }, "medic"];
+  if (e.kind === "destroy" && e.by) return ["log.destroyBy", { by: e.by, cards: e.cards.join(", ") }, "scorch"];
+  return null;
+}
+
+// The same line with the source card in bold and its ability's icon (for the side log).
+export function useSayRich() {
+  const t = useTranslations("duel");
+  return ([key, values, ability]: Sourced): ReactNode => {
+    const Icon = ABILITY_ICON[ability];
+    return t.rich(key, {
+      ...values,
+      b: (c) => <b className="font-semibold text-white">{c}</b>,
+      ab: (c) => (
+        <span className="inline-flex items-baseline gap-0.5 font-semibold text-cta">
+          <Icon className="h-3 w-3 self-center" aria-hidden />
+          {c}
+        </span>
+      ),
+    });
+  };
+}
+
 // turns a log entry into a sentence (players by name, so every language conjugates fine)
 export function useSay(names: string[], side: Side) {
   const t = useTranslations("duel");
   const who = (s: Side) => names[s];
   return (e: LogEntry): string => {
+    const source = sourceOf(e);
+    if (source) return t.markup(source[0], { ...source[1], b: (c) => c, ab: (c) => c });
     switch (e.kind) {
       case "play":
         if (e.spy) return t(e.via ? "log.spyJoins" : "log.spy", { who: who(e.side), foe: who(other(e.side)), card: e.card });
@@ -40,9 +72,8 @@ export function useSay(names: string[], side: Side) {
       case "destroy":
         return e.cards.length ? t("log.destroy", { cards: e.cards.join(", ") }) : t("log.destroyNone");
       case "revive":
-        return t("log.revive", { card: e.card });
       case "muster":
-        return t("log.muster", { cards: (e.cards ?? []).join(", ") });
+        return ""; // named lines, handled above
       case "draw":
         return t("log.draw", { who: who(e.side), n: e.count });
       case "decoy":
@@ -95,6 +126,7 @@ export function BattleLog({ state, side }: { state: GameState; side: Side }) {
     state.players.map((p) => p.name),
     side,
   );
+  const sayRich = useSayRich();
   const groups = groupLog(state.log).slice(-MAX).reverse();
 
   return (
@@ -136,8 +168,14 @@ export function BattleLog({ state, side }: { state: GameState; side: Side }) {
                         className="flex items-start gap-1 text-[11px] leading-snug text-common"
                       >
                         <CornerDownRight className="mt-0.5 h-3 w-3 shrink-0 opacity-50" aria-hidden />
-                        <Icon e={e} cls="mt-0.5 h-3 w-3 shrink-0" />
-                        <span>{say(e)}</span>
+                        {sourceOf(e) ? (
+                          <span>{sayRich(sourceOf(e)!)}</span>
+                        ) : (
+                          <>
+                            <Icon e={e} cls="mt-0.5 h-3 w-3 shrink-0" />
+                            <span>{say(e)}</span>
+                          </>
+                        )}
                       </motion.li>
                     ))}
                   </ul>

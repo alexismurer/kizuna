@@ -234,14 +234,15 @@ describe("engine", () => {
     m = apply(m, 0, { type: "play", uid: uid(0, 0) });
     // the turn waits for the pick: nothing else is allowed, heroes can't be picked
     expect(m.turn).toBe(0);
-    expect(m.revives).toBe(1);
+    expect(m.revives).toHaveLength(1);
     expect(legalActions(m, 0)).toEqual([{ type: "revive", target: "a50" }, { type: "revive", target: "a51" }]);
     expect(() => apply(m, 0, { type: "pass" })).toThrow("pickRevive");
     expect(() => apply(m, 0, { type: "revive", target: "a52" })).toThrow("pickTarget");
     m = apply(m, 0, { type: "revive", target: "a50" });
     expect(m.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50"]);
     expect(m.players[0].discard.map((u) => u.uid)).toEqual(["a51", "a52"]);
-    expect(m.revives).toBe(0);
+    expect(m.revives).toEqual([]);
+    expect(m.log.find((e) => e.kind === "revive")).toMatchObject({ card: "C50", by: "C1" });
     expect(m.turn).toBe(1);
 
     // with nobody to revive, a healer plays like any card
@@ -273,7 +274,7 @@ describe("engine", () => {
     m.players[0].discard = [toUnitCard(unit(50, { ability: "medic" }), "a50"), toUnitCard(unit(51), "a51")];
     m = apply(m, 0, { type: "play", uid: uid(0, 0) });
     m = apply(m, 0, { type: "revive", target: "a50" });
-    expect(m.revives).toBe(1);
+    expect(m.revives).toHaveLength(1);
     expect(m.turn).toBe(0);
     m = apply(m, 0, { type: "revive", target: "a51" });
     expect(m.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50", "a51"]);
@@ -368,7 +369,7 @@ describe("engine", () => {
     s.players[0].deck = s.players[0].hand.splice(1, 1);
     s = apply(s, 0, { type: "play", uid: uid(0, 0) });
     expect(s.players[0].rows[1].map((u) => u.uid)).toEqual([uid(0, 1)]);
-    expect(s.revives).toBe(1);
+    expect(s.revives).toHaveLength(1);
     s = apply(s, 0, { type: "revive", target: "a50" });
     expect(s.players[0].rows[0].map((u) => u.uid)).toEqual([uid(0, 0), "a50"]);
     expect(s.players[0].discard).toHaveLength(0);

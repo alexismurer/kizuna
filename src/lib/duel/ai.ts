@@ -5,7 +5,7 @@ type Option = { action: Action; diff: number; cost: number; spy: boolean };
 // The computer: plays greedily but tries to keep cards for later rounds.
 export function chooseAction(state: GameState, side: Side): Action {
   if (state.phase === "redraw") return { type: "ready" };
-  if (state.revives) return bestRevive(state, side);
+  if (state.revives?.length) return bestRevive(state, side);
   const me = state.players[side];
   const foe = state.players[other(side)];
   const diffNow = score(state, side) - score(state, other(side));
@@ -65,7 +65,7 @@ function bestRevive(state: GameState, side: Side): Action {
 // plays out any Healer picks a move leaves waiting, so the move is judged with them
 function settle(state: GameState, side: Side): GameState {
   let s = state;
-  while (s.revives && s.turn === side && s.phase === "play") {
+  while (s.revives?.length && s.turn === side && s.phase === "play") {
     const [first] = legalActions(s, side);
     if (!first) break;
     s = apply(s, side, first);

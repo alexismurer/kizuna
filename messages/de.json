@@ -2040,13 +2040,14 @@
       "pass": "{who} hat gepasst",
       "destroy": "Verbrannt: {cards}",
       "destroyNone": "Nichts zu verbrennen",
-      "revive": "Heiler holt {card} zurück",
-      "muster": "Sammeln ruft {cards} aus dem Deck",
+      "revive": "<ab>Heiler</ab> <b>{by}</b> holt {card} zurück",
+      "muster": "<ab>Sammeln</ab> von <b>{by}</b> ruft {cards} aus dem Deck",
       "draw": "{who} zieht {n, plural, one {# Karte} other {# Karten}}",
       "round": "Runde {n}: {a} – {b}",
       "decoy": "{card} geht zurück auf die Hand von {who}",
       "spy": "{who} schleust {card} in die Reihen von {foe} ein",
-      "spyJoins": "{card} schleicht sich in die Reihen von {foe}"
+      "spyJoins": "{card} schleicht sich in die Reihen von {foe}",
+      "destroyBy": "<ab>Finisher</ab> <b>{by}</b> verbrennt {cards}"
     },
     "redraw": {
       "title": "Deine Starthand",

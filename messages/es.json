@@ -2040,13 +2040,14 @@
       "pass": "{who} pasó",
       "destroy": "Quemado: {cards}",
       "destroyNone": "Nada que quemar",
-      "revive": "El Sanador devuelve a {card}",
-      "muster": "Reunir convoca {cards} del mazo",
+      "revive": "<ab>Sanador</ab> <b>{by}</b> devuelve a {card}",
+      "muster": "<ab>Reunir</ab> de <b>{by}</b> convoca {cards} del mazo",
       "draw": "{who} roba {n, plural, one {# carta} other {# cartas}}",
       "round": "Ronda {n}: {a} – {b}",
       "decoy": "{card} vuelve a la mano de {who}",
       "spy": "{who} coló a {card} en las filas de {foe}",
-      "spyJoins": "{card} se cuela en las filas de {foe}"
+      "spyJoins": "{card} se cuela en las filas de {foe}",
+      "destroyBy": "<ab>Remate</ab> de <b>{by}</b> quema {cards}"
     },
     "redraw": {
       "title": "Tu mano inicial",

@@ -2040,13 +2040,14 @@
       "pass": "{who} a passé",
       "destroy": "Brûlé : {cards}",
       "destroyNone": "Rien à brûler",
-      "revive": "Le Soigneur ramène {card}",
-      "muster": "Rassemblement appelle {cards} depuis la pioche",
+      "revive": "<ab>Soigneur</ab> <b>{by}</b> ramène {card}",
+      "muster": "<ab>Rassemblement</ab> de <b>{by}</b> appelle {cards} depuis la pioche",
       "draw": "{who} pioche {n, plural, one {# carte} other {# cartes}}",
       "round": "Manche {n} : {a} – {b}",
       "decoy": "{card} retourne dans la main de {who}",
       "spy": "{who} a glissé {card} dans les rangs de {foe}",
-      "spyJoins": "{card} se glisse dans les rangs de {foe}"
+      "spyJoins": "{card} se glisse dans les rangs de {foe}",
+      "destroyBy": "<ab>Coup de grâce</ab> de <b>{by}</b> brûle {cards}"
     },
     "redraw": {
       "title": "Ta main de départ",

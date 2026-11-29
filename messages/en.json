@@ -2040,13 +2040,14 @@
       "pass": "{who} passed",
       "destroy": "Burned: {cards}",
       "destroyNone": "Nothing to burn",
-      "revive": "Healer brings back {card}",
-      "muster": "Gather calls {cards} from the deck",
+      "revive": "<b>{by}</b>'s <ab>Healer</ab> brings back {card}",
+      "muster": "<b>{by}</b>'s <ab>Gather</ab> calls {cards} from the deck",
       "draw": "{who} draws {n, plural, one {# card} other {# cards}}",
       "round": "Round {n}: {a} – {b}",
       "decoy": "{card} goes back to {who}'s hand",
       "spy": "{who} slipped {card} into {foe}'s ranks",
-      "spyJoins": "{card} slips into {foe}'s ranks"
+      "spyJoins": "{card} slips into {foe}'s ranks",
+      "destroyBy": "<b>{by}</b>'s <ab>Finisher</ab> burns {cards}"
     },
     "redraw": {
       "title": "Your starting hand",
