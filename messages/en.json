@@ -2099,7 +2099,18 @@
       "title": "Against the computer",
       "text": "Practise against Sensei. It plays fast and rarely gives a round away for free.",
       "start": "Start a duel",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "Difficulty",
+      "levels": {
+        "easy": "Easy",
+        "normal": "Normal",
+        "hard": "Hard"
+      },
+      "levelText": {
+        "easy": "A random starter deck. Good for learning the rules.",
+        "normal": "A deck built around two series, so its bonds and Gathers fire.",
+        "hard": "The same deck, but Sensei plays out hundreds of futures before each move."
+      }
     },
     "friend": {
       "title": "Against a friend",

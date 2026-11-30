@@ -2099,7 +2099,18 @@
       "title": "Contra el ordenador",
       "text": "Practica contra Sensei. Juega rápido y casi nunca regala una ronda.",
       "start": "Empezar un duelo",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "Dificultad",
+      "levels": {
+        "easy": "Fácil",
+        "normal": "Normal",
+        "hard": "Difícil"
+      },
+      "levelText": {
+        "easy": "Un mazo inicial al azar. Ideal para aprender las reglas.",
+        "normal": "Un mazo armado en torno a dos series, así sus vínculos y Reuniones se activan.",
+        "hard": "El mismo mazo, pero Sensei simula cientos de partidas antes de cada jugada."
+      }
     },
     "friend": {
       "title": "Contra un amigo",

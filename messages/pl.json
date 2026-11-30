@@ -2099,7 +2099,18 @@
       "title": "Z komputerem",
       "text": "Poćwicz z Sensei. Gra szybko i rzadko oddaje rundę za darmo.",
       "start": "Zacznij pojedynek",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "Poziom",
+      "levels": {
+        "easy": "Łatwy",
+        "normal": "Normalny",
+        "hard": "Trudny"
+      },
+      "levelText": {
+        "easy": "Losowa talia startowa. Dobra do nauki zasad.",
+        "normal": "Talia zbudowana wokół dwóch serii, więc więzi i Zbiórki działają.",
+        "hard": "Ta sama talia, ale Sensei rozgrywa setki scenariuszy przed każdym ruchem."
+      }
     },
     "friend": {
       "title": "Z przyjacielem",

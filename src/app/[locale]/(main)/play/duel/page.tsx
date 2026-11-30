@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { CardData } from "@/components/card/CardView";
 import { PlayLobby } from "@/components/duel/PlayLobby";
 import { starterDeck } from "@/lib/duel/cards";
+import { aiDeck } from "@/lib/duel/deck";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import type { Rarity } from "@/lib/game/types";
 import { createServerClient } from "@/lib/supabase/server";
@@ -63,7 +64,7 @@ async function Lobby() {
   const { data: claims } = await supabase.auth.getClaims();
   const me = claims?.claims.sub ?? null;
 
-  const [owned, { data: profile }, starterPool] = await Promise.all([
+  const [owned, { data: profile }, starterPool, aiSeries] = await Promise.all([
     // every card you own, for the deck builder (RLS keeps inventory to your own rows)
     fetchAll((from, to) =>
       supabase
@@ -78,6 +79,7 @@ async function Lobby() {
       ? supabase.from("player_directory").select("username, avatar_url").eq("id", me).maybeSingle()
       : Promise.resolve({ data: null }),
     loadStarterPool(supabase),
+    loadAiSeries(supabase),
   ]);
 
   const mine = (owned as unknown as CardRow[]).map(toCard);
@@ -87,6 +89,7 @@ async function Lobby() {
       me={{ id: me ?? "guest", name: p?.username ?? "Player", avatarUrl: p?.avatar_url ?? null }}
       owned={mine}
       starterDeck={starterDeck(starterPool)}
+      aiDeck={aiDeck([...aiSeries.cards, ...starterPool], aiSeries.ids)}
     />
   );
 }
@@ -106,4 +109,20 @@ async function loadStarterPool(supabase: Awaited<ReturnType<typeof createServerC
     }),
   );
   return lists.flat();
+}
+
+// the computer plays around two random series: their cards plus the starter pool
+async function loadAiSeries(supabase: Awaited<ReturnType<typeof createServerClient>>): Promise<{ ids: number[]; cards: CardData[] }> {
+  const { count } = await supabase.from("cards").select("id", { count: "exact", head: true });
+  const picks = await Promise.all(
+    [0, 1].map(async () => {
+      const at = Math.floor(Math.random() * Math.max(1, count ?? 0));
+      const { data } = await supabase.from("cards").select("series_id").order("number").range(at, at);
+      return (data?.[0] as { series_id: number } | undefined)?.series_id;
+    }),
+  );
+  const ids = [...new Set(picks.filter((id): id is number => id !== undefined))];
+  if (!ids.length) return { ids, cards: [] };
+  const { data } = await supabase.from("cards").select(COLUMNS).in("series_id", ids).order("pow", { ascending: false }).limit(80);
+  return { ids, cards: ((data ?? []) as unknown as CardRow[]).map(toCard) };
 }

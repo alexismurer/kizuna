@@ -100,4 +100,12 @@ describe("deck builder", () => {
     expect(screen.getByRole("button", { name: /My deck/ })).toHaveAttribute("aria-pressed", "true");
     expect(JSON.parse(localStorage.getItem("kizuna.duel.deck.u9")!).cards).toHaveLength(25);
   });
+
+  it("picks a difficulty for the computer (Normal by default)", () => {
+    setup(true);
+    expect(screen.getByRole("radio", { name: "Normal" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Hard" }));
+    expect(screen.getByRole("radio", { name: "Hard" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText(/plays out hundreds of futures/)).toBeInTheDocument();
+  });
 });

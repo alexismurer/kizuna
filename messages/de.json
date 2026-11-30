@@ -2099,7 +2099,18 @@
       "title": "Gegen den Computer",
       "text": "Übe gegen Sensei. Er spielt schnell und verschenkt kaum eine Runde.",
       "start": "Duell starten",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "Schwierigkeit",
+      "levels": {
+        "easy": "Leicht",
+        "normal": "Normal",
+        "hard": "Schwer"
+      },
+      "levelText": {
+        "easy": "Ein zufälliges Startdeck. Gut, um die Regeln zu lernen.",
+        "normal": "Ein Deck rund um zwei Serien, damit Bande und Sammeln greifen.",
+        "hard": "Dasselbe Deck, aber Sensei spielt vor jedem Zug Hunderte Verläufe durch."
+      }
     },
     "friend": {
       "title": "Gegen einen Freund",

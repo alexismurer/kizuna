@@ -2099,7 +2099,18 @@
       "title": "Contra o computador",
       "text": "Treine contra o Sensei. Ele joga rápido e raramente entrega uma rodada de graça.",
       "start": "Começar um duelo",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "Dificuldade",
+      "levels": {
+        "easy": "Fácil",
+        "normal": "Normal",
+        "hard": "Difícil"
+      },
+      "levelText": {
+        "easy": "Um deck inicial aleatório. Bom para aprender as regras.",
+        "normal": "Um deck montado em torno de duas séries, para os laços e Reuniões dispararem.",
+        "hard": "O mesmo deck, mas o Sensei simula centenas de partidas antes de cada jogada."
+      }
     },
     "friend": {
       "title": "Contra um amigo",

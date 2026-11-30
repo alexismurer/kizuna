@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
 import type { CardData } from "@/components/card/CardView";
 import { COLOR } from "@/components/card/rarityColor";
+import { LEVELS, type Level } from "@/lib/duel/ai";
 import { MIN_DECK, type DeckCard, type UnitCard } from "@/lib/duel/cards";
 import { autoList, CAPPED, deckIssues, RARITY_CAP, sanitize, toDeck, type DeckList } from "@/lib/duel/deck";
 import { loadDeck, saveDeck } from "@/lib/duel/deckStore";
@@ -17,7 +18,7 @@ import { HowToPlay } from "./HowToPlay";
 import { useLocalDuel, useRoomDuel } from "./useDuel";
 
 type Me = { id: string; name: string; avatarUrl?: string | null };
-type Mode = { kind: "ai" } | { kind: "room"; code: string; host: boolean };
+type Mode = { kind: "ai"; level: Level } | { kind: "room"; code: string; host: boolean };
 type Unit = Omit<UnitCard, "uid">;
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -26,7 +27,7 @@ const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice
 const unitsOf = (deck: DeckCard[] | null) => (deck ?? []).filter((c): c is Unit => c.kind === "unit");
 const rise = { hidden: { opacity: 0, y: 18 }, shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as const } } };
 
-export function PlayLobby({ me, owned, starterDeck }: { me: Me; owned: CardData[]; starterDeck: DeckCard[] }) {
+export function PlayLobby({ me, owned, starterDeck, aiDeck = starterDeck }: { me: Me; owned: CardData[]; starterDeck: DeckCard[]; aiDeck?: DeckCard[] }) {
   const t = useTranslations("duel");
   const router = useRouter();
   const pathname = usePathname();
@@ -46,6 +47,7 @@ export function PlayLobby({ me, owned, starterDeck }: { me: Me; owned: CardData[
   const [deckKind, setDeckKind] = useState<"collection" | "starter">(canBuild ? "collection" : "starter");
   const [mode, setMode] = useState<Mode | null>(null);
   const [joinCode, setJoinCode] = useState("");
+  const [level, setLevel] = useState<Level>("normal");
   const deck = deckKind === "collection" && collectionDeck ? collectionDeck : starterDeck;
 
   // a shared link (?room=CODE) joins that room straight away
@@ -75,7 +77,7 @@ export function PlayLobby({ me, owned, starterDeck }: { me: Me; owned: CardData[
       />
     );
   }
-  if (mode?.kind === "ai") return <AiMatch me={me} deck={deck} aiDeck={starterDeck} onExit={exit} />;
+  if (mode?.kind === "ai") return <AiMatch me={me} deck={deck} aiDeck={mode.level === "easy" ? starterDeck : aiDeck} level={mode.level} onExit={exit} />;
   if (mode?.kind === "room") return <RoomMatch me={me} deck={deck} code={mode.code} host={mode.host} onExit={exit} />;
 
   return (
@@ -133,11 +135,29 @@ export function PlayLobby({ me, owned, starterDeck }: { me: Me; owned: CardData[
         <Step n={2} title={t("lobby.opponent")} />
         <div className="grid gap-4 md:grid-cols-2">
           <ModeCard tone="var(--color-cta)" glyph="師" title={t("ai.title")} text={t("ai.text")} chips={[t("lobby.solo"), t("lobby.ticketsAi")]}>
+            <div role="radiogroup" aria-label={t("ai.level")} className="mb-2 grid grid-cols-3 gap-1 rounded-full border border-white/10 bg-black/30 p-1">
+              {LEVELS.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  role="radio"
+                  aria-checked={level === l}
+                  onClick={() => setLevel(l)}
+                  className={`relative rounded-full py-1.5 text-sm font-bold transition-colors ${level === l ? "text-black" : "text-white/70 hover:text-white"}`}
+                >
+                  {level === l && (
+                    <motion.span layoutId="ai-level" className="absolute inset-0 rounded-full bg-cta" transition={{ type: "spring", stiffness: 500, damping: 35 }} />
+                  )}
+                  <span className="relative">{t(`ai.levels.${l}`)}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mb-3 min-h-[2.5rem] text-xs text-white/60">{t(`ai.levelText.${level}`)}</p>
             <motion.button
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => setMode({ kind: "ai" })}
+              onClick={() => setMode({ kind: "ai", level })}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-cta py-3.5 font-display text-lg font-extrabold text-black shadow-[0_0_30px_rgb(255_210_63/0.35)]"
             >
               <Swords className="h-5 w-5" aria-hidden />
@@ -344,10 +364,10 @@ function DeckTile({
   );
 }
 
-function AiMatch({ me, deck, aiDeck, onExit }: { me: Me; deck: DeckCard[]; aiDeck: DeckCard[]; onExit: () => void }) {
+function AiMatch({ me, deck, aiDeck, level, onExit }: { me: Me; deck: DeckCard[]; aiDeck: DeckCard[]; level: Level; onExit: () => void }) {
   const t = useTranslations("duel");
   const names = useMemo<[string, string]>(() => [me.name, t("ai.name")], [me.name, t]);
-  const session = useLocalDuel(deck, aiDeck, names);
+  const session = useLocalDuel(deck, aiDeck, names, level);
   return <DuelBoard session={session} onExit={onExit} />;
 }
 

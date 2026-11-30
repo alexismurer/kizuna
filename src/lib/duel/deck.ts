@@ -81,6 +81,19 @@ export function autoList(owned: CardData[]): DeckList {
   return { cards: units.map((c) => c.id), tactics: DEFAULT_TACTICS };
 }
 
+// The computer's deck: the strongest legal deck from the pool, but its series' cards go first
+// so Kizuna bonds and Gathers fire. Decoy replaces Clear.
+export function aiDeck(pool: CardData[], series: number[]): DeckCard[] {
+  const pick = (c: CardData) => c.pow + (series.includes(c.seriesId) ? 100 : 0);
+  const units: CardData[] = [];
+  for (const c of [...pool].sort((a, b) => pick(b) - pick(a) || a.number - b.number)) {
+    if (canAdd(units, c)) units.push(c);
+    if (units.length === DECK_SIZE) break;
+  }
+  const tactics: Tactic[] = DEFAULT_TACTICS.map((t) => (t === "clear" ? "decoy" : t));
+  return [...units.map(toUnit), ...tactics.map((tactic) => ({ kind: "tactic" as const, tactic }))];
+}
+
 // Keeps only cards you still own (once each) and known tactics.
 export function sanitize(list: DeckList, owned: Map<number, CardData>): DeckList {
   return {

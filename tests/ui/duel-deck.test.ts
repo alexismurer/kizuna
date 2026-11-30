@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardData } from "@/components/card/CardView";
 import { abilityOf, toUnit } from "@/lib/duel/cards";
-import { autoList, canAdd, canAddTactic, deckIssues, deckOk, sanitize, toDeck } from "@/lib/duel/deck";
+import { aiDeck, autoList, canAdd, canAddTactic, deckIssues, deckOk, sanitize, toDeck } from "@/lib/duel/deck";
 import type { Rarity } from "@/lib/game/types";
 
 const card = (n: number, rarity: Rarity, pow = 60): CardData => ({
@@ -72,5 +72,18 @@ describe("deck rules", () => {
 
   it("sanitize drops cards you no longer own and duplicates", () => {
     expect(sanitize({ cards: [1, 1, 9999], tactics: ["burn", "nope" as never] }, byId)).toEqual({ cards: [1], tactics: ["burn"] });
+  });
+});
+
+describe("AI deck", () => {
+  it("is legal, leans on its series and keeps the strongest cards", () => {
+    const deck = aiDeck(owned, [3]);
+    const units = deck.flatMap((c) => (c.kind === "unit" ? [c] : []));
+    expect(deckOk(deck)).toBe(true);
+    expect(units).toHaveLength(25);
+    expect(units.filter((u) => u.rarity === "mythic")).toHaveLength(1);
+    // the series' commons get in ahead of stronger cards from other series
+    expect(units.filter((u) => u.seriesId === 3).length).toBeGreaterThanOrEqual(8);
+    expect(units.filter((u) => u.seriesId === 3 && u.rarity === "common").length).toBeGreaterThanOrEqual(4);
   });
 });

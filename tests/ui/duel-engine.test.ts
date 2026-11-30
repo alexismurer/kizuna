@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CardData } from "@/components/card/CardView";
-import { chooseAction } from "@/lib/duel/ai";
+import { chooseAction, chooseHard } from "@/lib/duel/ai";
 import { abilityOf, strengthOf, toUnit, type DeckCard, type UnitCard } from "@/lib/duel/cards";
 import { autoList, toDeck } from "@/lib/duel/deck";
 import { apply, burnPreview, createGame, decoyTargets, strengthParts, legalActions, score, unitStrength, type GameState, type Side } from "@/lib/duel/engine";
@@ -421,5 +421,33 @@ describe("ai", () => {
     s = apply(s, 1, { type: "pass" });
     // side 0 to move again (side 1 passed)
     expect(chooseAction(s, 0)).toEqual({ type: "pass" });
+  });
+
+  // a seeded random so the playouts are repeatable
+  const seeded = (n: number) => () => ((n = (n * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+
+  it("hard picks a legal move", () => {
+    const s = started([unit(1, { base: 9 }), unit(2), unit(3, { base: 2 })], [unit(4, { base: 3 }), unit(5), unit(6, { base: 8 })]);
+    const move = chooseHard(s, 0, { playouts: 60, rand: seeded(7) });
+    expect(legalActions(s, 0)).toContainEqual(move);
+  });
+
+  it("hard does not peek at the opponent's hand", () => {
+    const s = started([unit(1, { base: 9 }), unit(2), unit(3, { base: 2 })], [unit(4, { base: 3 }), unit(5), unit(6, { base: 8 })]);
+    // same cards, other order: whatever it guesses can't depend on the real deal
+    const swapped = structuredClone(s);
+    const p = swapped.players[1];
+    p.hand.reverse();
+    expect(chooseHard(swapped, 0, { playouts: 60, rand: seeded(7) })).toEqual(chooseHard(s, 0, { playouts: 60, rand: seeded(7) }));
+  });
+
+  it("hard takes a won round when the opponent has passed", () => {
+    let s = started([unit(1, { base: 2 }), unit(2, { base: 6 }), unit(3)], [unit(4, { base: 5 }), unit(5)]);
+    s = apply(s, 0, { type: "play", uid: uid(0, 0) });
+    s = apply(s, 1, { type: "play", uid: uid(1, 0) });
+    s = apply(s, 0, { type: "play", uid: uid(0, 2) });
+    s = apply(s, 1, { type: "pass" });
+    // 7 vs 5: ahead already, so passing wins the round and keeps a card
+    expect(chooseHard(s, 0, { playouts: 200, rand: seeded(3) })).toEqual({ type: "pass" });
   });
 });

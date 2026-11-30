@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { chooseAction } from "@/lib/duel/ai";
+import { chooseAction, chooseHard, type Level } from "@/lib/duel/ai";
 import type { DeckCard } from "@/lib/duel/cards";
 import { deckOk } from "@/lib/duel/deck";
 import { apply, createGame, DuelError, type Action, type GameState, type Side } from "@/lib/duel/engine";
@@ -25,10 +25,12 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
 // the computer takes a moment to "think" so each of its moves can be followed
 const AI_READY_DELAY = 900;
 const aiThinkDelay = () => 1600 + Math.random() * 1000;
+// Hard spends this long of the pause simulating its options
+const HARD_MS = 600;
 
 // ---------- vs computer: everything runs here ----------
 
-export function useLocalDuel(deck: DeckCard[], aiDeck: DeckCard[], names: [string, string]): DuelSession {
+export function useLocalDuel(deck: DeckCard[], aiDeck: DeckCard[], names: [string, string], level: Level = "normal"): DuelSession {
   const [state, setState] = useState<GameState>(() => createGame({ decks: [deck, aiDeck], names, seed: seed() }));
   const [error, setError] = useState<string | null>(null);
 
@@ -48,9 +50,16 @@ export function useLocalDuel(deck: DeckCard[], aiDeck: DeckCard[], names: [strin
   useEffect(() => {
     const redraw = state.phase === "redraw" && !state.players[1].ready;
     if (!redraw && !(state.phase === "play" && state.turn === 1)) return;
-    const id = setTimeout(() => setState((s) => apply(s, 1, chooseAction(s, 1))), redraw ? AI_READY_DELAY : aiThinkDelay());
+    const hard = level === "hard" && !redraw;
+    const id = setTimeout(
+      () => {
+        const move = hard ? chooseHard(state, 1, { ms: HARD_MS }) : chooseAction(state, 1);
+        setState((s) => (s === state ? apply(s, 1, move) : s));
+      },
+      redraw ? AI_READY_DELAY : aiThinkDelay() - (hard ? HARD_MS : 0),
+    );
     return () => clearTimeout(id);
-  }, [state]);
+  }, [state, level]);
 
   const rematch = useCallback(() => setState(createGame({ decks: [deck, aiDeck], names, seed: seed() })), [deck, aiDeck, names]);
 

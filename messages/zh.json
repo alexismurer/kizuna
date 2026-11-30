@@ -2099,7 +2099,18 @@
       "title": "对战电脑",
       "text": "和 Sensei 练练手。它出牌很快，很少白送一个回合。",
       "start": "开始决斗",
-      "name": "Sensei"
+      "name": "Sensei",
+      "level": "难度",
+      "levels": {
+        "easy": "简单",
+        "normal": "普通",
+        "hard": "困难"
+      },
+      "levelText": {
+        "easy": "随机的新手卡组，适合熟悉规则。",
+        "normal": "围绕两部作品组成的卡组，羁绊和集结都能触发。",
+        "hard": "同样的卡组，但先生每一步都会推演数百种局面。"
+      }
     },
     "friend": {
       "title": "对战好友",
