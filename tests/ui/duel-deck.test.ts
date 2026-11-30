@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardData } from "@/components/card/CardView";
 import { abilityOf, toUnit } from "@/lib/duel/cards";
-import { aiDeck, autoList, canAdd, canAddTactic, deckIssues, deckOk, sanitize, toDeck } from "@/lib/duel/deck";
+import { aiDeck, ONLY_SERIES, autoList, canAdd, canAddTactic, deckIssues, deckOk, sanitize, toDeck } from "@/lib/duel/deck";
 import type { Rarity } from "@/lib/game/types";
 
 const card = (n: number, rarity: Rarity, pow = 60): CardData => ({
@@ -95,5 +95,15 @@ describe("AI deck", () => {
     const units = aiDeck([...rares, ...fill], [3]).flatMap((c) => (c.kind === "unit" ? [c] : []));
     expect(units.map((u) => u.number)).toContain(507);
     expect(units.map((u) => u.number)).not.toContain(501);
+  });
+});
+
+describe("AI deck, series only", () => {
+  it("takes every card of its series it can before any other", () => {
+    const deck = aiDeck(owned, [3], ONLY_SERIES);
+    const units = deck.flatMap((c) => (c.kind === "unit" ? [c] : []));
+    expect(deckOk(deck)).toBe(true);
+    // series 3's commons get in ahead of stronger cards from elsewhere
+    expect(units.filter((u) => u.seriesId === 3 && u.rarity === "common").length).toBeGreaterThanOrEqual(4);
   });
 });

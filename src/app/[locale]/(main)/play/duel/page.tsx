@@ -3,11 +3,13 @@ import { PageLoader } from "@/components/PageLoader";
 import { setRequestLocale } from "next-intl/server";
 import type { CardData } from "@/components/card/CardView";
 import { PlayLobby } from "@/components/duel/PlayLobby";
-import { starterDeck } from "@/lib/duel/cards";
-import { aiDeck } from "@/lib/duel/deck";
+import { DECK_SIZE, starterDeck } from "@/lib/duel/cards";
+import { aiDeck, ONLY_SERIES } from "@/lib/duel/deck";
 import { fetchAll } from "@/lib/supabase/fetchAll";
 import type { Rarity } from "@/lib/game/types";
+import { cacheLife } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/supabase/service";
 
 type CardRow = {
   id: number;
@@ -33,16 +35,9 @@ const STARTER: [Rarity, number][] = [
   ["legendary", 2],
   ["mythic", 1],
 ];
-// the computer's pool on top of its two series: no commons or uncommons (strength 1–5),
-// so its deck is the 7 capped cards plus rares, like a well-built collection deck
-const AI_POOL: [Rarity, number][] = [
-  ["rare", 30],
-  ["epic", 6],
-  ["legendary", 3],
-  ["mythic", 2],
-];
-// Hard draws each rarity from its strongest cards: a window this many times the count, from the top
-const HARD_WINDOW = 4;
+// the computer builds from the five series with the most cards (production, 2026-11-30),
+// so its decks always have plenty of strong cards
+const AI_SERIES = ["ONE PIECE", "Naruto", "My Hero Academia", "Bleach", "JoJo's Bizarre Adventure (TV)"];
 
 const toCard = (c: CardRow): CardData => ({
   id: c.id,
@@ -74,7 +69,7 @@ async function Lobby() {
   const { data: claims } = await supabase.auth.getClaims();
   const me = claims?.claims.sub ?? null;
 
-  const [owned, { data: profile }, starterPool, aiSeries, normalPool, hardPool] = await Promise.all([
+  const [owned, { data: profile }, starterPool, aiCards] = await Promise.all([
     // every card you own, for the deck builder (RLS keeps inventory to your own rows)
     fetchAll((from, to) =>
       supabase
@@ -88,11 +83,13 @@ async function Lobby() {
     me
       ? supabase.from("player_directory").select("username, avatar_url").eq("id", me).maybeSingle()
       : Promise.resolve({ data: null }),
-    loadPool(supabase, STARTER),
-    loadAiSeries(supabase),
-    loadPool(supabase, AI_POOL),
-    loadPool(supabase, AI_POOL, true),
+    loadStarterPool(supabase),
+    loadAiCards(),
   ]);
+  // two of the five to lean on (Normal sticks to them, Hard adds the best of the other three);
+  // the starter pool stands in on a catalog without them (a test database)
+  const aiPool = aiCards.length >= DECK_SIZE ? aiCards : starterPool;
+  const focus = pickTwo([...new Set(aiPool.map((c) => c.seriesId))]);
 
   const mine = (owned as unknown as CardRow[]).map(toCard);
   const p = profile as { username?: string; avatar_url?: string | null } | null;
@@ -102,22 +99,22 @@ async function Lobby() {
       owned={mine}
       starterDeck={starterDeck(starterPool)}
       aiDecks={{
-        normal: aiDeck([...aiSeries.cards, ...normalPool], aiSeries.ids),
-        hard: aiDeck([...aiSeries.cards, ...hardPool], aiSeries.ids),
+        normal: aiDeck(aiPool, focus, ONLY_SERIES),
+        hard: aiDeck(aiPool, focus),
       }}
     />
   );
 }
 
-// a random run of cards per rarity; top: only from the strongest of each rarity
-async function loadPool(supabase: Awaited<ReturnType<typeof createServerClient>>, mix: [Rarity, number][], top = false): Promise<CardData[]> {
+// two different entries at random
+function pickTwo(ids: number[]): number[] {
+  const left = [...ids];
+  return [0, 1].flatMap(() => (left.length ? left.splice(Math.floor(Math.random() * left.length), 1) : []));
+}
+
+async function loadStarterPool(supabase: Awaited<ReturnType<typeof createServerClient>>): Promise<CardData[]> {
   const lists = await Promise.all(
-    mix.map(async ([rarity, n]) => {
-      if (top) {
-        const from = Math.floor(Math.random() * n * (HARD_WINDOW - 1));
-        const { data } = await supabase.from("cards").select(COLUMNS).eq("rarity", rarity).order("pow", { ascending: false }).order("number").range(from, from + n - 1);
-        return ((data ?? []) as unknown as CardRow[]).map(toCard);
-      }
+    STARTER.map(async ([rarity, n]) => {
       const { count } = await supabase.from("cards").select("id", { count: "exact", head: true }).eq("rarity", rarity);
       const from = Math.floor(Math.random() * Math.max(1, (count ?? 0) - n));
       const { data } = await supabase
@@ -132,18 +129,14 @@ async function loadPool(supabase: Awaited<ReturnType<typeof createServerClient>>
   return lists.flat();
 }
 
-// the computer plays around two random series (their cards join its pool)
-async function loadAiSeries(supabase: Awaited<ReturnType<typeof createServerClient>>): Promise<{ ids: number[]; cards: CardData[] }> {
-  const { count } = await supabase.from("cards").select("id", { count: "exact", head: true });
-  const picks = await Promise.all(
-    [0, 1].map(async () => {
-      const at = Math.floor(Math.random() * Math.max(1, count ?? 0));
-      const { data } = await supabase.from("cards").select("series_id").order("number").range(at, at);
-      return (data?.[0] as { series_id: number } | undefined)?.series_id;
-    }),
-  );
-  const ids = [...new Set(picks.filter((id): id is number => id !== undefined))];
-  if (!ids.length) return { ids, cards: [] };
-  const { data } = await supabase.from("cards").select(COLUMNS).in("series_id", ids).order("pow", { ascending: false }).limit(80);
-  return { ids, cards: ((data ?? []) as unknown as CardRow[]).map(toCard) };
+// every card of the AI_SERIES: the same for everyone, so read once an hour
+async function loadAiCards(): Promise<CardData[]> {
+  "use cache";
+  cacheLife("hours");
+  const db = serviceClient();
+  const { data: series } = await db.from("series").select("id").in("title", AI_SERIES);
+  const ids = (series ?? []).map((s: { id: number }) => s.id);
+  if (!ids.length) return [];
+  const { data } = await db.from("cards").select(COLUMNS).in("series_id", ids);
+  return ((data ?? []) as unknown as CardRow[]).map(toCard);
 }

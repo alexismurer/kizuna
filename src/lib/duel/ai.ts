@@ -111,8 +111,19 @@ export function chooseHard(state: GameState, side: Side, { ms = 600, playouts = 
   moves.forEach((_, j) => {
     if (tries[j] > tries[pick] || (tries[j] === tries[pick] && wins[j] > wins[pick])) pick = j;
   });
-  return moves[pick];
+  if (moves[pick].type !== "pass" || chooseAction(state, side).type === "pass") return moves[pick];
+  // The quick playouts are noisy and a pass looks safe in them, so a pass the greedy rules wouldn't
+  // make has to clearly beat the best card, or the round gets given away.
+  const rate = (j: number) => wins[j] / tries[j];
+  let play = -1;
+  moves.forEach((m, j) => {
+    if (m.type !== "pass" && (play < 0 || rate(j) > rate(play))) play = j;
+  });
+  return play >= 0 && rate(pick) - rate(play) < PASS_MARGIN ? moves[play] : moves[pick];
 }
+
+// how many more playouts out of 100 a pass must win than the best card when the greedy rules would play
+const PASS_MARGIN = 0.08;
 
 // a horn on an empty row of yours is never worth a try
 function prune(state: GameState, side: Side, moves: Action[]): Action[] {
