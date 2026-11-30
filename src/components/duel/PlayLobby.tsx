@@ -27,7 +27,18 @@ const cleanCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice
 const unitsOf = (deck: DeckCard[] | null) => (deck ?? []).filter((c): c is Unit => c.kind === "unit");
 const rise = { hidden: { opacity: 0, y: 18 }, shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" as const } } };
 
-export function PlayLobby({ me, owned, starterDeck, aiDeck = starterDeck }: { me: Me; owned: CardData[]; starterDeck: DeckCard[]; aiDeck?: DeckCard[] }) {
+export function PlayLobby({
+  me,
+  owned,
+  starterDeck,
+  aiDecks,
+}: {
+  me: Me;
+  owned: CardData[];
+  starterDeck: DeckCard[];
+  // the computer's decks for Normal and Hard (Easy plays the starter deck)
+  aiDecks?: { normal: DeckCard[]; hard: DeckCard[] };
+}) {
   const t = useTranslations("duel");
   const router = useRouter();
   const pathname = usePathname();
@@ -77,7 +88,7 @@ export function PlayLobby({ me, owned, starterDeck, aiDeck = starterDeck }: { me
       />
     );
   }
-  if (mode?.kind === "ai") return <AiMatch me={me} deck={deck} aiDeck={mode.level === "easy" ? starterDeck : aiDeck} level={mode.level} onExit={exit} />;
+  if (mode?.kind === "ai") return <AiMatch me={me} deck={deck} aiDeck={mode.level === "easy" ? starterDeck : (aiDecks?.[mode.level] ?? starterDeck)} level={mode.level} onExit={exit} />;
   if (mode?.kind === "room") return <RoomMatch me={me} deck={deck} code={mode.code} host={mode.host} onExit={exit} />;
 
   return (

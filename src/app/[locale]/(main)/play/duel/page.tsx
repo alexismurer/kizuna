@@ -33,6 +33,16 @@ const STARTER: [Rarity, number][] = [
   ["legendary", 2],
   ["mythic", 1],
 ];
+// the computer's pool on top of its two series: no commons or uncommons (strength 1–5),
+// so its deck is the 7 capped cards plus rares, like a well-built collection deck
+const AI_POOL: [Rarity, number][] = [
+  ["rare", 30],
+  ["epic", 6],
+  ["legendary", 3],
+  ["mythic", 2],
+];
+// Hard draws each rarity from its strongest cards: a window this many times the count, from the top
+const HARD_WINDOW = 4;
 
 const toCard = (c: CardRow): CardData => ({
   id: c.id,
@@ -64,7 +74,7 @@ async function Lobby() {
   const { data: claims } = await supabase.auth.getClaims();
   const me = claims?.claims.sub ?? null;
 
-  const [owned, { data: profile }, starterPool, aiSeries] = await Promise.all([
+  const [owned, { data: profile }, starterPool, aiSeries, normalPool, hardPool] = await Promise.all([
     // every card you own, for the deck builder (RLS keeps inventory to your own rows)
     fetchAll((from, to) =>
       supabase
@@ -78,8 +88,10 @@ async function Lobby() {
     me
       ? supabase.from("player_directory").select("username, avatar_url").eq("id", me).maybeSingle()
       : Promise.resolve({ data: null }),
-    loadStarterPool(supabase),
+    loadPool(supabase, STARTER),
     loadAiSeries(supabase),
+    loadPool(supabase, AI_POOL),
+    loadPool(supabase, AI_POOL, true),
   ]);
 
   const mine = (owned as unknown as CardRow[]).map(toCard);
@@ -89,14 +101,23 @@ async function Lobby() {
       me={{ id: me ?? "guest", name: p?.username ?? "Player", avatarUrl: p?.avatar_url ?? null }}
       owned={mine}
       starterDeck={starterDeck(starterPool)}
-      aiDeck={aiDeck([...aiSeries.cards, ...starterPool], aiSeries.ids)}
+      aiDecks={{
+        normal: aiDeck([...aiSeries.cards, ...normalPool], aiSeries.ids),
+        hard: aiDeck([...aiSeries.cards, ...hardPool], aiSeries.ids),
+      }}
     />
   );
 }
 
-async function loadStarterPool(supabase: Awaited<ReturnType<typeof createServerClient>>): Promise<CardData[]> {
+// a random run of cards per rarity; top: only from the strongest of each rarity
+async function loadPool(supabase: Awaited<ReturnType<typeof createServerClient>>, mix: [Rarity, number][], top = false): Promise<CardData[]> {
   const lists = await Promise.all(
-    STARTER.map(async ([rarity, n]) => {
+    mix.map(async ([rarity, n]) => {
+      if (top) {
+        const from = Math.floor(Math.random() * n * (HARD_WINDOW - 1));
+        const { data } = await supabase.from("cards").select(COLUMNS).eq("rarity", rarity).order("pow", { ascending: false }).order("number").range(from, from + n - 1);
+        return ((data ?? []) as unknown as CardRow[]).map(toCard);
+      }
       const { count } = await supabase.from("cards").select("id", { count: "exact", head: true }).eq("rarity", rarity);
       const from = Math.floor(Math.random() * Math.max(1, (count ?? 0) - n));
       const { data } = await supabase
@@ -111,7 +132,7 @@ async function loadStarterPool(supabase: Awaited<ReturnType<typeof createServerC
   return lists.flat();
 }
 
-// the computer plays around two random series: their cards plus the starter pool
+// the computer plays around two random series (their cards join its pool)
 async function loadAiSeries(supabase: Awaited<ReturnType<typeof createServerClient>>): Promise<{ ids: number[]; cards: CardData[] }> {
   const { count } = await supabase.from("cards").select("id", { count: "exact", head: true });
   const picks = await Promise.all(

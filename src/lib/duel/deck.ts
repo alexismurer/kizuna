@@ -81,10 +81,14 @@ export function autoList(owned: CardData[]): DeckList {
   return { cards: units.map((c) => c.id), tactics: DEFAULT_TACTICS };
 }
 
-// The computer's deck: the strongest legal deck from the pool, but its series' cards go first
-// so Kizuna bonds and Gathers fire. Decoy replaces Clear.
+// how much POW a card of the AI's series is worth on top of its own (~2 strength, about what a bond adds):
+// a series rare beats a slightly stronger rare from elsewhere, a series common never beats a rare
+const SERIES_BONUS = 12;
+
+// The computer's deck: the strongest legal deck from the pool, leaning on its series so Kizuna bonds
+// and Gathers fire. Decoy replaces Clear.
 export function aiDeck(pool: CardData[], series: number[]): DeckCard[] {
-  const pick = (c: CardData) => c.pow + (series.includes(c.seriesId) ? 100 : 0);
+  const pick = (c: CardData) => c.pow + (series.includes(c.seriesId) ? SERIES_BONUS : 0);
   const units: CardData[] = [];
   for (const c of [...pool].sort((a, b) => pick(b) - pick(a) || a.number - b.number)) {
     if (canAdd(units, c)) units.push(c);

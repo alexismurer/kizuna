@@ -82,8 +82,18 @@ describe("AI deck", () => {
     expect(deckOk(deck)).toBe(true);
     expect(units).toHaveLength(25);
     expect(units.filter((u) => u.rarity === "mythic")).toHaveLength(1);
-    // the series' commons get in ahead of stronger cards from other series
-    expect(units.filter((u) => u.seriesId === 3).length).toBeGreaterThanOrEqual(8);
-    expect(units.filter((u) => u.seriesId === 3 && u.rarity === "common").length).toBeGreaterThanOrEqual(4);
+    // its series' epics and legendaries make it in, but never a series common over a stronger card
+    expect(units.filter((u) => u.seriesId === 3 && u.rarity !== "common").length).toBeGreaterThanOrEqual(4);
+    const weakest = Math.min(...units.filter((u) => u.seriesId !== 3).map((u) => u.base));
+    expect(units.filter((u) => u.seriesId === 3 && u.base < weakest - 2)).toEqual([]);
+  });
+
+  it("prefers a series rare over a slightly stronger rare from elsewhere", () => {
+    const rares = [card(501, "rare", 80), card(507, "rare", 75)]; // 507 is series 3 (507 % 7)
+    // plenty of rares between the two (series 5, 6, 0… never 3), so the deck fills before 501
+    const fill = Array.from({ length: 80 }, (_, i) => card(600 + i * 7, "rare", 85));
+    const units = aiDeck([...rares, ...fill], [3]).flatMap((c) => (c.kind === "unit" ? [c] : []));
+    expect(units.map((u) => u.number)).toContain(507);
+    expect(units.map((u) => u.number)).not.toContain(501);
   });
 });
