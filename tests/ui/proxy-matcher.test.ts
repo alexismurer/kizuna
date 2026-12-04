@@ -4,7 +4,12 @@ import { config } from "@/proxy";
 vi.mock("next-intl/middleware", () => ({ default: () => () => undefined }));
 
 describe("proxy matcher", () => {
-  const re = new RegExp(`^${config.matcher}$`);
+  const [rule] = config.matcher;
+  const re = new RegExp(`^${rule.source}$`);
+
+  it("leaves link prefetches out (next.config.ts rewrites them to the cookie's language)", () => {
+    expect(rule.missing).toEqual([{ type: "header", key: "next-router-prefetch" }]);
+  });
 
   it("routes app paths through next-intl", () => {
     expect(re.test("/")).toBe(true);

@@ -57,14 +57,6 @@ describe("proxy gate", () => {
     expect(location(res)).toBe("/login");
   });
 
-  it("lets a link prefetch through on the signed token alone (the navigation checks the player)", async () => {
-    state.user = { id: "u1" };
-    state.player = { id: "u1", banned_at: "2026-11-01" };
-    const res = await proxy(new NextRequest("http://localhost/market", { headers: { "next-router-prefetch": "1" } }));
-    expect(res.status).toBe(200);
-    expect(location(await run("/market"))).toBe("/banned");
-  });
-
   it("sends banned players to /banned", async () => {
     state.user = { id: "u1" };
     state.player = { id: "u1", banned_at: "2026-11-23T00:00:00Z" };

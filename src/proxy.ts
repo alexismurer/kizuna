@@ -85,8 +85,6 @@ export default async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data ? { id: data.claims.sub } : null;
   if (!user) return redirectTo("/login");
-  // link prefetches (a dozen per page) skip the player check: the navigation itself runs it
-  if (request.headers.get("next-router-prefetch")) return response;
 
   const { data: player } = await supabase
     .from("players")
@@ -106,6 +104,15 @@ export default async function proxy(request: NextRequest) {
   return response;
 }
 
+// Link prefetches (a dozen or more requests per page) never reach the proxy: Next strips the
+// prefetch header before the proxy can read it, so they are filtered here, where it is still
+// visible. next.config.ts rewrites them to the cookie's language instead. A prefetch only
+// returns the static shell, so it needs neither the session nor the player check.
 export const config = {
-  matcher: "/((?!api|_next|_vercel|icon$|icon/|apple-icon$|apple-icon/|icons/|.*\\..*).*)",
+  matcher: [
+    {
+      source: "/((?!api|_next|_vercel|icon$|icon/|apple-icon$|apple-icon/|icons/|.*\\..*).*)",
+      missing: [{ type: "header", key: "next-router-prefetch" }],
+    },
+  ],
 };
