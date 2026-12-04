@@ -37,6 +37,20 @@ function vapidKey(): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+// A subscription made with an older VAPID key can no longer receive pushes: drop it so a
+// new one is made with the current key.
+async function currentKeySubscription(reg: ServiceWorkerRegistration): Promise<PushSubscription | null> {
+  const sub = await reg.pushManager.getSubscription();
+  const key = sub?.options?.applicationServerKey;
+  if (!sub || !key) return sub;
+  const current = vapidKey();
+  const old = new Uint8Array(key);
+  if (old.length === current.length && old.every((b, i) => b === current[i])) return sub;
+  await Promise.resolve(createBrowserClient().rpc("delete_push_subscription", { p_endpoint: sub.endpoint })).catch(() => {});
+  await sub.unsubscribe();
+  return null;
+}
+
 async function save(sub: PushSubscription, locale: string) {
   const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   await createBrowserClient().rpc("save_push_subscription", {
@@ -63,7 +77,7 @@ export async function enablePush(locale: string): Promise<PushState> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "default";
   const sub =
-    (await reg.pushManager.getSubscription()) ??
+    (await currentKeySubscription(reg)) ??
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey() as BufferSource }));
   await save(sub, locale);
   return "on";
@@ -80,7 +94,12 @@ export async function disablePush(): Promise<void> {
 // device for whoever is signed in now.
 export async function refreshPush(locale: string): Promise<void> {
   if (!supported() || Notification.permission !== "granted") return;
-  const sub = await currentSubscription();
+  const reg = await registration();
+  if (!reg || !(await reg.pushManager.getSubscription())) return;
+  // still subscribed, maybe with an old key: then subscribe again with the current one
+  const sub =
+    (await currentKeySubscription(reg)) ??
+    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey() as BufferSource }).catch(() => null));
   if (sub) await save(sub, locale);
 }
 

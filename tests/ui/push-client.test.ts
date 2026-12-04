@@ -8,7 +8,7 @@ import { disablePush, enablePush, forgetDevice, getPushState, refreshPush } from
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14) Chrome/120";
 
-type Sub = { endpoint: string; toJSON: () => unknown; unsubscribe: ReturnType<typeof vi.fn> };
+type Sub = { endpoint: string; toJSON: () => unknown; unsubscribe: ReturnType<typeof vi.fn>; options?: { applicationServerKey: ArrayBuffer } };
 let current: Sub | null;
 const subscribe = vi.fn();
 
@@ -109,6 +109,27 @@ describe("disablePush / refreshPush / forgetDevice", () => {
     current = sub();
     await refreshPush("fr");
     expect(rpc).toHaveBeenCalledWith("save_push_subscription", expect.objectContaining({ p_locale: "fr" }));
+  });
+  it("refreshPush replaces a subscription made with an older VAPID key", async () => {
+    device({ permission: "granted" });
+    const key = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+    const same = (current = { ...sub(), options: { applicationServerKey: key("BElkZXZpY2Uta2V5") } });
+    await refreshPush("fr");
+    expect(same.unsubscribe).not.toHaveBeenCalled();
+    expect(subscribe).not.toHaveBeenCalled();
+
+    const old = (current = { ...sub(), options: { applicationServerKey: key("BE9sZC1rZXktLS0t") } });
+    const fresh = sub("https://push.test/2");
+    subscribe.mockImplementation(async () => {
+      current = fresh;
+      return fresh;
+    });
+    rpc.mockClear();
+    await refreshPush("fr");
+    expect(rpc).toHaveBeenCalledWith("delete_push_subscription", { p_endpoint: "https://push.test/1" });
+    expect(old.unsubscribe).toHaveBeenCalled();
+    expect(subscribe).toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith("save_push_subscription", expect.objectContaining({ p_endpoint: "https://push.test/2" }));
   });
   it("forgetDevice drops the device on both sides and never throws", async () => {
     device({ permission: "granted" });
