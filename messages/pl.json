@@ -2849,7 +2849,7 @@
         "shop": "Sklep",
         "boss": "Boss"
       },
-      "comeBack": "Twoja drużyna odpoczywa: pięć walk dziennie. Wróć jutro (północ w Paryżu).",
+      "comeBack": "Twoja drużyna odpoczywa: dziesięć walk dziennie. Wróć jutro (północ UTC+1).",
       "giveUp": "Porzuć wyprawę",
       "seeResult": "Zobacz wynik",
       "treasure": "Skarb! +{shards} odłamków, +{tickets} biletów i przedmiot: {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Twoja drużyna padła. Wyprawa dobiegła końca.",
       "swap": "Zamień",
       "swapOne": "Zamień: {name}",
-      "bag": "Plecak",
       "use": "Użyj: {item}",
       "tonicOn": "Tonik gotowy",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Zbuduj drużynę 5 różnych kart z całego katalogu w budżecie 20: Zwykła 1, Niepospolita 2, Rzadka 3, Epicka 5, Legendarna 8, Mityczna 12.",
+        "team": "Zbuduj drużynę 5 różnych kart z całego katalogu w budżecie 30: Zwykła 1, Niepospolita 2, Rzadka 3, Epicka 5, Legendarna 8, Mityczna 12.",
         "route": "Każdy rozdział ma 10 pól: walka, skarb, walka, sklep, boss, walka, skarb, walka, sklep, boss. Mapa pokazuje pola za tobą, następne i bossów; reszta jest we mgle. Każdy rozdział opiera się na serii: jej karty to większość wrogów, a twoje karty z niej biją o 20% mocniej.",
         "fights": "Walka to 3 fale, boss czeka w ostatniej fali pola z bossem. Twoja drużyna walczy sama, jak w rajdach. Zdrowie przechodzi z fali na falę i z pola na pole: przegraj pole, a wyprawa się kończy.",
         "rewards": "Wygrana walka daje 30 odłamków, 22 XP każdej karcie drużyny, bilety (6, potem o jeden więcej co rozdział, do 10) i bonus do wyboru. Bonusy trwają do końca rozdziału; pokonanie jego ostatniego bossa leczy drużynę.",
-        "shop": "Skarby dają 40 odłamków, 3 bilety i przedmiot do plecaka (Eliksir, Tonik lub Feniks). Sklepy sprzedają trzy oferty za odłamki. Między polami możesz używać przedmiotów z plecaka i wymienić jedną kartę (budżet nadal 20; nowa karta przejmuje zdrowie poprzedniej).",
+        "shop": "Skarby dają 40 odłamków, 3 bilety i przedmiot do plecaka (Eliksir, Tonik lub Feniks). Sklepy sprzedają trzy oferty za odłamki. Między polami możesz używać przedmiotów z plecaka i wymienić jedną kartę (budżet nadal 30; nowa karta przejmuje zdrowie poprzedniej).",
         "ranks": "Karty zachowują doświadczenie między wyprawami: ranga 1 przy 30 XP, 2 przy 90, 3 przy 200, 4 przy 400, 5 przy 700. Każda ranga dodaje 12% ataku i zdrowia.",
-        "daily": "Pięć walk dziennie (wliczając bossów); skarby i sklepy się nie liczą. Wyprawa czeka na ciebie przez kolejne dni.",
+        "daily": "Dziesięć walk dziennie (wliczając bossów); skarby i sklepy się nie liczą. Dzień zmienia się o północy UTC+1, a wyprawa czeka na ciebie przez kolejne dni.",
         "score": "Twój wynik to liczba zaliczonych pól; tygodniowy ranking zapisuje twoją najdalszą wyprawę."
       },
       "today": "Dzisiejsze walki",
       "theRoute": "Trasa",
       "tabs": {
         "route": "Trasa",
-        "cards": "Karty"
+        "team": "Wymień karty",
+        "bag": "Plecak"
       },
       "youAreHere": "JESTEŚ TUTAJ",
       "unknown": "Jeszcze nieznane",
@@ -2943,7 +2943,20 @@
         "continue": "Dalej"
       },
       "continue": "Kontynuuj wyprawę",
-      "continueText": "Rozdział {n} · dziś zostało {left} z 5 walk"
+      "continueText": "Rozdział {n} · dziś zostało {left} z {total} walk",
+      "swapHint": "Wymień jedną kartę przed następnym polem (budżet {budget}). Nowa karta przejmuje zdrowie poprzedniej.",
+      "swapUsed": "Na tym polu wymieniono już jedną kartę.",
+      "bagEmpty": "Twój plecak jest pusty. Wypełniają go skarby i sklepy.",
+      "useIt": "Użyj",
+      "combos": {
+        "title": "Kombinacje",
+        "bonuses": "Bonusy",
+        "evolutions": "Ewolucje: miej oba bonusy z pary w tym samym rozdziale, a twój następny wybór bonusu zaproponuje ewolucję.",
+        "underdogs": {
+          "chip": "Słabeusze · +{n}%",
+          "text": "Słabeusze: bez Legendarnej i Mitycznej w drużynie wszyscy dostają +{n}% ataku i zdrowia."
+        }
+      }
     },
     "blindTest": {
       "name": "Blind test",

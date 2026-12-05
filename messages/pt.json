@@ -2187,7 +2187,7 @@
     "multi": "Multi",
     "more": "Mais jogos",
     "today": "Hoje",
-    "todayNote": "Tabuleiro novo todo dia à meia-noite (Paris)",
+    "todayNote": "Tabuleiro novo todo dia à meia-noite (UTC+1)",
     "tickets": {
       "label": "Tickets de fliperama",
       "today": "Hoje",
@@ -2594,9 +2594,9 @@
     "dailyHand": {
       "name": "Mão do dia",
       "chip": "Ranqueado",
-      "pitch": "As mesmas cartas para todos, novas todos os dias à meia-noite (Paris). Atinge o objetivo em cada uma das {rounds} rondas. A tua primeira pontuação do dia conta para o ranking.",
+      "pitch": "As mesmas cartas para todos, novas todos os dias à meia-noite (UTC+1). Atinge o objetivo em cada uma das {rounds} rondas. A tua primeira pontuação do dia conta para o ranking.",
       "already": "Você já jogou a mão de hoje:",
-      "comeBack": "Nova mão à meia-noite (Paris). Enquanto isso, treine com a Mão Kizuna.",
+      "comeBack": "Nova mão à meia-noite (UTC+1). Enquanto isso, treine com a Mão Kizuna.",
       "practice": "Jogar Mão Kizuna",
       "share": "Fiz {score} na Mão do dia do Kizuna!"
     },
@@ -2620,7 +2620,7 @@
       "damage": "Dano",
       "already": "Você já jogou o raid de hoje:",
       "waves": "{n, plural, one {# onda} other {# ondas}}",
-      "comeBack": "Novo raid à meia-noite (Paris). Enquanto isso, treine com o Raid Kizuna.",
+      "comeBack": "Novo raid à meia-noite (UTC+1). Enquanto isso, treine com o Raid Kizuna.",
       "practice": "Jogar Raid Kizuna",
       "damageDealt": "{n} de dano causado.",
       "starting": "O raid está começando…",
@@ -2777,7 +2777,7 @@
       "submit": "Enviar",
       "seeResult": "Ver o resultado",
       "already": "Você já resolveu o tabuleiro de hoje:",
-      "comeBack": "Novo tabuleiro à meia-noite (Paris). Enquanto isso, jogue Conexões à vontade.",
+      "comeBack": "Novo tabuleiro à meia-noite (UTC+1). Enquanto isso, jogue Conexões à vontade.",
       "practice": "Jogar Conexões",
       "allFound": "Os quatro grupos encontrados",
       "outOfTries": "Sem tentativas",
@@ -2814,7 +2814,7 @@
       "seeResult": "Ver o resultado",
       "bestWeek": "Seu melhor nesta semana: {n}",
       "already": "Você já jogou os picos de hoje. Volte amanhã para uma nova distribuição.",
-      "comeBack": "Nova distribuição à meia-noite (Paris). Enquanto isso, jogue Kizuna Peaks quanto quiser.",
+      "comeBack": "Nova distribuição à meia-noite (UTC+1). Enquanto isso, jogue Kizuna Peaks quanto quiser.",
       "practice": "Jogar Kizuna Peaks",
       "share": "Fiz {score} pontos no Kizuna Peaks!"
     },
@@ -2849,7 +2849,7 @@
         "shop": "Loja",
         "boss": "Chefe"
       },
-      "comeBack": "Seu time está descansando: cinco lutas por dia. Volte amanhã (meia-noite de Paris).",
+      "comeBack": "Seu time está descansando: dez lutas por dia. Volte amanhã (meia-noite UTC+1).",
       "giveUp": "Desistir da expedição",
       "seeResult": "Ver o resultado",
       "treasure": "Tesouro! +{shards} fragmentos, +{tickets} tickets e um item: {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Seu time caiu. A expedição acabou.",
       "swap": "Trocar",
       "swapOne": "Trocar {name}",
-      "bag": "Mochila",
       "use": "Usar {item}",
       "tonicOn": "Tônico pronto",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Monte um time de 5 cartas diferentes de todo o catálogo com orçamento de 20: Comum 1, Incomum 2, Rara 3, Épica 5, Lendária 8, Mítica 12.",
+        "team": "Monte um time de 5 cartas diferentes de todo o catálogo com orçamento de 30: Comum 1, Incomum 2, Rara 3, Épica 5, Lendária 8, Mítica 12.",
         "route": "Cada capítulo tem 10 casas: luta, tesouro, luta, loja, chefe, luta, tesouro, luta, loja, chefe. O mapa mostra as casas que ficaram para trás, a próxima e os chefes; o resto fica na névoa. Cada capítulo segue uma série: as cartas dela são a maioria dos inimigos, e as suas cartas dela batem 20% mais forte.",
         "fights": "Uma luta tem 3 ondas, e o chefe espera na última onda de uma casa de chefe. Seu time luta sozinho, como nas raids. A vida passa de uma onda para outra e de uma casa para outra: perdeu uma casa, a expedição acaba.",
         "rewards": "Uma luta vencida dá 30 fragmentos, 22 XP para cada carta do time, tickets (6, depois um a mais a cada capítulo, até 10) e um bônus para escolher. Os bônus duram até o fim do capítulo; vencer o último chefe cura o time.",
-        "shop": "Os tesouros dão 40 fragmentos, 3 tickets e um item da mochila (Poção, Tônico ou Fênix). As lojas vendem três ofertas por fragmentos. Entre as casas você pode usar itens da mochila e trocar uma carta (orçamento ainda de 20; a nova herda a vida da anterior).",
+        "shop": "Os tesouros dão 40 fragmentos, 3 tickets e um item da mochila (Poção, Tônico ou Fênix). As lojas vendem três ofertas por fragmentos. Entre as casas você pode usar itens da mochila e trocar uma carta (orçamento ainda de 30; a nova herda a vida da anterior).",
         "ranks": "As cartas mantêm a experiência entre expedições: nível 1 com 30 XP, 2 com 90, 3 com 200, 4 com 400, 5 com 700. Cada nível soma 12% de ataque e vida.",
-        "daily": "Cinco lutas por dia (chefes incluídos); tesouros e lojas não contam. A expedição espera por você de um dia para o outro.",
+        "daily": "Dez lutas por dia (chefes incluídos); tesouros e lojas não contam. O dia vira à meia-noite UTC+1, e a expedição espera por você de um dia para o outro.",
         "score": "Sua pontuação é o número de casas vencidas; o ranking semanal guarda sua expedição mais longa."
       },
       "today": "Lutas hoje",
       "theRoute": "O caminho",
       "tabs": {
         "route": "Caminho",
-        "cards": "Cartas"
+        "team": "Trocar cartas",
+        "bag": "Mochila"
       },
       "youAreHere": "VOCÊ ESTÁ AQUI",
       "unknown": "Ainda desconhecido",
@@ -2943,7 +2943,20 @@
         "continue": "Continuar"
       },
       "continue": "Continuar sua expedição",
-      "continueText": "Capítulo {n} · {left} de 5 lutas restantes hoje"
+      "continueText": "Capítulo {n} · {left} de {total} lutas restantes hoje",
+      "swapHint": "Troque uma carta antes da próxima casa (orçamento {budget}). A nova herda a vida da anterior.",
+      "swapUsed": "Você já trocou uma carta nesta casa.",
+      "bagEmpty": "Sua mochila está vazia. Tesouros e lojas a enchem.",
+      "useIt": "Usar",
+      "combos": {
+        "title": "Combos",
+        "bonuses": "Bônus",
+        "evolutions": "Evoluções: tenha os dois bônus de um par no mesmo capítulo, e sua próxima escolha de bônus oferece a evolução.",
+        "underdogs": {
+          "chip": "Azarões · +{n}%",
+          "text": "Azarões: sem nenhuma Lendária ou Mítica no time, todos ganham +{n}% de ataque e vida."
+        }
+      }
     },
     "blindTest": {
       "name": "Quiz de trilhas",

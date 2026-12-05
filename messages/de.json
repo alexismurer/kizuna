@@ -2187,7 +2187,7 @@
     "multi": "Multi",
     "more": "Weitere Spiele",
     "today": "Heute",
-    "todayNote": "Jeden Tag um Mitternacht (Paris) ein neues Brett",
+    "todayNote": "Jeden Tag um Mitternacht (UTC+1) ein neues Brett",
     "tickets": {
       "label": "Arcade-Tickets",
       "today": "Heute",
@@ -2594,9 +2594,9 @@
     "dailyHand": {
       "name": "Tageshand",
       "chip": "Gewertet",
-      "pitch": "Die gleichen Karten für alle, jeden Tag um Mitternacht (Paris) neu. Erreiche das Ziel in jeder der {rounds} Runden. Dein erstes Ergebnis des Tages zählt für die Rangliste.",
+      "pitch": "Die gleichen Karten für alle, jeden Tag um Mitternacht (UTC+1) neu. Erreiche das Ziel in jeder der {rounds} Runden. Dein erstes Ergebnis des Tages zählt für die Rangliste.",
       "already": "Du hast die Tageshand schon gespielt:",
-      "comeBack": "Neue Hand um Mitternacht (Paris). Übe bis dahin mit der Kizuna-Hand.",
+      "comeBack": "Neue Hand um Mitternacht (UTC+1). Übe bis dahin mit der Kizuna-Hand.",
       "practice": "Kizuna-Hand spielen",
       "share": "Ich habe {score} bei der Tageshand auf Kizuna geschafft!"
     },
@@ -2620,7 +2620,7 @@
       "damage": "Schaden",
       "already": "Du hast den Raid heute schon gespielt:",
       "waves": "{n, plural, one {# Welle} other {# Wellen}}",
-      "comeBack": "Neuer Raid um Mitternacht (Paris). Übe bis dahin mit dem Kizuna-Raid.",
+      "comeBack": "Neuer Raid um Mitternacht (UTC+1). Übe bis dahin mit dem Kizuna-Raid.",
       "practice": "Kizuna-Raid spielen",
       "damageDealt": "{n} Schaden verursacht.",
       "starting": "Der Raid beginnt…",
@@ -2777,7 +2777,7 @@
       "submit": "Bestätigen",
       "seeResult": "Ergebnis ansehen",
       "already": "Du hast das heutige Brett schon gelöst:",
-      "comeBack": "Neues Brett um Mitternacht (Paris). Spiel bis dahin Verbindungen, so oft du willst.",
+      "comeBack": "Neues Brett um Mitternacht (UTC+1). Spiel bis dahin Verbindungen, so oft du willst.",
       "practice": "Verbindungen spielen",
       "allFound": "Alle vier Gruppen gefunden",
       "outOfTries": "Keine Versuche mehr",
@@ -2814,7 +2814,7 @@
       "seeResult": "Ergebnis ansehen",
       "bestWeek": "Dein Bestwert diese Woche: {n}",
       "already": "Du hast die heutigen Gipfel schon gespielt. Komm morgen für ein neues Blatt wieder.",
-      "comeBack": "Neues Blatt um Mitternacht (Paris). Spiel bis dahin so viel Kizuna Peaks, wie du willst.",
+      "comeBack": "Neues Blatt um Mitternacht (UTC+1). Spiel bis dahin so viel Kizuna Peaks, wie du willst.",
       "practice": "Kizuna Peaks spielen",
       "share": "Ich habe {score} Punkte bei Kizuna Peaks erreicht!"
     },
@@ -2849,7 +2849,7 @@
         "shop": "Shop",
         "boss": "Boss"
       },
-      "comeBack": "Dein Team ruht sich aus: fünf Kämpfe pro Tag. Komm morgen wieder (Mitternacht Paris).",
+      "comeBack": "Dein Team ruht sich aus: zehn Kämpfe pro Tag. Komm morgen wieder (Mitternacht UTC+1).",
       "giveUp": "Expedition aufgeben",
       "seeResult": "Ergebnis ansehen",
       "treasure": "Schatz! +{shards} Splitter, +{tickets} Tickets und ein Gegenstand: {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Dein Team ist gefallen. Die Expedition ist vorbei.",
       "swap": "Tauschen",
       "swapOne": "{name} tauschen",
-      "bag": "Beutel",
       "use": "{item} benutzen",
       "tonicOn": "Tonikum bereit",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Stell ein Team aus 5 verschiedenen Karten aus dem gesamten Katalog zusammen, Budget 20: Gewöhnlich 1, Ungewöhnlich 2, Selten 3, Episch 5, Legendär 8, Mythisch 12.",
+        "team": "Stell ein Team aus 5 verschiedenen Karten aus dem gesamten Katalog zusammen, Budget 30: Gewöhnlich 1, Ungewöhnlich 2, Selten 3, Episch 5, Legendär 8, Mythisch 12.",
         "route": "Jedes Kapitel hat 10 Felder: Kampf, Schatz, Kampf, Shop, Boss, Kampf, Schatz, Kampf, Shop, Boss. Die Karte zeigt die Felder hinter dir, das nächste und die Bosse; der Rest bleibt im Nebel. Jedes Kapitel folgt einer Serie: Ihre Karten sind die meisten Gegner, und deine Karten daraus schlagen 20 % härter zu.",
         "fights": "Ein Kampf hat 3 Wellen, der Boss wartet in der letzten Welle eines Boss-Felds. Dein Team kämpft von allein, wie bei den Raids. Die Gesundheit bleibt von Welle zu Welle und Feld zu Feld erhalten: Verlierst du ein Feld, endet die Expedition.",
         "rewards": "Ein gewonnener Kampf bringt 30 Splitter, 22 XP für jede Karte des Teams, Tickets (6, dann pro Kapitel eins mehr, bis zu 10) und einen Bonus zur Auswahl. Boni halten bis zum Ende des Kapitels; wer den letzten Boss besiegt, heilt das Team.",
-        "shop": "Schätze bringen 40 Splitter, 3 Tickets und einen Gegenstand für den Beutel (Trank, Tonikum oder Phönix). Shops verkaufen drei Angebote gegen Splitter. Zwischen den Feldern kannst du Gegenstände benutzen und eine Karte tauschen (Budget weiterhin 20; der Neuling übernimmt ihre Gesundheit).",
+        "shop": "Schätze bringen 40 Splitter, 3 Tickets und einen Gegenstand für den Beutel (Trank, Tonikum oder Phönix). Shops verkaufen drei Angebote gegen Splitter. Zwischen den Feldern kannst du Gegenstände benutzen und eine Karte tauschen (Budget weiterhin 30; der Neuling übernimmt ihre Gesundheit).",
         "ranks": "Karten behalten ihre Erfahrung zwischen den Expeditionen: Rang 1 bei 30 XP, 2 bei 90, 3 bei 200, 4 bei 400, 5 bei 700. Jeder Rang gibt 12 % Angriff und Gesundheit dazu.",
-        "daily": "Fünf Kämpfe pro Tag (Bosse inklusive); Schätze und Shops zählen nicht. Die Expedition wartet tagelang auf dich.",
+        "daily": "Zehn Kämpfe pro Tag (Bosse inklusive); Schätze und Shops zählen nicht. Der Tag wechselt um Mitternacht UTC+1, und die Expedition wartet tagelang auf dich.",
         "score": "Dein Ergebnis ist die Zahl der geschafften Felder; die Wochen-Rangliste zählt deine weiteste Expedition."
       },
       "today": "Kämpfe heute",
       "theRoute": "Die Route",
       "tabs": {
         "route": "Route",
-        "cards": "Karten"
+        "team": "Karten tauschen",
+        "bag": "Beutel"
       },
       "youAreHere": "DU BIST HIER",
       "unknown": "Noch unbekannt",
@@ -2943,7 +2943,20 @@
         "continue": "Weiter"
       },
       "continue": "Expedition fortsetzen",
-      "continueText": "Kapitel {n} · heute noch {left} von 5 Kämpfen"
+      "continueText": "Kapitel {n} · heute noch {left} von {total} Kämpfen",
+      "swapHint": "Tausche eine Karte vor dem nächsten Feld (Budget {budget}). Der Neuling übernimmt ihre Gesundheit.",
+      "swapUsed": "Du hast auf diesem Feld bereits eine Karte getauscht.",
+      "bagEmpty": "Dein Beutel ist leer. Schätze und Shops füllen ihn.",
+      "useIt": "Benutzen",
+      "combos": {
+        "title": "Kombos",
+        "bonuses": "Boni",
+        "evolutions": "Evolutionen: Besitze beide Boni eines Paares im selben Kapitel, dann bietet deine nächste Bonuswahl die Evolution an.",
+        "underdogs": {
+          "chip": "Außenseiter · +{n} %",
+          "text": "Außenseiter: Ohne Legendär oder Mythisch im Team bekommen alle +{n} % Angriff und Gesundheit."
+        }
+      }
     },
     "blindTest": {
       "name": "Blind-Test",

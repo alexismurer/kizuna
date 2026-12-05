@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Backpack, Compass, LayoutGrid, Map as MapIcon, Repeat, Search, Ticket, Trophy } from "lucide-react";
+import { Backpack, Compass, Map as MapIcon, Repeat, Search, Shield, Ticket, Trophy } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { expAct, expCurrent, expSearch, expStart, expSwap, type FinishResult } from "@/lib/actions/arcade";
-import { perkRarity, type BCard } from "@/lib/arcade/battle/stats";
-import { BUDGET, COST, FIGHTS_A_DAY, WAVES, type ExpLast, type ExpView } from "@/lib/arcade/expedition/engine";
+import { EVOLUTIONS, perkRarity, type BCard } from "@/lib/arcade/battle/stats";
+import { BONUSES, BUDGET, COST, FIGHTS_A_DAY, isUnderdogs, UNDERDOGS, WAVES, type ExpLast, type ExpView } from "@/lib/arcade/expedition/engine";
 import { arcadeSfx } from "@/lib/arcade/sfx";
 import { usePrefs } from "@/lib/fx/prefs";
 import type { Rarity } from "@/lib/game/types";
@@ -41,7 +41,7 @@ export function Expedition({
   const [swapSlot, setSwapSlot] = useState<number | null>(null);
   const [replay, setReplay] = useState<number | null>(null);
   const [report, setReport] = useState(false);
-  const [tab, setTab] = useState<"route" | "cards">("route");
+  const [tab, setTab] = useState<"route" | "team" | "bag">("route");
   const [result, setResult] = useState<FinishResult | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -153,7 +153,7 @@ export function Expedition({
           busy={pending}
           onPlay={play}
           playLabel={open ? te("continue") : undefined}
-          playText={open ? te("continueText", { n: open.chapter, left: open.fightsLeft }) : undefined}
+          playText={open ? te("continueText", { n: open.chapter, left: open.fightsLeft, total: FIGHTS_A_DAY }) : undefined}
         />
       )}
 
@@ -201,8 +201,8 @@ export function Expedition({
                   {view.chapter && <p className="font-display text-xl font-extrabold sm:text-2xl">{te("chapter", { n: view.chapter.n, series: view.chapter.series })}</p>}
                 </div>
                 <div className="flex gap-1.5" role="tablist">
-                  {(["route", "cards"] as const).map((k) => {
-                    const Icon = k === "route" ? MapIcon : LayoutGrid;
+                  {(["route", "team", "bag"] as const).map((k) => {
+                    const Icon = k === "route" ? MapIcon : k === "team" ? Repeat : Backpack;
                     return (
                       <button
                         key={k}
@@ -213,15 +213,25 @@ export function Expedition({
                         className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold ${tab === k ? "bg-legendary text-black" : "border border-white/15 text-common"}`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden /> {te(`tabs.${k}`)}
+                        {k === "bag" && view.bag.length > 0 && (
+                          <span className={`grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] ${tab === k ? "bg-black/80 text-legendary" : "bg-legendary text-black"}`}>{view.bag.length}</span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
               </div>
               {view.last?.kind === "treasure" && <Outcome view={view} />}
-              {tab === "route" ? <RouteMap view={view} /> : <Team view={view} busy={pending} onSwap={openSwap} onUse={(i) => act("use", i)} />}
+              {tab === "route" ? <RouteMap view={view} /> : tab === "team" ? <Team view={view} busy={pending} onSwap={openSwap} /> : <Bag view={view} busy={pending} onUse={(i) => act("use", i)} />}
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <Synergies cards={view.team.map((m) => m.card)} perks={view.perks} relics={[]} />
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  {isUnderdogs(view.team.map((m) => m.card)) && (
+                    <span className="flex items-center gap-1 rounded-full border border-uncommon/60 px-2.5 py-1 text-xs font-bold text-uncommon">
+                      <Shield className="h-3.5 w-3.5" aria-hidden /> {te("combos.underdogs.chip", { n: UNDERDOGS * 100 })}
+                    </span>
+                  )}
+                  <Synergies cards={view.team.map((m) => m.card)} perks={view.perks} relics={[]} />
+                </div>
                 {view.phase === "route" && !view.over && (
                   <div className="ml-auto flex flex-col items-end gap-1.5">
                     {(view.ahead[0] === "fight" || view.ahead[0] === "boss") && view.fightsToday >= FIGHTS_A_DAY ? (
@@ -265,11 +275,39 @@ export function Expedition({
 
 function Rules() {
   const te = useTranslations("arcade.expedition");
+  const tr = useTranslations("arcade.raid");
   return (
     <>
       {["team", "route", "fights", "rewards", "shop", "ranks", "daily", "score"].map((k) => (
         <p key={k}>{te(`rules.${k}`)}</p>
       ))}
+      <p className="mt-2 font-display text-base font-bold text-white">{te("combos.title")}</p>
+      <p>{tr("rules.series")}</p>
+      <p>{tr("rules.genres")}</p>
+      <p>{te("combos.underdogs.text", { n: UNDERDOGS * 100 })}</p>
+      <p>{te("combos.evolutions")}</p>
+      <ul className="flex flex-col gap-1.5">
+        {(Object.keys(EVOLUTIONS) as (keyof typeof EVOLUTIONS)[]).map((e) => (
+          <li key={e} className="flex items-start gap-2">
+            <BonusGlyph id={e} />
+            <span>
+              <b className="text-legendary">{tr(`perks.${e}.name`)}</b> · {tr(`perks.${e}.text`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p>{tr("rules.powers")}</p>
+      <p className="mt-2 font-display text-base font-bold text-white">{te("combos.bonuses")}</p>
+      <ul className="flex flex-col gap-1.5">
+        {BONUSES.map((b) => (
+          <li key={b} className="flex items-start gap-2">
+            <BonusGlyph id={b} />
+            <span>
+              <b className="text-white">{tr(`perks.${b}.name`)}</b> · {tr(`perks.${b}.text`)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -459,11 +497,12 @@ function Outcome({ view }: { view: ExpView }) {
   return <p className="rounded-2xl bg-uncommon/15 px-4 py-2 text-center text-sm font-bold text-uncommon">{te("won", { shards: l.shards, xp: l.xp, tickets: l.tickets })}</p>;
 }
 
-function Team({ view, busy, onSwap, onUse }: { view: ExpView; busy: boolean; onSwap: (slot: number) => void; onUse: (i: number) => void }) {
+function Team({ view, busy, onSwap }: { view: ExpView; busy: boolean; onSwap: (slot: number) => void }) {
   const te = useTranslations("arcade.expedition");
   const canSwap = view.phase === "route" && !view.over && view.swappedAt !== view.caseNo;
   return (
     <div className="flex flex-col gap-3">
+      <p className="text-center text-xs text-common">{canSwap ? te("swapHint", { budget: BUDGET }) : te("swapUsed")}</p>
       <div className="flex flex-wrap justify-center gap-2">
         {view.team.map((m, i) => {
           const rank = view.ranks[m.card.id] ?? 0;
@@ -478,7 +517,13 @@ function Team({ view, busy, onSwap, onUse }: { view: ExpView; busy: boolean; onS
               />
               <span className="font-mono text-[10px] text-common">{te("xp", { n: view.xp[m.card.id] ?? 0 })}</span>
               {canSwap && (
-                <button type="button" disabled={busy} onClick={() => onSwap(i)} className="flex items-center gap-1 text-[10px] text-common underline" aria-label={te("swapOne", { name: m.card.name })}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onSwap(i)}
+                  className="flex items-center gap-1 rounded-full border border-uncommon/60 px-2.5 py-1 text-[11px] font-bold text-uncommon transition hover:bg-uncommon/15 disabled:opacity-40"
+                  aria-label={te("swapOne", { name: m.card.name })}
+                >
                   <Repeat className="h-3 w-3" aria-hidden /> {te("swap")}
                 </button>
               )}
@@ -486,25 +531,32 @@ function Team({ view, busy, onSwap, onUse }: { view: ExpView; busy: boolean; onS
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <span className="flex items-center gap-1 text-xs text-common">
-          <Backpack className="h-4 w-4" aria-hidden /> {te("bag")}
-        </span>
-        {view.bag.length === 0 && <span className="text-xs text-common">—</span>}
+    </div>
+  );
+}
+
+function Bag({ view, busy, onUse }: { view: ExpView; busy: boolean; onUse: (i: number) => void }) {
+  const te = useTranslations("arcade.expedition");
+  return (
+    <div className="flex flex-col items-center gap-3 py-4">
+      {view.tonic && <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-accent">{te("tonicOn")}</span>}
+      {view.bag.length === 0 && <p className="text-sm text-common">{te("bagEmpty")}</p>}
+      <div className="flex flex-wrap justify-center gap-3">
         {view.bag.map((item, i) => (
           <button
             key={i}
             type="button"
             disabled={busy || view.phase !== "route" || (item === "tonic" && view.tonic)}
             onClick={() => onUse(i)}
-            title={te(`items.${item}.text`)}
             aria-label={te("use", { item: te(`items.${item}.name`) })}
-            className="flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs font-bold disabled:opacity-40"
+            className="flex w-40 flex-col items-center gap-2 rounded-2xl border border-white/15 bg-panel p-4 text-center transition hover:-translate-y-1 disabled:opacity-40"
           >
-            <BonusGlyph id={item} /> {te(`items.${item}.name`)}
+            <BonusTile id={item} />
+            <span className="font-display text-base font-bold text-white">{te(`items.${item}.name`)}</span>
+            <span className="text-xs text-common">{te(`items.${item}.text`)}</span>
+            <span className="text-[10px] font-bold tracking-widest text-legendary uppercase">{te("useIt")}</span>
           </button>
         ))}
-        {view.tonic && <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-accent">{te("tonicOn")}</span>}
       </div>
     </div>
   );

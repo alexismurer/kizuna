@@ -27,11 +27,11 @@ const ready = (s: ExpState) => (needsChapter(s) ? enterChapter(s, weakPool, { id
 const begin = () => ready(startExpedition(strong, {}, 7, DAY, 0));
 
 describe("Expedition", () => {
-  it("checks the team: five different cards within a budget of 20", () => {
+  it("checks the team: five different cards within a budget of 30", () => {
     expect(() => checkTeam(strong)).not.toThrow();
     expect(() => checkTeam(strong.slice(0, 4))).toThrow("invalid_action");
     expect(() => checkTeam([...strong.slice(0, 4), strong[0]])).toThrow("invalid_action");
-    expect(() => checkTeam([card(1, "mythic"), card(2, "legendary"), card(3, "common"), card(4, "common"), card(5, "common")])).toThrow("over_budget");
+    expect(() => checkTeam([card(1, "mythic"), card(2, "mythic"), card(3, "legendary"), card(4, "common"), card(5, "common")])).toThrow("over_budget");
   });
 
   it("shows only the next two cases and no pool or seed", () => {
@@ -64,8 +64,8 @@ describe("Expedition", () => {
     expect(s.caseNo).toBe(2);
   });
 
-  it("allows five fights a day, then waits for the next day", () => {
-    const s = { ...begin(), fightsToday: 5 };
+  it("allows ten fights a day, then waits for the next day", () => {
+    const s = { ...begin(), fightsToday: 10 };
     expect(() => go(s, DAY)).toThrow("come_back_tomorrow");
     expect(go(s, "2026-11-26").fightsToday).toBe(1);
   });
@@ -95,12 +95,30 @@ describe("Expedition", () => {
 
   it("swaps one card between cases, within the budget", () => {
     const s = begin();
-    expect(() => swap(s, 4, card(9, "mythic"), 0)).toThrow("over_budget");
+    const rich = { ...s, team: s.team.map((m, k) => (k === 0 ? { ...m, card: card(1, "mythic") } : m)) }; // 24
+    expect(() => swap(rich, 4, card(9, "mythic"), 0)).toThrow("over_budget");
     expect(() => swap(s, 4, card(2, "epic"), 0)).toThrow("invalid_action");
     const n = swap(s, 4, card(9, "rare"), 95);
     expect(n.team[4].card.id).toBe(9);
     expect(n.xp[9]).toBe(95);
     expect(() => swap(n, 3, card(10, "common"), 0)).toThrow("invalid_action");
+  });
+
+  it("offers an evolution first once both of its bonuses are owned", () => {
+    const s = go({ ...begin(), perks: { adrenaline: 1, training: 1 } }, DAY);
+    expect(s.choice).toHaveLength(3);
+    expect(s.choice![0]).toBe("evo_frenzy");
+    const n = choose(s, 0);
+    expect(n.perks.evo_frenzy).toBe(1);
+    expect(go(begin(), DAY).choice!.some((c) => c.startsWith("evo_"))).toBe(false);
+  });
+
+  it("gives Underdogs (no Legendary or Mythic) +15% attack and health", () => {
+    const fought = go(begin(), DAY);
+    expect(fought.last!.kind === "fight" && fought.last!.waves[0].start[0].boost).toBeCloseTo(1.15);
+    const star = [card(1, "legendary"), ...strong.slice(1)];
+    const s = go(ready(startExpedition(star, {}, 7, DAY, 0)), DAY);
+    expect(s.last!.kind === "fight" && s.last!.waves[0].start[0].boost).toBeCloseTo(1);
   });
 
   it("ranks cards from their experience", () => {

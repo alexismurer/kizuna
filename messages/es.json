@@ -2849,7 +2849,7 @@
         "shop": "Tienda",
         "boss": "Jefe"
       },
-      "comeBack": "Tu equipo descansa: cinco combates al día. Vuelve mañana (medianoche de París).",
+      "comeBack": "Tu equipo descansa: diez combates al día. Vuelve mañana (medianoche UTC+1).",
       "giveUp": "Abandonar la expedición",
       "seeResult": "Ver el resultado",
       "treasure": "¡Tesoro! +{shards} fragmentos, +{tickets} tickets y un objeto: {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Tu equipo cayó. La expedición ha terminado.",
       "swap": "Cambiar",
       "swapOne": "Cambiar a {name}",
-      "bag": "Mochila",
       "use": "Usar {item}",
       "tonicOn": "Tónico listo",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Forma un equipo de 5 cartas distintas de todo el catálogo con un presupuesto de 20: Común 1, Poco común 2, Rara 3, Épica 5, Legendaria 8, Mítica 12.",
+        "team": "Forma un equipo de 5 cartas distintas de todo el catálogo con un presupuesto de 30: Común 1, Poco común 2, Rara 3, Épica 5, Legendaria 8, Mítica 12.",
         "route": "Cada capítulo tiene 10 casillas: combate, tesoro, combate, tienda, jefe, combate, tesoro, combate, tienda, jefe. El mapa muestra las casillas que dejas atrás, la siguiente y los jefes; el resto queda en la niebla. Cada capítulo sigue una serie: sus cartas son la mayoría de los enemigos, y tus cartas de esa serie pegan un 20% más fuerte.",
         "fights": "Un combate son 3 oleadas; el jefe espera en la última oleada de una casilla de jefe. Tu equipo lucha solo, como en las incursiones. La salud se mantiene de una oleada a otra y de una casilla a otra: si pierdes una casilla, la expedición termina.",
         "rewards": "Un combate ganado da 30 fragmentos, 22 XP a cada carta del equipo, tickets (6, y uno más por capítulo, hasta 10) y una bonificación a elegir. Las bonificaciones duran hasta el final del capítulo; al vencer a su último jefe, el equipo se cura.",
-        "shop": "Los tesoros dan 40 fragmentos, 3 tickets y un objeto de la mochila (Poción, Tónico o Fénix). Las tiendas venden tres ofertas a cambio de fragmentos. Entre casillas puedes usar objetos de la mochila y cambiar una carta (el presupuesto sigue siendo 20; la recién llegada hereda su salud).",
+        "shop": "Los tesoros dan 40 fragmentos, 3 tickets y un objeto de la mochila (Poción, Tónico o Fénix). Las tiendas venden tres ofertas a cambio de fragmentos. Entre casillas puedes usar objetos de la mochila y cambiar una carta (el presupuesto sigue siendo 30; la recién llegada hereda su salud).",
         "ranks": "Las cartas conservan su experiencia entre expediciones: rango 1 a los 30 XP, 2 a los 90, 3 a los 200, 4 a los 400, 5 a los 700. Cada rango suma un 12% de ataque y salud.",
-        "daily": "Cinco combates al día (jefes incluidos); los tesoros y las tiendas no cuentan. La expedición te espera de un día para otro.",
+        "daily": "Diez combates al día (jefes incluidos); los tesoros y las tiendas no cuentan. El día cambia a medianoche UTC+1, y la expedición te espera de un día para otro.",
         "score": "Tu puntuación es el número de casillas superadas; la clasificación semanal guarda tu expedición más lejana."
       },
       "today": "Combates de hoy",
       "theRoute": "La ruta",
       "tabs": {
         "route": "Ruta",
-        "cards": "Cartas"
+        "team": "Cambiar cartas",
+        "bag": "Mochila"
       },
       "youAreHere": "ESTÁS AQUÍ",
       "unknown": "Aún desconocido",
@@ -2943,7 +2943,20 @@
         "continue": "Continuar"
       },
       "continue": "Continuar tu expedición",
-      "continueText": "Capítulo {n} · te quedan {left} de 5 combates hoy"
+      "continueText": "Capítulo {n} · te quedan {left} de {total} combates hoy",
+      "swapHint": "Cambia una carta antes de la siguiente casilla (presupuesto {budget}). La recién llegada hereda su salud.",
+      "swapUsed": "Ya cambiaste una carta en esta casilla.",
+      "bagEmpty": "Tu mochila está vacía. Los tesoros y las tiendas la llenan.",
+      "useIt": "Usar",
+      "combos": {
+        "title": "Combos",
+        "bonuses": "Bonificaciones",
+        "evolutions": "Evoluciones: si tienes las dos bonificaciones de una pareja en el mismo capítulo, tu próxima elección de bonificación ofrece la evolución.",
+        "underdogs": {
+          "chip": "Underdogs · +{n}%",
+          "text": "Underdogs: sin ninguna Legendaria ni Mítica en el equipo, todos ganan +{n}% de ataque y salud."
+        }
+      }
     },
     "blindTest": {
       "name": "Test a ciegas",

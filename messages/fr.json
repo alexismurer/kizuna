@@ -2187,7 +2187,7 @@
     "multi": "Multi",
     "more": "Autres jeux",
     "today": "Aujourd'hui",
-    "todayNote": "Nouvelle grille chaque jour à minuit (Paris)",
+    "todayNote": "Nouvelle grille chaque jour à minuit (UTC+1)",
     "tickets": {
       "label": "Tickets d’arcade",
       "today": "Aujourd’hui",
@@ -2594,9 +2594,9 @@
     "dailyHand": {
       "name": "Main du jour",
       "chip": "Classé",
-      "pitch": "Les mêmes cartes pour tout le monde, renouvelées chaque jour à minuit (Paris). Atteins l'objectif de chacune des {rounds} manches. Ton premier score du jour compte au classement.",
+      "pitch": "Les mêmes cartes pour tout le monde, renouvelées chaque jour à minuit (UTC+1). Atteins l'objectif de chacune des {rounds} manches. Ton premier score du jour compte au classement.",
       "already": "Tu as déjà joué la main du jour :",
-      "comeBack": "Nouvelle main à minuit (Paris). En attendant, entraîne-toi avec Main Kizuna.",
+      "comeBack": "Nouvelle main à minuit (UTC+1). En attendant, entraîne-toi avec Main Kizuna.",
       "practice": "Jouer à Main Kizuna",
       "share": "J’ai fait {score} à la Main du jour sur Kizuna !"
     },
@@ -2620,7 +2620,7 @@
       "damage": "Dégâts",
       "already": "Tu as déjà joué le raid du jour :",
       "waves": "{n, plural, one {# vague} other {# vagues}}",
-      "comeBack": "Nouveau raid à minuit (Paris). En attendant, entraîne-toi avec Raid Kizuna.",
+      "comeBack": "Nouveau raid à minuit (UTC+1). En attendant, entraîne-toi avec Raid Kizuna.",
       "practice": "Jouer à Raid Kizuna",
       "damageDealt": "{n} dégâts infligés.",
       "starting": "Le raid commence…",
@@ -2777,7 +2777,7 @@
       "submit": "Valider",
       "seeResult": "Voir le résultat",
       "already": "Tu as déjà résolu la grille du jour :",
-      "comeBack": "Nouvelle grille à minuit (Paris). En attendant, joue à Connexions autant que tu veux.",
+      "comeBack": "Nouvelle grille à minuit (UTC+1). En attendant, joue à Connexions autant que tu veux.",
       "practice": "Jouer à Connexions",
       "allFound": "Les quatre groupes trouvés",
       "outOfTries": "Plus d’essais",
@@ -2814,7 +2814,7 @@
       "seeResult": "Voir le résultat",
       "bestWeek": "Votre meilleur score cette semaine : {n}",
       "already": "Vous avez déjà joué les sommets du jour. Revenez demain pour une nouvelle donne.",
-      "comeBack": "Nouvelle donne à minuit (Paris). En attendant, jouez à Kizuna Peaks autant que vous voulez.",
+      "comeBack": "Nouvelle donne à minuit (UTC+1). En attendant, jouez à Kizuna Peaks autant que vous voulez.",
       "practice": "Jouer à Kizuna Peaks",
       "share": "J'ai fait {score} points à Kizuna Peaks !"
     },
@@ -2849,7 +2849,7 @@
         "shop": "Boutique",
         "boss": "Boss"
       },
-      "comeBack": "Ton équipe se repose : cinq combats par jour. Reviens demain (minuit, Paris).",
+      "comeBack": "Ton équipe se repose : dix combats par jour. Reviens demain (minuit UTC+1).",
       "giveUp": "Abandonner l’expédition",
       "seeResult": "Voir le résultat",
       "treasure": "Trésor ! +{shards} éclats, +{tickets} tickets et : {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Ton équipe est tombée. L’expédition est terminée.",
       "swap": "Changer",
       "swapOne": "Changer {name}",
-      "bag": "Sac",
       "use": "Utiliser {item}",
       "tonicOn": "Tonique prêt",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Compose une équipe de 5 cartes différentes parmi tout le catalogue avec un budget de 20 : Commune 1, Peu commune 2, Rare 3, Épique 5, Légendaire 8, Mythique 12.",
+        "team": "Compose une équipe de 5 cartes différentes parmi tout le catalogue avec un budget de 30 : Commune 1, Peu commune 2, Rare 3, Épique 5, Légendaire 8, Mythique 12.",
         "route": "Chaque chapitre a 10 cases : combat, trésor, combat, boutique, boss, combat, trésor, combat, boutique, boss. La carte montre les cases passées, la suivante et les boss ; le reste reste dans le brouillard. Chaque chapitre suit une série : ses cartes forment la plupart des ennemis, et tes cartes de cette série frappent 20 % plus fort.",
         "fights": "Un combat dure 3 vagues, le boss attend dans la dernière vague d’une case boss. Ton équipe se bat seule, comme dans les raids. La vie se garde de vague en vague et de case en case : perds une case et l’expédition s’arrête.",
         "rewards": "Un combat gagné donne 30 éclats, 22 XP à chaque carte de l’équipe, des tickets (6, puis un de plus par chapitre, jusqu’à 10) et un bonus à choisir. Les bonus durent jusqu’à la fin du chapitre ; battre son dernier boss soigne l’équipe.",
-        "shop": "Les trésors donnent 40 éclats, 3 tickets et un objet (Potion, Tonique ou Phénix). Les boutiques vendent trois offres contre des éclats. Entre deux cases, tu peux utiliser tes objets et changer une carte (budget toujours de 20 ; la nouvelle reprend sa vie).",
+        "shop": "Les trésors donnent 40 éclats, 3 tickets et un objet (Potion, Tonique ou Phénix). Les boutiques vendent trois offres contre des éclats. Entre deux cases, tu peux utiliser tes objets et changer une carte (budget toujours de 30 ; la nouvelle reprend sa vie).",
         "ranks": "Les cartes gardent leur expérience d’une expédition à l’autre : rang 1 à 30 XP, 2 à 90, 3 à 200, 4 à 400, 5 à 700. Chaque rang ajoute 12 % d’attaque et de vie.",
-        "daily": "Cinq combats par jour (boss compris) ; trésors et boutiques ne comptent pas. L’expédition t’attend d’un jour à l’autre.",
+        "daily": "Dix combats par jour (boss compris) ; trésors et boutiques ne comptent pas. Le jour change à minuit UTC+1, et l’expédition t’attend d’un jour à l’autre.",
         "score": "Ton score est le nombre de cases passées ; le classement de la semaine garde ta plus longue expédition."
       },
       "today": "Combats du jour",
       "theRoute": "La route",
       "tabs": {
         "route": "Route",
-        "cards": "Cartes"
+        "team": "Changer de carte",
+        "bag": "Sac"
       },
       "youAreHere": "TU ES ICI",
       "unknown": "Encore inconnu",
@@ -2943,7 +2943,20 @@
         "continue": "Continuer"
       },
       "continue": "Reprendre ton expédition",
-      "continueText": "Chapitre {n} · {left} combats sur 5 restants aujourd'hui"
+      "continueText": "Chapitre {n} · {left} combats sur {total} restants aujourd'hui",
+      "swapHint": "Change une carte avant la prochaine case (budget {budget}). La nouvelle reprend sa vie.",
+      "swapUsed": "Tu as déjà changé une carte sur cette case.",
+      "bagEmpty": "Ton sac est vide. Les trésors et les boutiques le remplissent.",
+      "useIt": "Utiliser",
+      "combos": {
+        "title": "Combos",
+        "bonuses": "Bonus",
+        "evolutions": "Évolutions : possède les deux bonus d’une paire dans le même chapitre, et ton prochain choix de bonus propose l’évolution.",
+        "underdogs": {
+          "chip": "Outsiders · +{n} %",
+          "text": "Outsiders : sans Légendaire ni Mythique dans l’équipe, tout le monde gagne +{n} % d’attaque et de vie."
+        }
+      }
     },
     "blindTest": {
       "name": "Blind test",

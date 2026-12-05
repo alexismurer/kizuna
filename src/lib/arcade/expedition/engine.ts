@@ -1,11 +1,11 @@
 // The Expedition: a 5-card team bought on a budget walks a route of cases (fights,
 // treasures, shops, bosses), chapter after chapter. Health carries over, a lost case
-// ends the run. Cards earn experience that stays between runs (ranks). Five fights a day.
+// ends the run. Cards earn experience that stays between runs (ranks). Ten fights a day.
 import type { Rarity } from "@/lib/game/types";
 import { rng, shuffle } from "../rng";
 import { type FoughtWave, waveEnemies } from "../battle/raid";
 import { BOSS_HP, simulateWave, type Member } from "../battle/sim";
-import { baseStats, type BCard } from "../battle/stats";
+import { baseStats, EVOLUTIONS, type BCard } from "../battle/stats";
 
 export type CaseKind = "fight" | "treasure" | "shop" | "boss";
 export type BagItem = "potion" | "tonic" | "phoenix";
@@ -37,14 +37,17 @@ export type ExpState = {
   over: boolean;
 };
 
-export const BUDGET = 20;
+export const BUDGET = 30;
 export const COST: Record<Rarity, number> = { common: 1, uncommon: 2, rare: 3, epic: 5, legendary: 8, mythic: 12 };
 export const ROUTE: CaseKind[] = ["fight", "treasure", "fight", "shop", "boss", "fight", "treasure", "fight", "shop", "boss"];
-export const FIGHTS_A_DAY = 5;
+export const FIGHTS_A_DAY = 10;
 export const XP_RANKS = [30, 90, 200, 400, 700];
 export const SHOP: Record<ShopItem, number> = { heal: 40, potion: 50, tonic: 30, training: 60, stamina: 50, adrenaline: 60 };
-const BONUSES = ["heal", "stamina", "training", "adrenaline", "shield", "precision", "vampire", "reinforcements"];
+export const BONUSES = ["heal", "stamina", "training", "adrenaline", "shield", "precision", "vampire", "reinforcements"];
 const BAG: BagItem[] = ["potion", "tonic", "phoenix"];
+// Underdogs: a team with no Legendary or Mythic gets +15% attack and health
+export const UNDERDOGS = 0.15;
+export const isUnderdogs = (cards: BCard[]) => cards.every((c) => c.rarity !== "legendary" && c.rarity !== "mythic");
 
 const fail = (why = "invalid_action"): never => {
   throw new Error(why);
@@ -130,9 +133,10 @@ function fightCase(s: ExpState, boss: boolean): ExpState {
   const r = caseRng(s, FIGHT_SALT);
   const level = levelOf(s.caseNo);
   const pool = chapterPool(s);
+  const underdogs = isUnderdogs(s.team.map((m) => m.card)) ? 1 + UNDERDOGS : 1;
   let team: Member[] = s.team.map((m) => ({
     ...m,
-    boost: 1 + 0.12 * rankOf(s.xp[m.card.id] ?? 0),
+    boost: (1 + 0.12 * rankOf(s.xp[m.card.id] ?? 0)) * underdogs,
     atkMult: (m.card.seriesId === s.series?.id ? 1.2 : 1) * (s.tonic ? 1.15 : 1),
   }));
   const waves: FoughtWave[] = [];
@@ -166,7 +170,14 @@ function fightCase(s: ExpState, boss: boolean): ExpState {
   const next = { ...base, xp, shards: s.shards + 30, cleared: s.cleared + 1, last };
   // the chapter's last boss: the team rests (alive cards healed), no bonus (they reset anyway)
   if ((s.caseNo + 1) % ROUTE.length === 0) return { ...next, team: team.map((m) => (m.alive ? { ...m, hp: 1 } : m)), caseNo: s.caseNo + 1 };
-  return { ...next, phase: "bonus", choice: shuffle(BONUSES, caseRng(s, 0x7e)).slice(0, 3) };
+  return { ...next, phase: "bonus", choice: bonusChoice(s) };
+}
+
+// three bonuses to pick from; owning both halves of an evolution puts it first
+function bonusChoice(s: ExpState): string[] {
+  const options = shuffle(BONUSES, caseRng(s, 0x7e)).slice(0, 3);
+  const evo = (Object.keys(EVOLUTIONS) as (keyof typeof EVOLUTIONS)[]).find((e) => !s.perks[e] && EVOLUTIONS[e].every((p) => s.perks[p]));
+  return evo ? [evo, ...options.slice(0, 2)] : options;
 }
 
 export function go(s: ExpState, today: string): ExpState {

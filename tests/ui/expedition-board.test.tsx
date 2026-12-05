@@ -58,7 +58,7 @@ describe("Expedition board", () => {
         <Expedition best={null} tickets={10} open={{ chapter: 2, fightsLeft: 3 }} />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByRole("button", { name: /Continue your expedition.*Chapter 2 · 3 of 5 fights left today/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Continue your expedition.*Chapter 2 · 3 of 10 fights left today/ })).toBeInTheDocument();
   });
 
   it("builds a team within the budget and sets off", async () => {
@@ -70,7 +70,7 @@ describe("Expedition board", () => {
     const start = screen.getByRole("button", { name: "Set off" });
     expect(start).toBeDisabled();
     for (const n of [1, 2, 3, 4, 5]) fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Hero ${n},`) }));
-    expect(screen.getByText("17 / 20")).toBeInTheDocument();
+    expect(screen.getByText("17 / 30")).toBeInTheDocument();
     // the mythic (12) no longer fits
     expect(screen.getByRole("button", { name: /^Hero 6,/ })).toBeDisabled();
     await act(async () => fireEvent.click(start));
@@ -89,8 +89,11 @@ describe("Expedition board", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Open the treasure" })));
     expect(expAct).toHaveBeenCalledWith("r1", "go", undefined);
     expect(screen.getByText(/\+40 shards/)).toBeInTheDocument();
-    await act(async () => fireEvent.click(screen.getByRole("tab", { name: /Cards/ })));
+    await act(async () => fireEvent.click(screen.getByRole("tab", { name: /Bag/ })));
     expect(screen.getByRole("button", { name: /Use Potion/ })).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("tab", { name: /Swap cards/ })));
+    expect(screen.queryByRole("button", { name: /Use Potion/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Swap / }).length).toBeGreaterThan(0);
   });
 
   it("buys from the shop and leaves", async () => {

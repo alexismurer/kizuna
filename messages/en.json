@@ -2187,7 +2187,7 @@
     "multi": "Multi",
     "more": "More games",
     "today": "Today",
-    "todayNote": "New board every day at midnight (Paris)",
+    "todayNote": "New board every day at midnight (UTC+1)",
     "tickets": {
       "label": "Arcade tickets",
       "today": "Today",
@@ -2594,9 +2594,9 @@
     "dailyHand": {
       "name": "Daily hand",
       "chip": "Ranked",
-      "pitch": "The same cards for everyone, new every day at midnight (Paris). Reach the target in each of the {rounds} rounds. Your first score of the day goes in the ranking.",
+      "pitch": "The same cards for everyone, new every day at midnight (UTC+1). Reach the target in each of the {rounds} rounds. Your first score of the day goes in the ranking.",
       "already": "You already played today's hand:",
-      "comeBack": "A new hand at midnight (Paris). Meanwhile, practise with Kizuna Hand.",
+      "comeBack": "A new hand at midnight (UTC+1). Meanwhile, practise with Kizuna Hand.",
       "practice": "Play Kizuna Hand",
       "share": "I scored {score} on today's Daily hand on Kizuna!"
     },
@@ -2620,7 +2620,7 @@
       "damage": "Damage",
       "already": "You already played today's raid:",
       "waves": "{n, plural, one {# wave} other {# waves}}",
-      "comeBack": "A new raid at midnight (Paris). Meanwhile, practise with Kizuna Raid.",
+      "comeBack": "A new raid at midnight (UTC+1). Meanwhile, practise with Kizuna Raid.",
       "practice": "Play Kizuna Raid",
       "damageDealt": "{n} damage dealt.",
       "starting": "The raid is starting…",
@@ -2777,7 +2777,7 @@
       "submit": "Submit",
       "seeResult": "See the result",
       "already": "You already solved today's board:",
-      "comeBack": "A new board at midnight (Paris). Meanwhile, play Connections as much as you like.",
+      "comeBack": "A new board at midnight (UTC+1). Meanwhile, play Connections as much as you like.",
       "practice": "Play Connections",
       "allFound": "All four groups found",
       "outOfTries": "Out of tries",
@@ -2814,7 +2814,7 @@
       "seeResult": "See the result",
       "bestWeek": "Your best this week: {n}",
       "already": "You already played today's peaks. Come back tomorrow for a new deal.",
-      "comeBack": "A new deal at midnight (Paris). Meanwhile, play Kizuna Peaks as much as you like.",
+      "comeBack": "A new deal at midnight (UTC+1). Meanwhile, play Kizuna Peaks as much as you like.",
       "practice": "Play Kizuna Peaks",
       "share": "I scored {score} in Kizuna Peaks!"
     },
@@ -2849,7 +2849,7 @@
         "shop": "Shop",
         "boss": "Boss"
       },
-      "comeBack": "Your team rests: five fights a day. Come back tomorrow (Paris midnight).",
+      "comeBack": "Your team rests: ten fights a day. Come back tomorrow (midnight UTC+1).",
       "giveUp": "Give up the expedition",
       "seeResult": "See the result",
       "treasure": "Treasure! +{shards} shards, +{tickets} tickets and a {item}",
@@ -2857,7 +2857,6 @@
       "lost": "Your team fell. The expedition is over.",
       "swap": "Swap",
       "swapOne": "Swap {name}",
-      "bag": "Bag",
       "use": "Use {item}",
       "tonicOn": "Tonic ready",
       "items": {
@@ -2907,20 +2906,21 @@
         }
       },
       "rules": {
-        "team": "Build a team of 5 different cards from the whole catalogue with a budget of 20: Common 1, Uncommon 2, Rare 3, Epic 5, Legendary 8, Mythic 12.",
+        "team": "Build a team of 5 different cards from the whole catalogue with a budget of 30: Common 1, Uncommon 2, Rare 3, Epic 5, Legendary 8, Mythic 12.",
         "route": "Each chapter has 10 cases: fight, treasure, fight, shop, boss, fight, treasure, fight, shop, boss. The map shows the cases behind you, the next one and the bosses; the rest stays in the fog. Each chapter follows a series: its cards are most of the enemies, and your cards from it hit 20% harder.",
         "fights": "A fight is 3 waves, the boss waits in the last wave of a boss case. Your team fights on its own, like in raids. Health carries over from wave to wave and case to case: lose a case and the expedition ends.",
         "rewards": "A won fight gives 30 shards, 22 XP to each card of the team, tickets (6, then one more each chapter, up to 10) and a bonus to pick. Bonuses last until the chapter ends; beating its last boss heals the team.",
-        "shop": "Treasures give 40 shards, 3 tickets and a bag item (Potion, Tonic or Phoenix). Shops sell three offers for shards. Between cases you can use bag items and swap one card (budget still 20; the newcomer takes over its health).",
+        "shop": "Treasures give 40 shards, 3 tickets and a bag item (Potion, Tonic or Phoenix). Shops sell three offers for shards. Between cases you can use bag items and swap one card (budget still 30; the newcomer takes over its health).",
         "ranks": "Cards keep their experience between expeditions: rank 1 at 30 XP, 2 at 90, 3 at 200, 4 at 400, 5 at 700. Each rank adds 12% attack and health.",
-        "daily": "Five fights a day (bosses included); treasures and shops don't count. The expedition waits for you across days.",
+        "daily": "Ten fights a day (bosses included); treasures and shops don't count. The day turns over at midnight UTC+1, and the expedition waits for you across days.",
         "score": "Your score is the number of cases cleared; the weekly ranking keeps your furthest expedition."
       },
       "today": "Fights today",
       "theRoute": "The route",
       "tabs": {
         "route": "Route",
-        "cards": "Cards"
+        "team": "Swap cards",
+        "bag": "Bag"
       },
       "youAreHere": "YOU ARE HERE",
       "unknown": "Still unknown",
@@ -2943,7 +2943,20 @@
         "continue": "Continue"
       },
       "continue": "Continue your expedition",
-      "continueText": "Chapter {n} · {left} of 5 fights left today"
+      "continueText": "Chapter {n} · {left} of {total} fights left today",
+      "swapHint": "Swap one card before the next case (budget {budget}). The newcomer takes over its health.",
+      "swapUsed": "You already swapped a card on this case.",
+      "bagEmpty": "Your bag is empty. Treasures and shops fill it.",
+      "useIt": "Use",
+      "combos": {
+        "title": "Combos",
+        "bonuses": "Bonuses",
+        "evolutions": "Evolutions: own both bonuses of a pair in the same chapter, and your next bonus pick offers the evolution.",
+        "underdogs": {
+          "chip": "Underdogs · +{n}%",
+          "text": "Underdogs: no Legendary or Mythic in the team gives everyone +{n}% attack and health."
+        }
+      }
     },
     "blindTest": {
       "name": "Blind test",
